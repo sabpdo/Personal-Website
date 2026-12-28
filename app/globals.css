@@ -757,3 +757,116 @@ a:hover .arrow, .btn:hover .arrow { transform: translateX(4px); }
 @media print {
   .site-nav, .site-footer { display: none !important; }
 }
+
+/* ---------- room homepage: headshot, about + resume sheets ---------- */
+.headshot { aspect-ratio: 4 / 5; overflow: hidden; background: var(--cream-2); border: 1px solid var(--line); }
+.headshot img { width: 100%; height: 100%; object-fit: cover; object-position: center 28%; display: block; }
+@media (max-width: 760px) { .headshot { max-width: 340px; width: 100%; } }
+.room-sheet-backdrop {
+  position: fixed; inset: 0; z-index: 95; display: flex; align-items: center; justify-content: center;
+  padding: 20px; background: rgba(12, 9, 7, 0.66); backdrop-filter: blur(6px);
+  animation: sheet-backdrop-in 0.35s var(--ease);
+}
+@keyframes sheet-backdrop-in { from { opacity: 0; } }
+.about-card {
+  position: relative; width: min(760px, 100%); display: grid; grid-template-columns: 300px minmax(0, 1fr);
+  background: #211a13; color: #f3ead9; border: 1px solid rgba(232,220,194,0.35);
+  box-shadow: 0 34px 90px rgba(0,0,0,0.6); overflow: hidden;
+  animation: sheet-rise 0.55s var(--ease);
+}
+.about-card > img { width: 100%; height: 100%; min-height: 360px; object-fit: cover; object-position: center 28%; display: block; }
+.about-card-text { padding: clamp(26px, 4vw, 42px); align-self: center; }
+.about-card-text h2 { color: #f3ead9; font-size: clamp(2.2rem, 5vw, 3.2rem); font-weight: 300; line-height: 1.02; }
+.about-card-text p { margin-top: 16px; color: rgba(243,234,217,0.85); line-height: 1.65; }
+.about-card-links { margin-top: 26px; display: flex; gap: 10px; flex-wrap: wrap; }
+.about-card .btn-line { border-color: rgba(232,220,194,0.5); color: #f3ead9; background: transparent; cursor: pointer; }
+.about-card .btn-line:hover { background: #e8dcc2; color: #14100d; }
+.resume-sheet {
+  width: min(900px, 100%); height: min(92dvh, 100%); flex: none; display: flex; flex-direction: column;
+  animation: sheet-rise 0.6s var(--ease);
+}
+@keyframes sheet-rise { from { opacity: 0; transform: translateY(34px) scale(0.985); } }
+.resume-sheet-bar {
+  display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  padding: 10px 4px 12px; color: #f3ead9;
+}
+.resume-sheet-bar a { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+.resume-sheet-bar a:hover { color: #e8dcc2; text-decoration: underline; text-underline-offset: 4px; }
+.resume-sheet-scroll { overflow-y: auto; min-height: 0; scrollbar-width: thin; }
+.resume-sheet .resume-content { margin-top: 0; }
+.room-sheet-close {
+  position: relative; z-index: 2; width: 48px; height: 48px; flex: none;
+  border: 1px solid rgba(232,220,194,0.45); background: rgba(20,16,13,0.72); color: #f3ead9;
+  font-size: 1.5rem; line-height: 1; cursor: pointer;
+}
+.about-card .room-sheet-close { position: absolute; top: 12px; right: 12px; }
+.room-sheet-close:hover { background: #e8dcc2; color: #14100d; }
+.resume-page .resume-content { animation: sheet-rise 0.6s var(--ease); }
+@media (max-width: 640px) {
+  .room-sheet-backdrop { padding: 10px; }
+  .about-card { grid-template-columns: 1fr; max-height: 94dvh; overflow-y: auto; }
+  .about-card > img { min-height: 0; aspect-ratio: 4 / 3; }
+  .about-card-text { padding: 24px 22px 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .room-sheet-backdrop, .about-card, .resume-sheet, .resume-page .resume-content { animation: none; }
+}
+
+/* ---------- project hover: gif-like zoomed feature tour ---------- */
+.preview-tour .tour-frame, .home-project-shot .tour-frame {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: top center; display: block; opacity: 0;
+}
+.cursor-preview.is-visible .preview-tour .tour-frame,
+.project-inline-preview .preview-tour .tour-frame,
+.home-project-card:hover .home-project-shot .tour-frame {
+  animation: tour-cycle 7.2s var(--ease) infinite;
+}
+.cursor-preview.is-visible .preview-tour .tour-frame:only-of-type,
+.project-inline-preview .preview-tour .tour-frame:only-of-type,
+.home-project-card:hover .home-project-shot .tour-frame:only-of-type {
+  animation: tour-pan 7.2s ease-in-out infinite alternate;
+  opacity: 1;
+}
+@keyframes tour-cycle {
+  0% { opacity: 0; transform: scale(1.02) translate(0, 0); }
+  6% { opacity: 1; }
+  30% { opacity: 1; transform: scale(1.34) translate(-4%, -7%); }
+  38%, 100% { opacity: 0; transform: scale(1.42) translate(-5%, -9%); }
+}
+@keyframes tour-pan {
+  0% { transform: scale(1.03) translate(0, 0); }
+  35% { transform: scale(1.38) translate(-5%, -8%); }
+  70% { transform: scale(1.5) translate(4%, -16%); }
+  100% { transform: scale(1.24) translate(0, -4%); }
+}
+.tour-features { position: relative; display: block; height: 1.5em; margin-top: 6px; overflow: hidden; }
+.tour-feature {
+  position: absolute; left: 0; top: 0; max-width: 100%; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; opacity: 0;
+  font-size: 0.92rem; color: rgba(243,234,217,0.88);
+}
+.cursor-preview.is-visible .tour-feature,
+.project-inline-preview .tour-feature { animation: tour-feature-cycle 7.2s var(--ease) infinite; }
+@keyframes tour-feature-cycle {
+  0% { opacity: 0; transform: translateY(8px); }
+  6%, 30% { opacity: 1; transform: none; }
+  38%, 100% { opacity: 0; transform: translateY(-8px); }
+}
+.home-project-shot { position: relative; }
+.home-project-shot .tour-frame:first-child { opacity: 1; }
+.home-project-card:not(:hover) .home-project-shot .tour-frame { animation: none; }
+.home-project-card:not(:hover) .home-project-shot .tour-frame:not(:first-child) { opacity: 0; }
+.tour-caption {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 30px 16px 12px;
+  background: linear-gradient(transparent, rgba(20,32,22,0.85)); color: #f3ead9;
+  font-size: 0.92rem; opacity: 0; transform: translateY(8px);
+  transition: opacity 0.35s var(--ease), transform 0.35s var(--ease); pointer-events: none;
+}
+.home-project-card:hover .tour-caption { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .preview-tour .tour-frame, .home-project-shot .tour-frame, .tour-feature { animation: none !important; }
+  .preview-tour .tour-frame:first-child, .home-project-shot .tour-frame:first-child { opacity: 1; }
+  .tour-feature:first-child { opacity: 1; position: static; }
+  .tour-caption { transition: none; }
+}

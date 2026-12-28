@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import HomeContent from "@/components/HomeContent";
 
-// The 3D room (and Three.js) loads only when /room is opened.
+// The 3D room is the homepage; Three.js loads only here and on /room.
 const Darkroom = dynamic(() => import("@/components/Darkroom"), {
   ssr: false,
   loading: () => <div className="darkroom"><div className="darkroom-loading"><span>Darkroom</span><i /></div></div>,
@@ -21,8 +21,7 @@ export default function PortfolioRoom() {
   return (
     <div className="site-room">
       <Darkroom
-        onResume={() => router.push("/resume")}
-        onContact={() => router.push("/#contact")}
+        onContact={() => router.push("/home#contact")}
         onFail={() => setWebglFailed(true)}
       />
 
@@ -32,11 +31,11 @@ export default function PortfolioRoom() {
       </div>
 
       <nav className="room-controls" aria-label="Site">
-        <Link href="/">Home</Link>
+        <Link href="/home">Regular site</Link>
         <Link href="/projects">Projects</Link>
         <Link href="/resume">Resume</Link>
         <a href="https://sabrina-photography.vercel.app">Photos</a>
-        <Link href="/#contact">Contact</Link>
+        <Link href="/home#contact">Contact</Link>
       </nav>
     </div>
   );

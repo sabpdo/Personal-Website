@@ -8,8 +8,8 @@ export default function SiteNav() {
         <Link href="/projects">Projects</Link>
         <Link href="/resume">Resume</Link>
         <a href="https://sabrina-photography.vercel.app">Photos</a>
-        <Link href="/room">3D room</Link>
-        <a href="/#contact">Contact</a>
+        <Link href="/">3D room</Link>
+        <a href="/home#contact">Contact</a>
       </nav>
     </header>
   );

@@ -35,18 +35,12 @@ export default function HomeContent({ roomFallback = false }: { roomFallback?: b
             <p className="home-hero-links">
               <Link href="/projects">Projects <Arrow /></Link>
               <Link href="/resume">Resume <Arrow /></Link>
-              <Link href="/room">3D room <Arrow /></Link>
+              <Link href="/">3D room <Arrow /></Link>
             </p>
           </div>
-          <figure className="headshot-placeholder" aria-label="Headshot placeholder">
-            <svg viewBox="0 0 120 120" aria-hidden="true">
-              <circle cx="60" cy="44" r="20" />
-              <path d="M22 108c6-22 20-32 38-32s32 10 38 32" />
-            </svg>
-            <figcaption>
-              <strong>Headshot</strong>
-              <span>Placeholder — photo to come</span>
-            </figcaption>
+          <figure className="headshot">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/headshot.svg" alt="Sabrina Do" width={800} height={800} />
           </figure>
         </section>
 
@@ -61,8 +55,12 @@ export default function HomeContent({ roomFallback = false }: { roomFallback?: b
               return (
                 <Link key={p.slug} href={`/projects/${p.slug}`} className="home-project-card">
                   <span className="home-project-shot">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={shot.src} alt={shot.alt} loading="lazy" />
+                    {(p.shots?.length ? p.shots : [shot]).map((s2, si) => (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img key={s2.src} src={s2.src} alt={si === 0 ? s2.alt : ""} loading="lazy"
+                        className="tour-frame" style={{ animationDelay: `${si * 2.4}s` }} />
+                    ))}
+                    <span className="tour-caption">{p.description}</span>
                   </span>
                   <span className="home-project-name">{p.name}</span>
                   <span className="home-project-desc">{p.description}</span>

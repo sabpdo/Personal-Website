@@ -1,15 +1,17 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
-import { featured, stripPhotos, type Project } from "@/lib/content";
+import { featured, profile, stripPhotos, type Project } from "@/lib/content";
+import ResumeContent from "@/components/ResumeContent";
 import { Arrow } from "@/components/Drawings";
 
-type View = "room" | "prints" | "projects" | "resume";
+type View = "room" | "prints" | "projects" | "resume" | "about";
 const VIEWS: Record<View, { pos: [number, number, number]; tgt: [number, number, number]; label: string }> = {
   room: { pos: [0, 2.0, 7.5], tgt: [0, 1.9, -1.2], label: "Room" },
   prints: { pos: [-3.55, 2.5, 1.1], tgt: [-3.8, 2.65, -2.1], label: "Prints" },
   projects: { pos: [0, 2.25, 2.6], tgt: [0, 2.2, -2.35], label: "Projects" },
   resume: { pos: [0, 2.1, 0.9], tgt: [0, 2.1, -2.35], label: "Resume" },
+  about: { pos: [2.92, 2.0, 1.05], tgt: [3.18, 1.92, -2.35], label: "About" },
 };
 
 type Detail = { title: string; desc: string; live?: string; github?: string; note?: string };
@@ -74,9 +76,9 @@ function resumeWallTexture() {
   });
 }
 
-export default function Darkroom({ onResume, onContact, onFail }: { onResume: () => void; onContact: () => void; onFail?: () => void }) {
-  const cbRef = useRef({ onResume, onContact, onFail });
-  cbRef.current = { onResume, onContact, onFail };
+export default function Darkroom({ onContact, onFail }: { onContact: () => void; onFail?: () => void }) {
+  const cbRef = useRef({ onContact, onFail });
+  cbRef.current = { onContact, onFail };
   const mountRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<View>("room");
   const audioRef = useRef<{ ctx: AudioContext; gain: GainNode; timer: number } | null>(null);
@@ -88,6 +90,7 @@ export default function Darkroom({ onResume, onContact, onFail }: { onResume: ()
   const [progress, setProgress] = useState(0);
   const [entered, setEntered] = useState(false);
   const [detail, setDetail] = useState<Detail | null>(null);
+  const [panel, setPanel] = useState<null | "about" | "resume">(null);
   const [sound, setSound] = useState(false);
   const [tip, setTip] = useState<{ label: string; x: number; y: number } | null>(null);
 
@@ -97,6 +100,7 @@ export default function Darkroom({ onResume, onContact, onFail }: { onResume: ()
   }, []);
 
   const returnToRoom = useCallback(() => {
+    setPanel(null);
     setDetail(null);
     detailScreenRef.current?.(null);
     setView("room");
@@ -110,10 +114,12 @@ export default function Darkroom({ onResume, onContact, onFail }: { onResume: ()
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
       if (document.querySelector(".room-panel, .detail-modal, .room-contact-backdrop")) return;
       const k = e.key.toLowerCase();
+      if (panel && k !== "escape") return;
       if (k === "x") { e.preventDefault(); returnToRoom(); }
       else if (k === "escape") {
         e.preventDefault();
-        if (detail) { setDetail(null); detailScreenRef.current?.(null); }
+        if (panel) setPanel(null);
+        else if (detail) { setDetail(null); detailScreenRef.current?.(null); }
         else returnToRoom();
       }
       else if (k === "arrowleft" || k === "a") { e.preventDefault(); panRef.current?.(-0.55, 0); }
@@ -123,7 +129,7 @@ export default function Darkroom({ onResume, onContact, onFail }: { onResume: ()
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [detail, returnToRoom]);
+  }, [detail, panel, returnToRoom]);
 
   useEffect(() => {
     const mount = mountRef.current; if (!mount) return;
@@ -363,6 +369,49 @@ export default function Darkroom({ onResume, onContact, onFail }: { onResume: ()
     cyl(0.02, 0.02, 0.08, brass, -0.4, 1.28, 0.09, doorGroup).rotation.x = Math.PI / 2;
     box(1.3, 0.05, 0.34, woodDark, 0, 0.025, 0.16, doorGroup);
     tag(door, { action: "contact", label: "Contact", flyPos: [3.9, 1.7, 0.6], flyTgt: [4.32, 1.45, -2.36] }, [doorWinM]);
+
+
+    // ---- framed portrait of Sabrina (about) ----
+    const portraitFrameM = mat(0x17100b, 0.5, 0.15);
+    box(0.94, 1.24, 0.06, portraitFrameM, 3.18, 1.92, -2.37);
+    box(0.86, 1.16, 0.03, mat(0xc8b48a, 0.6, 0.3), 3.18, 1.92, -2.35).castShadow = false;
+    const portraitM = new THREE.MeshStandardMaterial({
+      map: paperTexture("Sabrina Do", "About"), roughness: 0.9,
+      emissive: 0xff5a38, emissiveIntensity: 0,
+    });
+    const portrait = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 1.08), portraitM);
+    portrait.position.set(3.18, 1.92, -2.33); scene.add(portrait);
+    loadTex("/headshot.svg", (t) => { portraitM.map = t; portraitM.emissiveMap = t; portraitM.needsUpdate = true; });
+    tag(portrait, {
+      action: "about", label: "About Sabrina",
+      flyPos: VIEWS.about.pos, flyTgt: VIEWS.about.tgt,
+    }, [portraitM, portraitFrameM]);
+
+    // ---- obvious clickable markers: pulsing glow dots over key objects ----
+    const markers: { spr: THREE.Sprite; phase: number }[] = [];
+    const markerTex = canvasTex(128, 128, (x) => {
+      const g = x.createRadialGradient(64, 64, 4, 64, 64, 62);
+      g.addColorStop(0, "rgba(255,214,170,1)");
+      g.addColorStop(0.32, "rgba(255,122,72,0.95)");
+      g.addColorStop(0.62, "rgba(255,90,56,0.38)");
+      g.addColorStop(1, "rgba(255,90,56,0)");
+      x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+      x.fillStyle = "#fff3d6"; x.beginPath(); x.arc(64, 64, 13, 0, Math.PI * 2); x.fill();
+    });
+    const addMarker = (x: number, y: number, z: number) => {
+      const spr = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: markerTex, transparent: true, depthWrite: false,
+        blending: THREE.AdditiveBlending, opacity: 0.9,
+      }));
+      spr.position.set(x, y, z); spr.scale.setScalar(0.24);
+      scene.add(spr); markers.push({ spr, phase: Math.random() * Math.PI * 2 });
+    };
+    addMarker(0, 3.52, -2.18);        // resume
+    addMarker(3.18, 2.74, -2.18);     // portrait / about
+    addMarker(-1.78, 3.72, -2.18);    // Baking Hub frame
+    addMarker(1.78, 3.72, -2.18);     // Darkroom frame
+    addMarker(4.32, 2.98, -2.18);     // contact door
+    addMarker(-3.85, 3.78, -1.92);    // drying line / photos
 
     // ---- window with blinds (right wall of back wall, above sink) ----
     const winGroup = new THREE.Group(); winGroup.position.set(3.32, 3.48, -2.37); scene.add(winGroup);
@@ -686,7 +735,10 @@ export default function Darkroom({ onResume, onContact, onFail }: { onResume: ()
         setDetail({ title: p.name, desc: p.description, live: p.live, github: p.github, note: p.note });
       } else if (d.action === "resume") {
         detailScreenRef.current?.(null); setDetail(null);
-        window.setTimeout(() => cbRef.current.onResume(), delay);
+        window.setTimeout(() => setPanel("resume"), delay);
+      } else if (d.action === "about") {
+        detailScreenRef.current?.(null); setDetail(null);
+        window.setTimeout(() => setPanel("about"), delay);
       } else if (d.action === "contact") {
         detailScreenRef.current?.(null); setDetail(null);
         window.setTimeout(() => cbRef.current.onContact(), delay);
@@ -788,12 +840,17 @@ export default function Darkroom({ onResume, onContact, onFail }: { onResume: ()
       for (const h of hots) {
         const isHover = hovered === h.obj;
         const isFlash = flashObj === h.obj && now < flashUntil;
-        const pulse = reduced ? 0.05 : 0.045 + 0.04 * (0.5 + 0.5 * Math.sin(t * 2.3 + h.phase));
-        const goal = isHover || isFlash ? 0.85 : pulse;
+        const pulse = reduced ? 0.12 : 0.1 + 0.07 * (0.5 + 0.5 * Math.sin(t * 2.3 + h.phase));
+        const goal = isHover || isFlash ? 0.95 : pulse;
         for (const m of h.mats) m.emissiveIntensity += (goal - m.emissiveIntensity) * 0.18;
         const sGoal = h.baseScale * (isHover && !reduced ? 1.025 : 1);
         const s = h.obj.scale.x + (sGoal - h.obj.scale.x) * 0.16;
         h.obj.scale.setScalar(s);
+      }
+      for (const m of markers) {
+        const s2 = reduced ? 0.24 : 0.24 + 0.06 * (0.5 + 0.5 * Math.sin(t * 2.6 + m.phase));
+        m.spr.scale.setScalar(s2);
+        (m.spr.material as THREE.SpriteMaterial).opacity = reduced ? 0.85 : 0.72 + 0.28 * (0.5 + 0.5 * Math.sin(t * 2.6 + m.phase));
       }
       if (!reduced) {
         sway.forEach((g, i) => {
@@ -905,7 +962,7 @@ export default function Darkroom({ onResume, onContact, onFail }: { onResume: ()
             <p className="darkroom-start-sub">Software Engineer at Meta · MIT · New York</p>
             <p className="darkroom-start-intro">
               I&apos;m Sabrina, a photographer based in New York. I grew up in Southern
-              California and went to MIT. By day I&apos;m a software engineer at Meta. I also take photos.
+              California and went to MIT. By day I&apos;m a software engineer at Meta. I also take photos. Glowing objects in the room are clickable.
             </p>
             <div className="darkroom-progress" role="progressbar" aria-valuenow={ready ? Math.max(progress, 100) : progress} aria-valuemin={0} aria-valuemax={100} aria-label="Loading the darkroom">
               <i style={{ width: `${ready ? 100 : progress}%` }} />
@@ -935,17 +992,49 @@ export default function Darkroom({ onResume, onContact, onFail }: { onResume: ()
           </div>
         </div>
       )}
+
+      {entered && panel === "about" && (
+        <div className="room-sheet-backdrop" onClick={() => setPanel(null)}>
+          <div className="about-card" role="dialog" aria-modal="true" aria-label="About Sabrina Do" onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="room-sheet-close" onClick={() => setPanel(null)} aria-label="Close about">×</button>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/headshot.svg" alt="Sabrina Do" width={800} height={800} />
+            <div className="about-card-text">
+              <h2>Sabrina Do</h2>
+              <p>{profile.intro}</p>
+              <div className="about-card-links">
+                <a className="btn btn-solid btn-small" href="/projects">Projects <Arrow /></a>
+                <button type="button" className="btn btn-line btn-small" onClick={() => setPanel("resume")}>Resume</button>
+                <a className="btn btn-line btn-small" href={`mailto:${profile.email}`}>Email</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+      {entered && panel === "resume" && (
+        <div className="room-sheet-backdrop" onClick={() => setPanel(null)}>
+          <div className="resume-sheet" role="dialog" aria-modal="true" aria-label="Resume" onClick={(e) => e.stopPropagation()}>
+            <div className="resume-sheet-bar">
+              <a href="/resume">Open full resume page <Arrow /></a>
+              <button type="button" className="room-sheet-close" onClick={() => setPanel(null)} aria-label="Close resume">×</button>
+            </div>
+            <div className="resume-sheet-scroll">
+              <ResumeContent />
+            </div>
+          </div>
+        </div>
+      )}
       {entered && (
         <div className="darkroom-bar">
           <div className="darkroom-views" role="group" aria-label="Camera views">
             {(Object.keys(VIEWS) as View[]).map((v) => (
               <button key={v} type="button" className={view === v && !detail ? "is-on" : ""}
-                onClick={() => { setDetail(null); detailScreenRef.current?.(null); setView(v); flyRef.current?.(VIEWS[v].pos, VIEWS[v].tgt); }}>
+                onClick={() => { setPanel(null); setDetail(null); detailScreenRef.current?.(null); setView(v); flyRef.current?.(VIEWS[v].pos, VIEWS[v].tgt); }}>
                 {VIEWS[v].label}
               </button>
             ))}
           </div>
-          <span className="darkroom-hint" aria-hidden="true">Drag · WASD · X reset</span>
+          <span className="darkroom-hint" aria-hidden="true">Glowing objects are clickable · Drag · X reset</span>
           <button type="button" className={`darkroom-sound${sound ? " is-on" : ""}`} onClick={toggleSound} aria-pressed={sound}>
             Sound {sound ? "on" : "off"}
           </button>

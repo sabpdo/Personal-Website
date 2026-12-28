@@ -8,12 +8,21 @@ import { Arrow, Motif } from "@/components/Drawings";
 // preview clearly reads while it follows the cursor and zooms.
 function PreviewArt({ p, i }: { p: Project; i: number }) {
   if (p.shots?.length) {
+    const features = [p.description, p.tags.join(" · "), p.note].filter(Boolean) as string[];
     return (
-      <span className="preview-art preview-photo preview-shot">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={p.shots[0].src} alt={p.shots[0].alt} loading="lazy" />
+      <span className="preview-art preview-photo preview-shot preview-tour">
+        {p.shots.map((shot, si) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={shot.src} src={shot.src} alt={si === 0 ? shot.alt : ""} loading="lazy"
+            className="tour-frame" style={{ animationDelay: `${si * 2.4}s` }} />
+        ))}
         <span className="preview-caption">
           <span className="preview-name">{p.name}</span>
+          <span className="tour-features" aria-hidden="true">
+            {features.map((f, fi) => (
+              <span key={f} className="tour-feature" style={{ animationDelay: `${fi * 2.4}s` }}>{f}</span>
+            ))}
+          </span>
         </span>
       </span>
     );
@@ -21,9 +30,9 @@ function PreviewArt({ p, i }: { p: Project; i: number }) {
   if (p.name === "Photography") {
     const photo = stripPhotos[1];
     return (
-      <span className="preview-art preview-photo" style={{ backgroundImage: `url(${photo.blur})`, backgroundSize: "cover", backgroundPosition: "center" }}>
+      <span className="preview-art preview-photo preview-tour" style={{ backgroundImage: `url(${photo.blur})`, backgroundSize: "cover", backgroundPosition: "center" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={photo.src} alt={`${photo.caption} — ${photo.location}`} loading="lazy" />
+        <img src={photo.src} alt={`${photo.caption} — ${photo.location}`} loading="lazy" className="tour-frame" />
         <span className="preview-caption">
           <span className="preview-name">{p.name}</span>
         </span>
