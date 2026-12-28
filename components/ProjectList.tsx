@@ -76,9 +76,13 @@ export default function ProjectList({ projects, startIndex = 0 }: { projects: Pr
   const badgeRef = useRef<HTMLDivElement>(null);
   const pos = useRef({ x: 0, y: 0, tx: 0, ty: 0, shown: false });
   const listRef = useRef<HTMLDivElement>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
 
   // Floating preview follows the cursor with lerp smoothing.
+  // Runs only while hovering, not as two permanent rAF loops per page.
   useEffect(() => {
+    if (hover === null) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let raf = 0;
     const tick = () => {
@@ -89,8 +93,12 @@ export default function ProjectList({ projects, startIndex = 0 }: { projects: Pr
       s.y += (s.ty - s.y) * k;
       const rot = Math.max(-6, Math.min(6, dx * 0.04));
       if (previewRef.current) {
+        // Keep the preview on-screen when hovering rows near an edge.
+        const halfW = Math.min(340, window.innerWidth * 0.34) / 2 + 12;
+        const cx = Math.max(halfW, Math.min(window.innerWidth - halfW, s.x));
+        const cy = Math.max(140, Math.min(window.innerHeight - 140, s.y));
         previewRef.current.style.transform =
-          `translate3d(${s.x}px, ${s.y}px, 0) translate(-50%, -54%) rotate(${rot}deg)`;
+          `translate3d(${cx}px, ${cy}px, 0) translate(-50%, -54%) rotate(${rot}deg)`;
       }
       if (badgeRef.current) {
         badgeRef.current.style.transform =
@@ -100,7 +108,7 @@ export default function ProjectList({ projects, startIndex = 0 }: { projects: Pr
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, []);
+  }, [hover]);
 
   // Row nearest viewport center gets highlighted as the list scrolls past.
   useEffect(() => {
@@ -119,18 +127,38 @@ export default function ProjectList({ projects, startIndex = 0 }: { projects: Pr
     return () => io.disconnect();
   }, [projects]);
 
-  // Modal: lock body scroll (page position preserved), Esc closes.
+  // Modal: lock body scroll (page position preserved), Esc closes,
+  // focus moves in, Tab stays inside, focus returns to the row on close.
   useEffect(() => {
     if (open === null) return;
+    setHover(null);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(null);
+      if (e.key === "Tab" && modalRef.current) {
+        const focusables = Array.from(
+          modalRef.current.querySelectorAll<HTMLElement>("a[href], button:not([disabled])"),
+        );
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = prev;
       window.removeEventListener("keydown", onKey);
+      previouslyFocused?.focus?.();
     };
   }, [open]);
 
@@ -168,10 +196,11 @@ export default function ProjectList({ projects, startIndex = 0 }: { projects: Pr
               onPointerEnter={(e) => {
                 if (e.pointerType === "mouse") setHover(i);
               }}
-              onFocus={() => setHover(i)}
+              onFocus={(e) => { if (pos.current.shown && !e.currentTarget.matches(":focus-visible")) setHover(i); }}
               onBlur={() => setHover(null)}
               onClick={() => onRowClick(i)}
               aria-haspopup="dialog"
+              aria-expanded={expanded === i}
             >
               <span className="project-index">{String(startIndex + i + 1).padStart(2, "0")}</span>
               <span className="project-name">{p.name}</span>
@@ -212,6 +241,7 @@ export default function ProjectList({ projects, startIndex = 0 }: { projects: Pr
       {openProject && open !== null && (
         <div className="detail-backdrop" onClick={() => setOpen(null)}>
           <div
+            ref={modalRef}
             className="detail-modal"
             role="dialog"
             aria-modal="true"
@@ -219,6 +249,7 @@ export default function ProjectList({ projects, startIndex = 0 }: { projects: Pr
             onClick={(e) => e.stopPropagation()}
           >
             <button
+              ref={closeRef}
               type="button"
               className="detail-close"
               onClick={() => setOpen(null)}
