@@ -5,7 +5,7 @@ export const profile = {
   role: "Software Engineer at Meta",
   location: "New York City",
   intro:
-    "I'm Sabrina, a photographer based in New York. I grew up in Southern California and went to MIT. By day I'm a software engineer; the rest of the time I'm chasing good light.",
+    "I'm Sabrina, a photographer based in New York. I grew up in Southern California and went to MIT. By day I'm a software engineer at Meta. I also take photos.",
   email: "sabpdo@gmail.com",
   github: "https://github.com/sabpdo",
   linkedin: "https://www.linkedin.com/in/sabrina-phuonglan-do",
@@ -27,7 +27,7 @@ export const featured: Project[] = [
   {
     name: "Baking Hub",
     description:
-      "Recipes, Watch feed, pantry, cook mode, timers.",
+      "Saves recipes from Instagram and the web in one place.",
     tags: ["Next.js", "TypeScript", "Neon"],
     live: "https://baking-inspiration-board.vercel.app",
     github: "https://github.com/sabpdo/baking-inspiration-board",
@@ -36,7 +36,7 @@ export const featured: Project[] = [
   {
     name: "Photography",
     description:
-      "Photography portfolio.",
+      "My travel, landscape and portrait photos.",
     tags: ["Next.js", "TypeScript", "Neon", "Blob"],
     live: "https://sabrina-photography.vercel.app",
     github: "https://github.com/sabpdo/sabrina-photography",
@@ -45,7 +45,7 @@ export const featured: Project[] = [
   {
     name: "Lightroom",
     description:
-      "Browser photo editor.",
+      "Edit photos in the browser.",
     tags: ["Next.js", "TypeScript", "Canvas", "Neon"],
     live: "https://sabrina-lightroom.vercel.app",
     github: "https://github.com/sabpdo/photo-editor",
@@ -53,7 +53,7 @@ export const featured: Project[] = [
   },
   {
     name: "Spending",
-    description: "Personal finance dashboard.",
+    description: "Tracks my spending and income.",
     tags: ["Next.js", "TypeScript"],
     live: "https://sabrina-spending.vercel.app",
     note: "Private · password-protected",
@@ -72,14 +72,14 @@ export const earlier: Project[] = [
   },
   {
     name: "Golden Book",
-    description: "Social media platform for elderly individuals.",
+    description: "Social media platform for older adults.",
     tags: ["Vue.js", "Express", "MongoDB"],
     live: "https://golden-book-sabrina-dos-projects.vercel.app",
     motif: "book",
   },
   {
     name: "Golden Book Official",
-    description: "Golden Book, official site.",
+    description: "Official site for Golden Book.",
     tags: ["Web"],
     live: "https://goldenbookofficial-sabrina-dos-projects.vercel.app",
     motif: "book",
@@ -93,7 +93,7 @@ export const earlier: Project[] = [
   },
   {
     name: "PodiGuard",
-    description: "Web project.",
+    description: "Tracks foot ulcer healing with photos.",
     tags: ["Web"],
     live: "https://podiguard.vercel.app",
     motif: "shield",
@@ -107,13 +107,13 @@ export const earlier: Project[] = [
   },
   {
     name: "Leftover Love",
-    description: "Food waste reduction platform. Hackathon winner.",
+    description: "Food waste reduction platform; hackathon winner.",
     tags: ["Vue.js", "Express", "MongoDB"],
     motif: "leaf",
   },
   {
     name: "Eco-Calc",
-    description: "Sustainable living calculator. Hackathon winner.",
+    description: "Sustainable living calculator; hackathon winner.",
     tags: ["HTML", "CSS", "JavaScript"],
     motif: "leaf",
   },
@@ -125,19 +125,19 @@ export const earlier: Project[] = [
   },
   {
     name: "Triangle Completion",
-    description: "VR spatial navigation research project.",
+    description: "VR spatial navigation research.",
     tags: ["Unity", "C#", "VR"],
     motif: "frame",
   },
   {
     name: "Schill: The Sound of High School",
-    description: "Study website designed for high school students.",
+    description: "Study website for high school students.",
     tags: ["HTML", "CSS", "JavaScript"],
     motif: "book",
   },
   {
     name: "3D Portfolio",
-    description: "Interactive 3D personal website.",
+    description: "3D personal website.",
     tags: ["Three.js", "WebGL", "JavaScript"],
     motif: "frame",
   },
@@ -213,11 +213,11 @@ export const resume = {
       dates: "Oct 2025 – Jun 2026",
       location: "",
       bullets: [
-        "Architected and shipped a full-stack TypeScript platform (React 18, Vite, Tailwind, Express, Drizzle ORM, PostgreSQL) spanning ~170 TS/Swift modules across client, server, shared, and iOS, personalizing Spotify playback using realtime biometric data from Apple Watch, Oura Ring, and WHOOP.",
+        "Built and shipped a full-stack TypeScript platform (React 18, Vite, Tailwind, Express, Drizzle ORM, PostgreSQL), ~170 TS/Swift modules across client, server, shared, and iOS, personalizing Spotify playback using realtime biometric data from Apple Watch, Oura Ring, and WHOOP.",
         "Built OAuth integrations with 5+ third-party providers (Spotify, Oura, WHOOP, Firebase, Google) using Passport.js and Nango, including token refresh, idempotency middleware, and webhook handlers for real-time updates.",
-        "Implemented end-to-end subscription billing on Stripe — multi-tier plans, Hosted Checkout, Customer Billing Portal, and webhook-driven plan sync — gating dashboard access by subscription state.",
+        "Implemented subscription billing on Stripe — multi-tier plans, Hosted Checkout, Customer Billing Portal, and webhook-driven plan sync — gating dashboard access by subscription state.",
         "Developed a native SwiftUI iOS companion app that pairs to the web app via QR-code auth and drives live Apple Watch sessions through a typed REST API.",
-        "Set up the engineering workflow from scratch: GitHub Actions CI, Drizzle schema migrations, Husky pre-commit / pre-push hooks (ESLint, Prettier, tsc), and lint-staged.",
+        "Set up GitHub Actions CI, Drizzle schema migrations, and Husky pre-commit / pre-push hooks (ESLint, Prettier, tsc, lint-staged).",
       ],
     },
     {
@@ -226,7 +226,7 @@ export const resume = {
       dates: "May – Aug 2025",
       location: "",
       bullets: [
-        "Shipped 3 protections against email compromise and hacked accounts impacting 9M+ users (Python, Hack, SQL), following experimentation and analysis.",
+        "Shipped 3 protections against email compromise and hacked accounts impacting 9M+ users (Python, Hack, SQL).",
         "Built an LLM-powered bot used across five teams, reducing on-call triage.",
       ],
     },
@@ -236,7 +236,7 @@ export const resume = {
       dates: "Nov 2024 – Aug 2025",
       location: "",
       bullets: [
-        "Guided training of state-of-the-art LLMs by solving Olympiad-level competitive programming and advanced math problems, engineering prompts, and auditing 50+ PRs — improving reasoning, accuracy, and safety across multimodal and complex problem-solving tasks using C++, Java, Python, and TypeScript.",
+        "Guided LLM training by solving Olympiad-level competitive programming and advanced math problems, engineering prompts, and auditing 50+ PRs.",
       ],
     },
     {
@@ -245,7 +245,7 @@ export const resume = {
       dates: "Jan – Feb 2025",
       location: "",
       bullets: [
-        "Built a RAG search system with over 70% accuracy, including vector database infrastructure for embedding retrieval and intent-aware search.",
+        "Built a RAG search system with over 70% accuracy, using a vector database for embedding retrieval and intent-aware search.",
       ],
     },
     {
@@ -256,7 +256,7 @@ export const resume = {
       bullets: [
         "Built an ML algorithm with 91% accuracy automating privacy audits, saving 20 engineer-weeks per year.",
         "Built an API scanning the codebase daily, eliminating manual review of 100K assets.",
-        "Delivered end-to-end data/ML pipelines and interfaces; led the project independently with TDD and design docs.",
+        "Led the project independently; built data/ML pipelines and interfaces with TDD and design docs.",
       ],
     },
     {
@@ -265,8 +265,8 @@ export const resume = {
       dates: "Jan – Feb 2024",
       location: "",
       bullets: [
-        "Built a full-stack application from scratch serving 100+ users (React, Flask, Postgres) with 10+ APIs and a robust database schema.",
-        "Built a UI optimizing identification of regulatory requirements by 70%.",
+        "Built a full-stack application serving 100+ users (React, Flask, Postgres) with 10+ APIs and a database schema.",
+        "Built a UI that improved identification of regulatory requirements by 70%.",
       ],
     },
     {
@@ -310,7 +310,7 @@ export const resume = {
       title: "Researcher",
       dates: "Jan – May 2024",
       location: "",
-      bullets: ["Developed and optimized machine learning algorithms to predict ECG abnormalities, improving diagnostic accuracy and enabling earlier detection of cardiac conditions."],
+      bullets: ["Built machine learning models to predict ECG abnormalities for earlier detection of cardiac conditions."],
     },
     {
       company: "MIT Mobile Technology Lab",
@@ -319,8 +319,8 @@ export const resume = {
       location: "",
       bullets: [
         "1st Author & Presenter at the IEEE MIT Undergraduate Research Technology Conference.",
-        "Authored and drove the front-end website for visualization and analysis of health user data; improved client usability by 20% with Django, JavaScript, and REST APIs.",
-        "Developed advanced visualizations and graphs from ML model outputs to assist clinical diagnosis-making.",
+        "Built the front-end website for visualizing health user data (Django, JavaScript, REST APIs); improved usability by 20%.",
+        "Built visualizations of ML model outputs to assist clinical diagnosis.",
       ],
     },
     {
@@ -330,7 +330,7 @@ export const resume = {
       location: "",
       bullets: [
         "Researched the relationship between mental disorders and navigation; led a project on attentional mechanisms of graph learning.",
-        "Designed and coded virtual reality programs for neuroscience research with C# and Python in Unity3D.",
+        "Designed and coded VR programs for neuroscience research with C# and Python in Unity3D.",
       ],
     },
     {
@@ -364,7 +364,7 @@ export const resume = {
       title: "CS Research Mentorship Fellow",
       dates: "2023",
       location: "",
-      bullets: ["Selected as a Google CS Research Mentorship Fellow, receiving mentorship and guidance in computer science research from Google researchers."],
+      bullets: [] as string[],
     },
     {
       company: "Google",
@@ -380,14 +380,14 @@ export const resume = {
       title: "Health Policy Intern",
       dates: "2022 – 2025",
       location: "",
-      bullets: ["Wrote critical legislation and conducted in-depth research on health, children, and disability-related policies."],
+      bullets: ["Wrote legislation and researched health, children, and disability policy."],
     },
     {
       company: "Orange County Government",
       title: "Health Policy Intern",
       dates: "Summer 2022",
       location: "",
-      bullets: ["Summer intern for the Orange County First District Supervisor, specializing in health policy; aided in passing county-wide healthcare accessibility policies."],
+      bullets: ["Interned for the Orange County First District Supervisor on health policy; helped pass county-wide healthcare accessibility policies."],
     },
   ],
   highSchool: {

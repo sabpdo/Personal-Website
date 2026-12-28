@@ -32,7 +32,20 @@ function paperTexture(title: string, sub: string, dark = false, landscape = fals
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 
-export default function Darkroom() {
+function signTexture(text: string) {
+  const c = document.createElement("canvas"); c.width = 640; c.height = 160;
+  const x = c.getContext("2d")!;
+  x.fillStyle = "#f3ead9"; x.fillRect(0, 0, c.width, c.height);
+  x.strokeStyle = "#31513f"; x.lineWidth = 4; x.strokeRect(14, 14, c.width - 28, c.height - 28);
+  x.fillStyle = "#1d2b22"; x.textAlign = "center"; x.textBaseline = "middle";
+  x.font = "500 64px Georgia, serif";
+  x.fillText(text, c.width / 2, c.height / 2 + 2);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+
+export default function Darkroom({ onResume }: { onResume: () => void }) {
+  const onResumeRef = useRef(onResume);
+  onResumeRef.current = onResume;
   const mountRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<View>("room");
   const audioRef = useRef<{ ctx: AudioContext; gain: GainNode } | null>(null);
@@ -107,7 +120,7 @@ export default function Darkroom() {
       const paper = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.78),
         new THREE.MeshStandardMaterial({ map: paperTexture(p.caption, p.location), roughness: 0.92, side: THREE.DoubleSide }));
       paper.position.y = -0.43; paper.castShadow = true; g.add(paper);
-      loader.load(p.src.replace("w_1200,h_1200", "w_600,h_600"), (t) => {
+      loader.load(p.src.replace("w_1200,h_1200", "w_600,h_600").replace(",enc_avif,quality_auto", ""), (t) => {
         t.colorSpace = THREE.SRGBColorSpace;
         (paper.material as THREE.MeshStandardMaterial).map = t;
         (paper.material as THREE.MeshStandardMaterial).needsUpdate = true;
@@ -131,6 +144,16 @@ export default function Darkroom() {
       tag(card, { project: p, label: p.name });
     });
 
+    // In-scene signs
+    const photosSign = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.325),
+      new THREE.MeshStandardMaterial({ map: signTexture("Photos"), roughness: 0.9 }));
+    photosSign.position.set(-2.15, 2.02, -2.32); scene.add(photosSign);
+    tag(photosSign, { href: "https://sabrina-photography.vercel.app", label: "Photos" });
+    const projectsSign = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.325),
+      new THREE.MeshStandardMaterial({ map: signTexture("Projects"), roughness: 0.9 }));
+    projectsSign.position.set(2.02, 3.66, -2.32); scene.add(projectsSign);
+    tag(projectsSign, { view: "projects", label: "Projects" });
+
     // Enlarger bench (left)
     const wood = mat(0x4a3421, 0.85), darkMetal = mat(0x1a1a1c, 0.45, 0.65);
     box(2.1, 0.09, 1.05, wood, -3.25, 0.92, -0.15);
@@ -147,7 +170,7 @@ export default function Darkroom() {
     const beam = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.82, 24, 1, true),
       new THREE.MeshBasicMaterial({ color: 0xffe9bb, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }));
     beam.position.set(-3.55, 1.45, -0.15); scene.add(beam);
-    tag(easel, { href: "/photos", label: "Photos" });
+    tag(easel, { href: "https://sabrina-photography.vercel.app", label: "Photos" });
     // trays
     [-2.75, -2.35].forEach((x, i) => {
       box(0.34, 0.055, 0.46, mat(i ? 0x3a3f42 : 0x59331f, 0.6), x, 0.995, -0.15);
@@ -167,7 +190,7 @@ export default function Darkroom() {
       new THREE.MeshStandardMaterial({ map: paperTexture("Resume", "Sabrina Do"), roughness: 0.92 }));
     resumePaper.rotation.x = -Math.PI / 2; resumePaper.rotation.z = 0.1;
     resumePaper.position.set(1.45, 0.945, 0.55); scene.add(resumePaper);
-    tag(resumePaper, { href: "/resume", label: "Resume" });
+    tag(resumePaper, { action: "resume", label: "Resume" });
     // contact sheets beside it
     stripPhotos.slice(6, 9).forEach((p, i) => {
       const s = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.44),
@@ -204,7 +227,9 @@ export default function Darkroom() {
       if (moved > 6) return;
       const hit = pick(e); if (!hit) return;
       if (hit.userData.project) setOpen(hit.userData.project as Project);
-      else if (hit.userData.href) window.open(hit.userData.href as string, (hit.userData.href as string).startsWith("/") ? "_self" : "_blank");
+      else if (hit.userData.action === "resume") onResumeRef.current();
+      else if (hit.userData.view) setView(hit.userData.view as View);
+      else if (hit.userData.href) window.open(hit.userData.href as string, "_blank");
     };
     const wheel = (e: WheelEvent) => { e.preventDefault(); dist = THREE.MathUtils.clamp(dist + e.deltaY * 0.004, 3.2, 8.6); };
     const hover = (e: PointerEvent) => { if (!dragging) el.style.cursor = pick(e) ? "pointer" : "grab"; };
@@ -276,7 +301,7 @@ export default function Darkroom() {
   return (
     <div className="darkroom">
       <div ref={mountRef} className="darkroom-canvas" role="img"
-        aria-label="3D darkroom. Drag to look around. Project prints, hanging photographs, and the resume on the light table are clickable. Use List view for a plain list." />
+        aria-label="3D darkroom. Drag to look around. Project prints open project details, hanging photographs and the Photos sign open the photography site, and the resume on the light table opens the resume." />
       {!ready && <div className="darkroom-loading"><span>Darkroom</span><i /></div>}
       <div className="darkroom-bar">
         <div className="darkroom-views" role="group" aria-label="Camera views">
@@ -284,7 +309,6 @@ export default function Darkroom() {
             <button key={v} type="button" className={view === v ? "is-on" : ""} onClick={() => setView(v)}>{VIEWS[v].label}</button>
           ))}
         </div>
-        <span className="darkroom-hint">Drag · tap a print</span>
         <button type="button" className={`darkroom-sound${sound ? " is-on" : ""}`} onClick={toggleSound} aria-pressed={sound}>
           Sound {sound ? "on" : "off"}
         </button>
