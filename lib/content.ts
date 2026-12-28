@@ -20,6 +20,7 @@ export type Project = {
   live?: string;
   github?: string;
   note?: string;
+  shots?: { src: string; alt: string }[];
   motif: "whisk" | "camera" | "sliders" | "ledger" | "leaf" | "book" | "glasses" | "shield" | "invoice" | "frame";
 };
 
@@ -31,6 +32,10 @@ export const featured: Project[] = [
     tags: ["Next.js", "TypeScript", "Neon"],
     live: "https://baking-inspiration-board.vercel.app",
     github: "https://github.com/sabpdo/baking-inspiration-board",
+    shots: [
+      { src: "/projects/baking-1.svg", alt: "Baking Hub recipe grid" },
+      { src: "/projects/baking-2.svg", alt: "Baking Hub recipe with grocery list and reviews" },
+    ],
     motif: "whisk",
   },
   {
@@ -49,6 +54,11 @@ export const featured: Project[] = [
     tags: ["Next.js", "TypeScript", "Canvas", "Neon"],
     live: "https://sabrina-lightroom.vercel.app",
     github: "https://github.com/sabpdo/photo-editor",
+    shots: [
+      { src: "/projects/lightroom-1.svg", alt: "Darkroom photo editor with histogram and sliders" },
+      { src: "/projects/lightroom-3.svg", alt: "Darkroom cull view with photo grid" },
+      { src: "/projects/lightroom-2.svg", alt: "Darkroom sign-in screen" },
+    ],
     motif: "sliders",
   },
   {

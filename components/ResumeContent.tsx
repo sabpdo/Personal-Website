@@ -31,15 +31,21 @@ export default function ResumeContent() {
   const { education: ed, experience, skills, research, fellowships, leadership, highSchool } = resume;
   return (
     <div className="resume-content">
-      <header className="page-head resume-head">
-        <div>
-          <h2 className="resume-name">Sabrina Do</h2>
-          <p className="page-sub">
-            Software Engineer at Meta · New York ·{" "}
-            <a href={`mailto:${profile.email}`} className="inline-link">{profile.email}</a>
-          </p>
-        </div>
-        <a className="btn btn-solid no-print" href={profile.resumePdf} target="_blank" rel="noreferrer">
+      <header className="resume-head">
+        <p className="resume-kicker">Resume</p>
+        <h2 className="resume-name">Sabrina Do</h2>
+        <p className="resume-role">Software Engineer at Meta</p>
+        <p className="resume-contact">
+          <span>New York</span>
+          <span aria-hidden="true" className="resume-dot" />
+          <a href={`mailto:${profile.email}`} className="inline-link">{profile.email}</a>
+          <span aria-hidden="true" className="resume-dot" />
+          <a href={profile.github} target="_blank" rel="noreferrer" className="inline-link">GitHub</a>
+          <span aria-hidden="true" className="resume-dot" />
+          <a href={profile.linkedin} target="_blank" rel="noreferrer" className="inline-link">LinkedIn</a>
+        </p>
+        <div className="resume-rule" aria-hidden="true"><i /></div>
+        <a className="btn btn-solid no-print resume-download" href={profile.resumePdf} target="_blank" rel="noreferrer">
           Download PDF <Arrow />
         </a>
       </header>

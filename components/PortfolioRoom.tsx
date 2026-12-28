@@ -50,11 +50,11 @@ export default function PortfolioRoom() {
 
   return (
     <div className="site-room">
-      <Darkroom onResume={() => openPanel("resume")} />
+      <Darkroom onResume={() => openPanel("resume")} onContact={() => openPanel("contact")} />
 
       <div className="room-intro">
         <h1>Sabrina Do</h1>
-        <p>{profile.intro}</p>
+        <p>Software Engineer at Meta · MIT · New York</p>
       </div>
 
       <nav className="room-controls" aria-label="Site">

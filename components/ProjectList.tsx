@@ -7,6 +7,17 @@ import { Arrow, Motif } from "@/components/Drawings";
 // Photography, deep color + typography + motif otherwise — so the floating
 // preview clearly reads while it follows the cursor and zooms.
 function PreviewArt({ p, i }: { p: Project; i: number }) {
+  if (p.shots?.length) {
+    return (
+      <span className="preview-art preview-photo preview-shot">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={p.shots[0].src} alt={p.shots[0].alt} loading="lazy" />
+        <span className="preview-caption">
+          <span className="preview-name">{p.name}</span>
+        </span>
+      </span>
+    );
+  }
   if (p.name === "Photography") {
     const photo = stripPhotos[1];
     return (
@@ -36,7 +47,16 @@ function PreviewArt({ p, i }: { p: Project; i: number }) {
 
 function GalleryPanels({ p, i }: { p: Project; i: number }) {
   const panels: React.ReactNode[] = [];
-  if (p.name === "Photography") {
+  if (p.shots?.length) {
+    p.shots.forEach((shot) => {
+      panels.push(
+        <figure className="gallery-panel gallery-shot" key={shot.src}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={shot.src} alt={shot.alt} />
+        </figure>,
+      );
+    });
+  } else if (p.name === "Photography") {
     [1, 5, 0, 7].forEach((idx) => {
       const photo = stripPhotos[idx];
       panels.push(
