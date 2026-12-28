@@ -1,6 +1,20 @@
-import { redirect } from "next/navigation";
+import type { Metadata } from "next";
+import ResumeContent from "@/components/ResumeContent";
+import SiteNav, { SiteFooter } from "@/components/SiteNav";
 
-// The resume opens as an overlay in the room; direct links land there.
+export const metadata: Metadata = {
+  title: "Resume — Sabrina Do",
+  description: "Resume of Sabrina Do, software engineer at Meta, MIT computer science 2026.",
+};
+
 export default function Resume() {
-  redirect("/#resume");
+  return (
+    <>
+      <SiteNav />
+      <div className="wrap page resume-page">
+        <ResumeContent />
+      </div>
+      <SiteFooter />
+    </>
+  );
 }

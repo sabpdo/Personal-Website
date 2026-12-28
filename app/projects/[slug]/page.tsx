@@ -1,0 +1,87 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { allProjects, projectBySlug, stripPhotos } from "@/lib/content";
+import { Arrow, Motif } from "@/components/Drawings";
+import SiteNav, { SiteFooter } from "@/components/SiteNav";
+
+export function generateStaticParams() {
+  return allProjects.map((p) => ({ slug: p.slug }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const p = projectBySlug(slug);
+  if (!p) return { title: "Project — Sabrina Do" };
+  return { title: `${p.name} — Sabrina Do`, description: p.description };
+}
+
+export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const p = projectBySlug(slug);
+  if (!p) notFound();
+  const idx = allProjects.findIndex((x) => x.slug === slug);
+  const prev = allProjects[(idx - 1 + allProjects.length) % allProjects.length];
+  const next = allProjects[(idx + 1) % allProjects.length];
+
+  return (
+    <>
+      <SiteNav />
+      <div className="wrap page project-page">
+        <p><Link href="/projects" className="home-more">All projects</Link></p>
+        <header className="project-page-head">
+          <h1>{p.name}</h1>
+          <p className="project-page-desc">{p.description}</p>
+          <p className="project-page-tags">{p.tags.join(" · ")}</p>
+          <div className="detail-links">
+            {p.live && (
+              <a className="btn btn-solid btn-small" href={p.live} target="_blank" rel="noreferrer">
+                Visit <Arrow />
+              </a>
+            )}
+            {p.github && (
+              <a className="btn btn-line btn-small" href={p.github} target="_blank" rel="noreferrer">
+                GitHub
+              </a>
+            )}
+            {p.note && <span className="row-note">{p.note}</span>}
+          </div>
+        </header>
+
+        {p.shots?.length ? (
+          <div className="project-page-shots">
+            {p.shots.map((shot) => (
+              <figure key={shot.src} className="project-page-shot">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={shot.src} alt={shot.alt} loading="lazy" />
+              </figure>
+            ))}
+          </div>
+        ) : p.slug === "photography" ? (
+          <div className="project-page-shots">
+            {[1, 5, 0, 7].map((i) => {
+              const photo = stripPhotos[i];
+              return (
+                <figure key={photo.caption} className="project-page-shot project-page-photo">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={photo.src} alt={`${photo.caption} — ${photo.location}`} loading="lazy" />
+                  <figcaption>{photo.caption} · {photo.location}</figcaption>
+                </figure>
+              );
+            })}
+          </div>
+        ) : (
+          <div className={`project-page-tile tile-${idx % 4}`} aria-hidden="true">
+            <Motif name={p.motif} />
+          </div>
+        )}
+
+        <nav className="project-page-nav" aria-label="More projects">
+          <Link href={`/projects/${prev.slug}`}>← {prev.name}</Link>
+          <Link href={`/projects/${next.slug}`}>{next.name} →</Link>
+        </nav>
+      </div>
+      <SiteFooter />
+    </>
+  );
+}

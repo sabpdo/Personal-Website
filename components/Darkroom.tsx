@@ -74,9 +74,9 @@ function resumeWallTexture() {
   });
 }
 
-export default function Darkroom({ onResume, onContact }: { onResume: () => void; onContact: () => void }) {
-  const cbRef = useRef({ onResume, onContact });
-  cbRef.current = { onResume, onContact };
+export default function Darkroom({ onResume, onContact, onFail }: { onResume: () => void; onContact: () => void; onFail?: () => void }) {
+  const cbRef = useRef({ onResume, onContact, onFail });
+  cbRef.current = { onResume, onContact, onFail };
   const mountRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<View>("room");
   const audioRef = useRef<{ ctx: AudioContext; gain: GainNode; timer: number } | null>(null);
@@ -128,11 +128,23 @@ export default function Darkroom({ onResume, onContact }: { onResume: () => void
   useEffect(() => {
     const mount = mountRef.current; if (!mount) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    // WebGL missing/failing must never crash the page: hand back to the
+    // normal site. THREE.WebGLRenderer throws "Error creating WebGL
+    // context" when WebGL is disabled or unavailable.
+    let renderer: THREE.WebGLRenderer;
+    try {
+      const probe = document.createElement("canvas");
+      if (!probe.getContext("webgl2") && !probe.getContext("webgl")) throw new Error("WebGL unavailable");
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    } catch {
+      cbRef.current.onFail?.();
+      return;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.innerWidth < 700 ? 1.25 : 1.6));
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
     mount.appendChild(renderer.domElement);
     const el = renderer.domElement;
+    el.addEventListener("webglcontextlost", (e) => { e.preventDefault(); cbRef.current.onFail?.(); });
     el.style.cssText = "display:block;width:100%;height:100%;touch-action:none;cursor:grab";
 
     const scene = new THREE.Scene();

@@ -1,5 +1,5 @@
-import PortfolioRoom from "@/components/PortfolioRoom";
+import HomeContent from "@/components/HomeContent";
 
 export default function Home() {
-  return <PortfolioRoom />;
+  return <HomeContent />;
 }

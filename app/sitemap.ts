@@ -1,8 +1,14 @@
 import type { MetadataRoute } from "next";
+import { allProjects } from "@/lib/content";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = "https://sabrina-do.vercel.app";
-  return ["", "/portfolio"].map((path) => ({
-    url: `${base}${path}`,
-  }));
+  const paths = [
+    "",
+    "/projects",
+    "/resume",
+    "/room",
+    ...allProjects.map((p) => `/projects/${p.slug}`),
+  ];
+  return paths.map((path) => ({ url: `${base}${path}` }));
 }

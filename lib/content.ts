@@ -14,6 +14,7 @@ export const profile = {
 };
 
 export type Project = {
+  slug: string;
   name: string;
   description: string;
   tags: string[];
@@ -26,6 +27,7 @@ export type Project = {
 
 export const featured: Project[] = [
   {
+    slug: "baking-hub",
     name: "Baking Hub",
     description:
       "Saves recipes from Instagram and the web in one place.",
@@ -39,6 +41,7 @@ export const featured: Project[] = [
     motif: "whisk",
   },
   {
+    slug: "photography",
     name: "Photography",
     description:
       "My travel, landscape and portrait photos.",
@@ -48,9 +51,10 @@ export const featured: Project[] = [
     motif: "camera",
   },
   {
-    name: "Lightroom",
+    slug: "darkroom",
+    name: "Darkroom",
     description:
-      "Edit photos in the browser.",
+      "Edit and cull photos in the browser.",
     tags: ["Next.js", "TypeScript", "Canvas", "Neon"],
     live: "https://sabrina-lightroom.vercel.app",
     github: "https://github.com/sabpdo/photo-editor",
@@ -65,6 +69,7 @@ export const featured: Project[] = [
 
 export const earlier: Project[] = [
   {
+    slug: "fitz",
     name: "Fitz",
     description: "AI fashion social platform, built at TreeHacks.",
     tags: ["Hackathon", "AI"],
@@ -74,6 +79,7 @@ export const earlier: Project[] = [
     motif: "leaf",
   },
   {
+    slug: "golden-book",
     name: "Golden Book",
     description: "Social media platform for older adults.",
     tags: ["Vue.js", "Express", "MongoDB"],
@@ -82,6 +88,7 @@ export const earlier: Project[] = [
     motif: "book",
   },
   {
+    slug: "golden-book-official",
     name: "Golden Book Official",
     description: "Official site for Golden Book.",
     tags: ["Web"],
@@ -90,6 +97,7 @@ export const earlier: Project[] = [
     motif: "book",
   },
   {
+    slug: "glasses-inventory",
     name: "Glasses Inventory",
     description: "Inventory tracker for glasses.",
     tags: ["Web"],
@@ -98,6 +106,7 @@ export const earlier: Project[] = [
     motif: "glasses",
   },
   {
+    slug: "podiguard",
     name: "PodiGuard",
     description: "Tracks foot ulcer healing with photos.",
     tags: ["Web"],
@@ -106,6 +115,7 @@ export const earlier: Project[] = [
     motif: "shield",
   },
   {
+    slug: "wi-eecs-invoice",
     name: "WI EECS Invoice",
     description: "Invoice tool built for Women in EECS.",
     tags: ["Web"],
@@ -114,36 +124,42 @@ export const earlier: Project[] = [
     motif: "invoice",
   },
   {
+    slug: "leftover-love",
     name: "Leftover Love",
     description: "Food waste reduction platform; hackathon winner.",
     tags: ["Vue.js", "Express", "MongoDB"],
     motif: "leaf",
   },
   {
+    slug: "eco-calc",
     name: "Eco-Calc",
     description: "Sustainable living calculator; hackathon winner.",
     tags: ["HTML", "CSS", "JavaScript"],
     motif: "leaf",
   },
   {
+    slug: "decaf-compiler",
     name: "Decaf Compiler",
     description: "Compiler for the Decaf programming language.",
     tags: ["TypeScript", "Compiler Design"],
     motif: "invoice",
   },
   {
+    slug: "triangle-completion",
     name: "Triangle Completion",
     description: "VR spatial navigation research.",
     tags: ["Unity", "C#", "VR"],
     motif: "frame",
   },
   {
+    slug: "schill",
     name: "Schill: The Sound of High School",
     description: "Study website for high school students.",
     tags: ["HTML", "CSS", "JavaScript"],
     motif: "book",
   },
   {
+    slug: "3d-portfolio",
     name: "3D Portfolio",
     description: "3D personal website.",
     tags: ["Three.js", "WebGL", "JavaScript"],
@@ -152,6 +168,7 @@ export const earlier: Project[] = [
     motif: "frame",
   },
   {
+    slug: "photography-portfolio-earlier",
     name: "Photography Portfolio (earlier)",
     description: "Earlier photography portfolio.",
     tags: ["Web"],
@@ -160,6 +177,13 @@ export const earlier: Project[] = [
     motif: "frame",
   },
 ];
+
+
+export const allProjects: Project[] = [...featured, ...earlier];
+export const homeProjects: Project[] = [featured[0], featured[2], featured[1], earlier[0]];
+export function projectBySlug(slug: string): Project | undefined {
+  return allProjects.find((p) => p.slug === slug);
+}
 
 
 // Photos page strip photographs from sabrina-photography.vercel.app (Wix CDN, sized to 1200px; GitHub snapshot push cannot carry binary files)

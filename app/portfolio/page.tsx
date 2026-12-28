@@ -1,11 +1,6 @@
-import type { Metadata } from "next";
-import PortfolioRoom from "@/components/PortfolioRoom";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Portfolio — Sabrina Do",
-  description: "Projects by Sabrina Do: Baking Hub, Photography, Lightroom, and earlier work.",
-};
-
+// Projects moved to /projects; keep the old URL working.
 export default function Portfolio() {
-  return <PortfolioRoom />;
+  redirect("/projects");
 }
