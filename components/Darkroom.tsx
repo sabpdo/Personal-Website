@@ -82,6 +82,7 @@ export default function Darkroom({ onResume, onContact }: { onResume: () => void
   const audioRef = useRef<{ ctx: AudioContext; gain: GainNode; timer: number } | null>(null);
   const flyRef = useRef<((pos: [number, number, number], tgt: [number, number, number]) => void) | null>(null);
   const detailScreenRef = useRef<((p: Project | null, at?: THREE.Vector3) => void) | null>(null);
+  const panRef = useRef<((dx: number, dz: number) => void) | null>(null);
   const [view, setView] = useState<View>("room");
   const [ready, setReady] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -101,6 +102,28 @@ export default function Darkroom({ onResume, onContact }: { onResume: () => void
     setView("room");
     flyRef.current?.(VIEWS.room.pos, VIEWS.room.tgt);
   }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+      if (document.querySelector(".room-panel, .detail-modal, .room-contact-backdrop")) return;
+      const k = e.key.toLowerCase();
+      if (k === "x") { e.preventDefault(); returnToRoom(); }
+      else if (k === "escape") {
+        e.preventDefault();
+        if (detail) { setDetail(null); detailScreenRef.current?.(null); }
+        else returnToRoom();
+      }
+      else if (k === "arrowleft" || k === "a") { e.preventDefault(); panRef.current?.(-0.55, 0); }
+      else if (k === "arrowright" || k === "d") { e.preventDefault(); panRef.current?.(0.55, 0); }
+      else if (k === "arrowup" || k === "w") { e.preventDefault(); panRef.current?.(0, -0.55); }
+      else if (k === "arrowdown" || k === "s") { e.preventDefault(); panRef.current?.(0, 0.55); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [detail, returnToRoom]);
 
   useEffect(() => {
     const mount = mountRef.current; if (!mount) return;
@@ -241,7 +264,7 @@ export default function Darkroom({ onResume, onContact }: { onResume: () => void
     // ---- projects around the resume ----
     const framePos: [number, number][] = [[-1.78, 2.92], [1.78, 2.92], [-1.78, 1.52], [1.78, 1.52]];
     const projectCardMats = new Map<string, THREE.MeshStandardMaterial>();
-    [featured[0], featured[2], featured[1], featured[3]].forEach((p, i) => {
+    [featured[0], featured[2], featured[1]].forEach((p, i) => {
       const [x, y] = framePos[i];
       const frameM = mat(0x17100b, 0.5, 0.15);
       box(1.5, 1.1, 0.055, frameM, x, y, -2.37);
@@ -261,6 +284,25 @@ export default function Darkroom({ onResume, onContact }: { onResume: () => void
         flyPos: [x * 0.82, y + 0.05, 1.45], flyTgt: [x, y, -2.35],
       }, [cardM, frameM]);
     });
+
+    // fourth frame: a print, balances the three project frames
+    {
+      const [x, y] = framePos[3];
+      const frameM = mat(0x17100b, 0.5, 0.15);
+      box(1.5, 1.1, 0.055, frameM, x, y, -2.37);
+      const printM = new THREE.MeshStandardMaterial({
+        map: paperTexture(stripPhotos[0].caption, stripPhotos[0].location),
+        roughness: 0.88, emissive: 0xff5a38, emissiveIntensity: 0,
+      });
+      const print = new THREE.Mesh(new THREE.PlaneGeometry(1.38, 0.98), printM);
+      print.position.set(x, y, -2.335); scene.add(print);
+      loadTex(stripPhotos[0].src.replace("w_1200,h_1200", "w_800,h_800").replace(",enc_avif,quality_auto", ""),
+        (t) => { printM.map = t; printM.emissiveMap = t; printM.needsUpdate = true; });
+      tag(print, {
+        action: "prints", label: stripPhotos[0].caption, href: stripPhotos[0].href,
+        flyPos: [x * 0.82, y + 0.05, 1.45], flyTgt: [x, y, -2.35],
+      }, [printM, frameM]);
+    }
 
     // ---- left: drying line (photography side, no label) ----
     const sway: THREE.Object3D[] = [];
@@ -591,6 +633,27 @@ export default function Darkroom({ onResume, onContact }: { onResume: () => void
       };
     };
 
+    // keep camera + target inside the room: no floor/ceiling/wall clipping
+    const clampCam = (v: THREE.Vector3) => {
+      v.x = THREE.MathUtils.clamp(v.x, -4.6, 4.6);
+      v.y = THREE.MathUtils.clamp(v.y, 0.55, 4.05);
+      v.z = THREE.MathUtils.clamp(v.z, -1.55, 8.2);
+      return v;
+    };
+    const clampTgt = (v: THREE.Vector3) => {
+      v.x = THREE.MathUtils.clamp(v.x, -4.4, 4.4);
+      v.y = THREE.MathUtils.clamp(v.y, 0.5, 3.9);
+      v.z = THREE.MathUtils.clamp(v.z, -2.35, 2.0);
+      return v;
+    };
+    panRef.current = (dx, dz) => {
+      tween = null;
+      goalPos.x += dx; goalPos.z += dz;
+      goalTgt.x += dx; goalTgt.z += dz;
+      clampCam(goalPos); clampTgt(goalTgt);
+      dist = THREE.MathUtils.clamp(goalPos.distanceTo(goalTgt), 2.2, 8.8);
+    };
+
     const ray = new THREE.Raycaster(); const ndc = new THREE.Vector2();
     const pick = (cx: number, cy: number) => {
       const r = el.getBoundingClientRect();
@@ -633,8 +696,8 @@ export default function Darkroom({ onResume, onContact }: { onResume: () => void
       if (dragging) {
         const dx = e.clientX - px, dy = e.clientY - py; px = e.clientX; py = e.clientY;
         moved += Math.abs(dx) + Math.abs(dy);
-        theta = THREE.MathUtils.clamp(theta - dx * 0.0032, -0.62, 0.62);
-        phi = THREE.MathUtils.clamp(phi - dy * 0.0022, -0.28, 0.34);
+        theta = THREE.MathUtils.clamp(theta - dx * 0.0042, -0.62, 0.62);
+        phi = THREE.MathUtils.clamp(phi - dy * 0.003, -0.28, 0.34);
         setTip(null);
         return;
       }
@@ -661,7 +724,7 @@ export default function Darkroom({ onResume, onContact }: { onResume: () => void
     };
     const wheel = (e: WheelEvent) => {
       e.preventDefault();
-      dist = THREE.MathUtils.clamp(dist + e.deltaY * 0.004, 2.4, 9.2);
+      dist = THREE.MathUtils.clamp(dist + e.deltaY * 0.004, 2.2, 8.8);
     };
     el.addEventListener("pointerdown", down);
     el.addEventListener("pointermove", move);
@@ -701,10 +764,12 @@ export default function Darkroom({ onResume, onContact }: { onResume: () => void
       const base = goalPos.clone().sub(goalTgt);
       const sph = new THREE.Spherical().setFromVector3(base);
       sph.theta += theta;
-      sph.phi = THREE.MathUtils.clamp(sph.phi + phi, 0.7, 1.75);
+      sph.phi = THREE.MathUtils.clamp(sph.phi + phi, 0.85, 1.62);
       sph.radius = dist;
-      const desired = target.clone().add(new THREE.Vector3().setFromSpherical(sph));
-      if (!tween) { camera.position.lerp(desired, k); camera.lookAt(target); }
+      const desired = clampCam(target.clone().add(new THREE.Vector3().setFromSpherical(sph)));
+      if (!tween) { camera.position.lerp(desired, k); }
+      clampCam(camera.position); clampTgt(target);
+      camera.lookAt(target);
 
       // glow pulse / hover / tap flash
       const now = performance.now();
@@ -868,6 +933,7 @@ export default function Darkroom({ onResume, onContact }: { onResume: () => void
               </button>
             ))}
           </div>
+          <span className="darkroom-hint" aria-hidden="true">Drag · WASD · X reset</span>
           <button type="button" className={`darkroom-sound${sound ? " is-on" : ""}`} onClick={toggleSound} aria-pressed={sound}>
             Sound {sound ? "on" : "off"}
           </button>

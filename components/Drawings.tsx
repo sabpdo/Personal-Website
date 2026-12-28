@@ -24,12 +24,6 @@ const motifs: Record<string, React.ReactNode> = {
       <circle cx="14" cy="34" r="3.4" />
     </>
   ),
-  ledger: (
-    <>
-      <rect x="10" y="6" width="28" height="36" />
-      <path d="M17 6 v36 M22 15 h10 M22 23 h10 M22 31 h7" />
-    </>
-  ),
   leaf: (
     <>
       <path d="M38 8 C20 10 10 20 10 38 C28 38 38 28 38 8" />

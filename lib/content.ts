@@ -21,7 +21,7 @@ export type Project = {
   github?: string;
   note?: string;
   shots?: { src: string; alt: string }[];
-  motif: "whisk" | "camera" | "sliders" | "ledger" | "leaf" | "book" | "glasses" | "shield" | "invoice" | "frame";
+  motif: "whisk" | "camera" | "sliders" | "leaf" | "book" | "glasses" | "shield" | "invoice" | "frame";
 };
 
 export const featured: Project[] = [
@@ -60,14 +60,6 @@ export const featured: Project[] = [
       { src: "/projects/lightroom-2.svg", alt: "Darkroom sign-in screen" },
     ],
     motif: "sliders",
-  },
-  {
-    name: "Spending",
-    description: "Tracks my spending and income.",
-    tags: ["Next.js", "TypeScript"],
-    live: "https://sabrina-spending.vercel.app",
-    note: "Private · password-protected",
-    motif: "ledger",
   },
 ];
 
