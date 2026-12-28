@@ -32,8 +32,8 @@ export default function Nav() {
             {l.label}
           </Link>
         ))}
-        <a className="nav-link nav-ext" href={profile.github} target="_blank" rel="noreferrer">
-          GitHub
+        <a className="nav-script" href="https://sabrina-photography.vercel.app" target="_blank" rel="noreferrer" title="Photography — the not-work">
+          not work
         </a>
       </nav>
     </header>

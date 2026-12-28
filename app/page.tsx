@@ -1,15 +1,17 @@
 import Link from "next/link";
 import { featured, profile } from "@/lib/content";
+import Strip from "@/components/Strip";
 import { Arrow, Hills, Motif, Sprig } from "@/components/Drawings";
 
 export default function Home() {
   return (
+    <>
     <div className="wrap">
       <section className="hero">
         <div className="hero-text">
           <p className="eyebrow reveal in">Software Engineer · Meta · New York</p>
           <h1 className="hero-name">Sabrina Do</h1>
-          <p className="hero-intro">{profile.intro}</p>
+          <p className="hero-intro">{profile.intro} <span className="script-note hero-script">mostly chasing good light</span></p>
           <div className="hero-actions">
             <Link className="btn btn-solid" href="/portfolio">
               View portfolio <Arrow />
@@ -30,6 +32,9 @@ export default function Home() {
       </section>
 
       <Hills className="hero-hills" />
+      </div>
+      <Strip />
+      <div className="wrap">
 
       <section className="section">
         <div className="section-head reveal">
@@ -77,5 +82,6 @@ export default function Home() {
         </p>
       </section>
     </div>
+    </>
   );
 }
