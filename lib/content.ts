@@ -27,7 +27,7 @@ export const featured: Project[] = [
   {
     name: "Baking Hub",
     description:
-      "A recipe home with a reels-style Watch feed, pantry tracking, cook mode with timers, and grocery lists.",
+      "Recipes, Watch feed, pantry, cook mode, timers.",
     tags: ["Next.js", "TypeScript", "Neon"],
     live: "https://baking-inspiration-board.vercel.app",
     github: "https://github.com/sabpdo/baking-inspiration-board",
@@ -36,7 +36,7 @@ export const featured: Project[] = [
   {
     name: "Photography",
     description:
-      "A cream editorial portfolio of 125 photographs across 11 chapters, with a private admin for uploads and curation.",
+      "Photography portfolio.",
     tags: ["Next.js", "TypeScript", "Neon", "Blob"],
     live: "https://sabrina-photography.vercel.app",
     github: "https://github.com/sabpdo/sabrina-photography",
@@ -45,7 +45,7 @@ export const featured: Project[] = [
   {
     name: "Lightroom",
     description:
-      "A private browser photo editor — local masks, healing, color grading, presets, and cloud storage.",
+      "Browser photo editor.",
     tags: ["Next.js", "TypeScript", "Canvas", "Neon"],
     live: "https://sabrina-lightroom.vercel.app",
     github: "https://github.com/sabpdo/photo-editor",
@@ -53,7 +53,7 @@ export const featured: Project[] = [
   },
   {
     name: "Spending",
-    description: "A personal finance dashboard for month-by-month spending, budgets, and subscriptions.",
+    description: "Personal finance dashboard.",
     tags: ["Next.js", "TypeScript"],
     live: "https://sabrina-spending.vercel.app",
     note: "Private · password-protected",
@@ -79,7 +79,7 @@ export const earlier: Project[] = [
   },
   {
     name: "Golden Book Official",
-    description: "The official Golden Book site.",
+    description: "Golden Book, official site.",
     tags: ["Web"],
     live: "https://goldenbookofficial-sabrina-dos-projects.vercel.app",
     motif: "book",
@@ -93,7 +93,7 @@ export const earlier: Project[] = [
   },
   {
     name: "PodiGuard",
-    description: "An earlier web project.",
+    description: "Web project.",
     tags: ["Web"],
     live: "https://podiguard.vercel.app",
     motif: "shield",
@@ -143,7 +143,7 @@ export const earlier: Project[] = [
   },
   {
     name: "Photography Portfolio (earlier)",
-    description: "An earlier version of the photography portfolio.",
+    description: "Earlier photography portfolio.",
     tags: ["Web"],
     live: "https://sabrina-photography-portfolio.vercel.app",
     motif: "frame",

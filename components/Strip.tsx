@@ -35,7 +35,6 @@ function Tile({ p, i }: { p: StripPhoto; i: number }) {
         />
       </span>
       <span className="strip-meta">
-        <span className="strip-index">{String(i + 1).padStart(2, "0")}</span>
         <span className="strip-name">{p.caption}</span>
         <span className="strip-tags">{p.location}</span>
       </span>
@@ -60,7 +59,6 @@ export default function Strip() {
         ))}
       </div>
       <div className="wrap strip-controls">
-        <p className="strip-hint">Swipe or scroll to browse</p>
         <div className="strip-btns">
           <button type="button" className="strip-btn strip-btn-prev" onClick={() => scrollByTile(-1)} aria-label="Previous photographs">
             <Arrow />

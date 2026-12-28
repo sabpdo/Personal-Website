@@ -400,3 +400,32 @@ a:hover .arrow, .btn:hover .arrow { transform: translateX(4px); }
   .job { break-inside: avoid; }
   a { color: inherit; }
 }
+
+/* ---------- darkroom portfolio ---------- */
+.portfolio-room-page { padding-bottom: 0; }
+.portfolio-room-head { display: flex; align-items: end; justify-content: space-between; gap: 20px; padding-top: 34px; padding-bottom: 18px; }
+.portfolio-room-head h1, .page-head h1 { margin: 0; }
+.portfolio-mode { display: flex; align-items: center; gap: 4px; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+.portfolio-mode button, .portfolio-mode a { min-height: 44px; padding: 0 14px; display: inline-flex; align-items: center; color: var(--ink-soft); background: none; border: 1px solid transparent; font: inherit; cursor: pointer; }
+.portfolio-mode button.is-on { color: var(--cream); background: var(--green-deep); }
+.portfolio-mode button:hover, .portfolio-mode a:hover { color: var(--ink); }
+.portfolio-mode button.is-on:hover { color: var(--cream); }
+.darkroom { position: relative; height: calc(100dvh - 168px); min-height: 520px; background: #14100d; overflow: hidden; }
+.darkroom-canvas { position: absolute; inset: 0; }
+.darkroom-loading { position: absolute; inset: 0; display: grid; place-content: center; gap: 16px; color: #e8dcc2; background: #14100d; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.28em; text-transform: uppercase; z-index: 3; }
+.darkroom-loading i { display: block; width: 120px; height: 1px; background: linear-gradient(90deg, transparent, #b33a26, transparent); animation: darkroom-pulse 1.2s ease-in-out infinite; }
+@keyframes darkroom-pulse { 50% { opacity: 0.25; transform: scaleX(0.55); } }
+.darkroom-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 18px; color: #e8dcc2; background: linear-gradient(transparent, rgba(10,7,5,0.82)); pointer-events: none; }
+.darkroom-bar button { pointer-events: auto; min-height: 44px; padding: 0 13px; color: #cfc0a2; background: rgba(20,16,13,0.55); border: 1px solid rgba(232,220,194,0.28); font: inherit; font-size: 0.74rem; font-weight: 600; letter-spacing: 0.13em; text-transform: uppercase; cursor: pointer; }
+.darkroom-bar button:hover, .darkroom-bar button.is-on { color: #14100d; background: #e8dcc2; }
+.darkroom-views { display: flex; gap: 4px; flex-wrap: wrap; }
+.darkroom-hint { font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(232,220,194,0.72); white-space: nowrap; }
+.darkroom-detail { max-width: 560px; }
+@media (max-width: 700px) {
+  .portfolio-room-head { padding-top: 22px; padding-bottom: 12px; }
+  .darkroom { height: calc(100dvh - 150px); min-height: 480px; }
+  .darkroom-hint { display: none; }
+  .darkroom-bar { padding: 10px; }
+  .darkroom-bar button { padding: 0 9px; font-size: 0.68rem; }
+}
+@media (prefers-reduced-motion: reduce) { .darkroom-loading i { animation: none; } }

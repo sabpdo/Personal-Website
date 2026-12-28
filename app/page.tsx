@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { featured, profile, stripPhotos } from "@/lib/content";
 import { Arrow } from "@/components/Drawings";
 
@@ -8,17 +7,8 @@ export default function Home() {
     <div className="home wrap">
       <section className="hero">
         <div className="hero-text">
-          <p className="eyebrow"><span className="num">01</span>Introduction</p>
           <h1 className="hero-name">Sabrina Do</h1>
           <p className="hero-intro">{profile.intro}</p>
-          <div className="hero-actions">
-            <Link className="btn btn-solid" href="/portfolio">
-              View portfolio <Arrow />
-            </Link>
-            <Link className="btn btn-line" href="/resume">
-              Resume
-            </Link>
-          </div>
           <p className="hero-links">
             <a href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
             <a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
@@ -37,19 +27,11 @@ export default function Home() {
         </figure>
       </section>
 
-      <dl className="hero-meta">
-        <div><dt>Based in</dt><dd>New York</dd></div>
-        <div><dt>Education</dt><dd>MIT</dd></div>
-        <div><dt>Work</dt><dd>Software engineer, Meta</dd></div>
-        <div><dt>Practice</dt><dd>Photography</dd></div>
-      </dl>
-
       <section className="home-work" aria-label="Selected work">
-        <h2 className="section-label"><span className="num">02</span>Selected work<span className="count">{String(featured.length).padStart(2, "0")} projects</span></h2>
+        <h2 className="section-label">Selected work</h2>
         <div className="work-rows">
-          {featured.map((p, i) => (
+          {featured.map((p) => (
             <a key={p.name} className="work-row" href={p.live} target="_blank" rel="noreferrer">
-              <span className="work-index">{String(i + 1).padStart(2, "0")}</span>
               <span>
                 <span className="work-name">{p.name}</span>
                 <span className="work-desc" style={{ display: "block" }}>{p.description}</span>

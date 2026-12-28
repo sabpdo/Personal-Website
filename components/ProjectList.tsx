@@ -15,7 +15,6 @@ function PreviewArt({ p, i }: { p: Project; i: number }) {
         <img src={photo.src} alt={`${photo.caption} — ${photo.location}`} loading="lazy" />
         <span className="preview-caption">
           <span className="preview-name">{p.name}</span>
-          <span className="preview-open">View project <Arrow /></span>
         </span>
       </span>
     );
@@ -24,14 +23,11 @@ function PreviewArt({ p, i }: { p: Project; i: number }) {
     <span className={`preview-art tile-${i % 4}`}>
       <span className="preview-inner">
         <span className="preview-top">
-          <span>{String(i + 1).padStart(2, "0")}</span>
           <span>{p.tags.slice(0, 2).join(" · ")}</span>
         </span>
         <Motif name={p.motif} className="preview-motif" />
         <span>
           <span className="preview-name" style={{ display: "block" }}>{p.name}</span>
-          <span className="preview-desc">{p.description}</span>
-          <span className="preview-open">View project <Arrow /></span>
         </span>
       </span>
     </span>
@@ -59,17 +55,8 @@ function GalleryPanels({ p, i }: { p: Project; i: number }) {
       <div className={`gallery-panel gallery-tile tile-${i % 4}`} key="motif">
         <Motif name={p.motif} />
       </div>,
-      <div className="gallery-panel gallery-text" key="desc">
-        <p className="gallery-kicker">About</p>
-        <p>{p.description}</p>
-      </div>,
       <div className={`gallery-panel gallery-tile tile-${(i + 2) % 4}`} key="motif2">
         <Motif name={p.motif} />
-      </div>,
-      <div className="gallery-panel gallery-text" key="tags">
-        <p className="gallery-kicker">Built with</p>
-        <p>{p.tags.join(" · ")}</p>
-        {p.note && <p className="gallery-note">{p.note}</p>}
       </div>,
     );
   }
@@ -211,7 +198,6 @@ export default function ProjectList({ projects, startIndex = 0 }: { projects: Pr
               aria-haspopup="dialog"
               aria-expanded={expanded === i}
             >
-              <span className="project-index">{String(startIndex + i + 1).padStart(2, "0")}</span>
               <span className="project-name">{p.name}</span>
               <span className="project-meta">
                 {p.note && <span className="row-note">{p.note}</span>}
@@ -223,7 +209,7 @@ export default function ProjectList({ projects, startIndex = 0 }: { projects: Pr
                 <PreviewArt p={p} i={startIndex + i} />
                 <p>{p.description}</p>
                 <button type="button" className="btn btn-solid btn-small" onClick={() => setOpen(i)}>
-                  View details <Arrow />
+                  Open <Arrow />
                 </button>
               </div>
             )}
@@ -269,7 +255,7 @@ export default function ProjectList({ projects, startIndex = 0 }: { projects: Pr
                 <div className="detail-links">
                   {openProject.live && (
                     <a className="btn btn-solid btn-small" href={openProject.live} target="_blank" rel="noreferrer">
-                      Visit site <Arrow />
+                      Visit <Arrow />
                     </a>
                   )}
                   {openProject.github && (
