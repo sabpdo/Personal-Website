@@ -114,9 +114,9 @@ export default function ProjectList({ projects, startIndex = 0 }: { projects: Pr
       const rot = Math.max(-4, Math.min(4, dx * 0.035));
       if (previewRef.current) {
         // Keep the preview on-screen when hovering rows near an edge.
-        const halfW = Math.min(370, window.innerWidth * 0.36) / 2 + 12;
+        const halfW = Math.min(560, window.innerWidth * 0.44) / 2 + 12;
         const cx = Math.max(halfW, Math.min(window.innerWidth - halfW, s.x));
-        const cy = Math.max(140, Math.min(window.innerHeight - 140, s.y));
+        const cy = Math.max(190, Math.min(window.innerHeight - 190, s.y));
         previewRef.current.style.transform =
           `translate3d(${cx}px, ${cy}px, 0) translate(-50%, -54%) rotate(${rot}deg)`;
       }
@@ -190,7 +190,7 @@ export default function ProjectList({ projects, startIndex = 0 }: { projects: Pr
   };
 
   const onRowClick = (idx: number) => {
-    const touch = window.matchMedia("(hover: none)").matches;
+    const touch = window.matchMedia("(hover: none), (pointer: coarse)").matches || window.innerWidth < 760;
     if (touch && expanded !== idx) {
       setExpanded(idx); // first tap: inline preview; second tap opens detail
       return;
@@ -200,8 +200,16 @@ export default function ProjectList({ projects, startIndex = 0 }: { projects: Pr
 
   const openProject = open !== null ? projects[open] : null;
 
+  // Preload screenshot previews so hover shows instantly, no pop-in.
+  useEffect(() => {
+    const t = setTimeout(() => {
+      projects.forEach((p) => p.shots?.forEach((shot) => { const img = new Image(); img.src = shot.src; }));
+    }, 600);
+    return () => clearTimeout(t);
+  }, [projects]);
+
   return (
-    <div ref={listRef} onPointerMove={onMove} onPointerLeave={() => setHover(null)}>
+    <div ref={listRef} className={hover !== null ? "has-hover" : undefined} onPointerMove={onMove} onPointerLeave={() => setHover(null)}>
       <div className="project-rows">
         {projects.map((p, i) => (
           <div key={p.name} className="project-row-wrap">

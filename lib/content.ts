@@ -70,6 +70,7 @@ export const earlier: Project[] = [
     tags: ["Hackathon", "AI"],
     live: "https://fitzz-ai.vercel.app",
     github: "https://github.com/sabpdo/Treehacks-Fitz",
+    shots: [{ src: "/projects/fitz-1.svg", alt: "Fitz home page" }],
     motif: "leaf",
   },
   {
@@ -77,6 +78,7 @@ export const earlier: Project[] = [
     description: "Social media platform for older adults.",
     tags: ["Vue.js", "Express", "MongoDB"],
     live: "https://golden-book-sabrina-dos-projects.vercel.app",
+    shots: [{ src: "/projects/golden-1.svg", alt: "Golden Book welcome screen" }],
     motif: "book",
   },
   {
@@ -84,6 +86,7 @@ export const earlier: Project[] = [
     description: "Official site for Golden Book.",
     tags: ["Web"],
     live: "https://goldenbookofficial-sabrina-dos-projects.vercel.app",
+    shots: [{ src: "/projects/goldenofficial-1.svg", alt: "Golden Book official site" }],
     motif: "book",
   },
   {
@@ -91,6 +94,7 @@ export const earlier: Project[] = [
     description: "Inventory tracker for glasses.",
     tags: ["Web"],
     live: "https://md-glasses-inventory.vercel.app",
+    shots: [{ src: "/projects/glasses-1.svg", alt: "Glasses Inventory sign in" }],
     motif: "glasses",
   },
   {
@@ -98,6 +102,7 @@ export const earlier: Project[] = [
     description: "Tracks foot ulcer healing with photos.",
     tags: ["Web"],
     live: "https://podiguard.vercel.app",
+    shots: [{ src: "/projects/podiguard-1.svg", alt: "PodiGuard sign in" }],
     motif: "shield",
   },
   {
@@ -105,6 +110,7 @@ export const earlier: Project[] = [
     description: "Invoice tool built for Women in EECS.",
     tags: ["Web"],
     live: "https://wieecs-invoice.vercel.app",
+    shots: [{ src: "/projects/wieecs-1.svg", alt: "WI EECS invoice tool" }],
     motif: "invoice",
   },
   {
@@ -141,6 +147,8 @@ export const earlier: Project[] = [
     name: "3D Portfolio",
     description: "3D personal website.",
     tags: ["Three.js", "WebGL", "JavaScript"],
+    live: "https://sabpdo.github.io",
+    shots: [{ src: "/projects/room3d-1.svg", alt: "3D room portfolio" }],
     motif: "frame",
   },
   {
@@ -148,6 +156,7 @@ export const earlier: Project[] = [
     description: "Earlier photography portfolio.",
     tags: ["Web"],
     live: "https://sabrina-photography-portfolio.vercel.app",
+    shots: [{ src: "/projects/oldphoto-1.svg", alt: "Earlier photography portfolio home" }],
     motif: "frame",
   },
 ];
