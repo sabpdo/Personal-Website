@@ -8,7 +8,21 @@ export const metadata: Metadata = {
 };
 
 export default function Resume() {
-  const { education: ed, experience, skills } = resume;
+  const { education: ed, experience, skills, research, fellowships, leadership, highSchool } = resume;
+  const jobs = (list: typeof experience) => (
+    <div className="timeline">
+      {list.map((job) => (
+        <article className="job reveal" key={`${job.company}-${job.dates}`}>
+          <span className="job-dot" aria-hidden="true" />
+          <div className="job-head">
+            <h3>{job.company} <span className="job-title">— {job.title}</span></h3>
+            <p className="job-meta">{[job.dates, job.location].filter(Boolean).join(" · ")}</p>
+          </div>
+          {job.bullets.length > 0 && (<ul>{job.bullets.map((b) => (<li key={b}>{b}</li>))}</ul>)}
+        </article>
+      ))}
+    </div>
+  );
   return (
     <div className="wrap page resume">
       <header className="page-head resume-head">
@@ -71,6 +85,29 @@ export default function Resume() {
             <strong>Organizations:</strong> {ed.orgs.join(" · ")}
           </p>
         </article>
+        <article className="job reveal">
+          <div className="job-head">
+            <h3>{highSchool.school}</h3>
+            <p className="job-meta">{highSchool.years}</p>
+          </div>
+          <p className="edu-line">{highSchool.degree}</p>
+          <p className="edu-detail">{highSchool.detail}</p>
+        </article>
+      </section>
+
+      <section className="section">
+        <h2 className="section-label reveal">Research</h2>
+        {jobs(research)}
+      </section>
+
+      <section className="section">
+        <h2 className="section-label reveal">Fellowships &amp; Programs</h2>
+        {jobs(fellowships)}
+      </section>
+
+      <section className="section">
+        <h2 className="section-label reveal">Leadership &amp; Service</h2>
+        {jobs(leadership)}
       </section>
 
       <section className="section">
