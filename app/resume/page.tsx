@@ -10,10 +10,9 @@ export const metadata: Metadata = {
 export default function Resume() {
   const { education: ed, experience, skills, research, fellowships, leadership, highSchool } = resume;
   const jobs = (list: typeof experience) => (
-    <div className="timeline">
+    <div className="jobs">
       {list.map((job) => (
         <article className="job reveal" key={`${job.company}-${job.dates}`}>
-          <span className="job-dot" aria-hidden="true" />
           <div className="job-head">
             <h3>{job.company} <span className="job-title">— {job.title}</span></h3>
             <p className="job-meta">{[job.dates, job.location].filter(Boolean).join(" · ")}</p>
@@ -27,7 +26,7 @@ export default function Resume() {
     <div className="wrap page resume">
       <header className="page-head resume-head">
         <div>
-          <p className="eyebrow">Resume</p>
+          <p className="eyebrow"><span className="num">01</span>Resume</p>
           <h1>Sabrina Do</h1>
           <p className="page-sub">
             Software Engineer at Meta · New York ·{" "}
@@ -40,11 +39,10 @@ export default function Resume() {
       </header>
 
       <section className="section">
-        <h2 className="section-label reveal">Experience</h2>
-        <div className="timeline">
+        <h2 className="section-label reveal"><span className="num">01</span>Experience</h2>
+        <div className="jobs">
           {experience.map((job) => (
             <article className="job reveal" key={`${job.company}-${job.dates}`}>
-              <span className="job-dot" aria-hidden="true" />
               <div className="job-head">
                 <h3>
                   {job.company} <span className="job-title">— {job.title}</span>
@@ -66,7 +64,7 @@ export default function Resume() {
       </section>
 
       <section className="section">
-        <h2 className="section-label reveal">Education</h2>
+        <h2 className="section-label reveal"><span className="num">02</span>Education</h2>
         <article className="job reveal">
           <div className="job-head">
             <h3>{ed.school}</h3>
@@ -96,22 +94,22 @@ export default function Resume() {
       </section>
 
       <section className="section">
-        <h2 className="section-label reveal">Research</h2>
+        <h2 className="section-label reveal"><span className="num">03</span>Research</h2>
         {jobs(research)}
       </section>
 
       <section className="section">
-        <h2 className="section-label reveal">Fellowships &amp; Programs</h2>
+        <h2 className="section-label reveal"><span className="num">04</span>Fellowships &amp; Programs</h2>
         {jobs(fellowships)}
       </section>
 
       <section className="section">
-        <h2 className="section-label reveal">Leadership &amp; Service</h2>
+        <h2 className="section-label reveal"><span className="num">05</span>Leadership &amp; Service</h2>
         {jobs(leadership)}
       </section>
 
       <section className="section">
-        <h2 className="section-label reveal">Skills</h2>
+        <h2 className="section-label reveal"><span className="num">06</span>Skills</h2>
         <p className="skills reveal">
           {skills.map((s) => (
             <span className="skill" key={s}>{s}</span>

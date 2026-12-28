@@ -1,9 +1,11 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { stripPhotos, type StripPhoto } from "@/lib/content";
+import { Arrow } from "@/components/Drawings";
 
-// Endless horizontal photo strip: idle drift, wheel/drag to browse, wraps forever.
-function Tile({ p, clone, eager }: { p: StripPhoto; clone: boolean; eager: boolean }) {
+// Editorial photo strip: native horizontal scroll with snap on touch,
+// arrow controls on desktop. No auto-drift.
+function Tile({ p, i }: { p: StripPhoto; i: number }) {
   const [loaded, setLoaded] = useState(false);
   return (
     <a
@@ -11,14 +13,12 @@ function Tile({ p, clone, eager }: { p: StripPhoto; clone: boolean; eager: boole
       href={p.href}
       target="_blank"
       rel="noreferrer"
-      aria-hidden={clone || undefined}
-      tabIndex={clone ? -1 : undefined}
       draggable={false}
       aria-label={`${p.caption}, ${p.location} — view in ${p.section} on the photography site`}
     >
       <span
-        className={`strip-art strip-photo${loaded ? " is-loaded" : ""}`}
-        style={{ aspectRatio: `${p.w} / ${p.h}`, backgroundImage: `url(${p.blur})` }}
+        className={`strip-art${loaded ? " is-loaded" : ""}`}
+        style={{ backgroundImage: `url(${p.blur})` }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -26,14 +26,16 @@ function Tile({ p, clone, eager }: { p: StripPhoto; clone: boolean; eager: boole
           alt={`${p.caption} — ${p.location}`}
           width={p.w}
           height={p.h}
-          loading={eager ? "eager" : "lazy"}
+          loading={i < 3 ? "eager" : "lazy"}
           decoding="async"
           draggable={false}
           onLoad={() => setLoaded(true)}
-          ref={(el) => { if (el?.complete) setLoaded(true); }}
+          onError={() => setLoaded(false)}
+          ref={(el) => { if (el?.complete && el.naturalWidth > 0) setLoaded(true); }}
         />
       </span>
       <span className="strip-meta">
+        <span className="strip-index">{String(i + 1).padStart(2, "0")}</span>
         <span className="strip-name">{p.caption}</span>
         <span className="strip-tags">{p.location}</span>
       </span>
@@ -42,106 +44,32 @@ function Tile({ p, clone, eager }: { p: StripPhoto; clone: boolean; eager: boole
 }
 
 export default function Strip() {
-  const trackRef = useRef<HTMLDivElement>(null);
-  const offset = useRef(0);
-  const lastInteract = useRef(0);
-  const hovering = useRef(false);
-  const drag = useRef<{ x: number; moved: number; captured: boolean } | null>(null);
-  const suppressClick = useRef(false);
-
-  useEffect(() => {
-    const track = trackRef.current;
-    if (!track) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // Cache the loop width instead of reading scrollWidth (layout) every frame.
-    let loop = track.scrollWidth / 2;
-    const ro = new ResizeObserver(() => { loop = track.scrollWidth / 2; });
-    ro.observe(track);
-    let raf = 0;
-    let last = performance.now();
-    const tick = (now: number) => {
-      const dt = Math.min(32, now - last);
-      last = now;
-      // Idle drift pauses while hovering or for a few seconds after browsing.
-      const idle = now - lastInteract.current > 3500;
-      if (!reduced && !hovering.current && !drag.current && idle) offset.current += dt * 0.03;
-      if (loop > 0) {
-        const x = ((offset.current % loop) + loop) % loop;
-        track.style.transform = `translate3d(${-x}px,0,0)`;
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); };
-  }, []);
-
-  const onWheel = (e: React.WheelEvent) => {
-    // Vertical wheel browses too: the page itself does not scroll, so a
-    // deltaY-only wheel (most mice) would otherwise do nothing here.
-    const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-    if (!delta) return;
-    lastInteract.current = performance.now();
-    offset.current += delta;
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const scrollByTile = (dir: 1 | -1) => {
+    const el = viewportRef.current;
+    if (!el) return;
+    const tile = el.querySelector<HTMLElement>(".strip-tile");
+    const step = tile ? tile.offsetWidth + 22 : el.clientWidth * 0.8;
+    el.scrollBy({ left: dir * step, behavior: "smooth" });
   };
-  const onPointerDown = (e: React.PointerEvent) => {
-    drag.current = { x: e.clientX, moved: 0, captured: false };
-    lastInteract.current = performance.now();
-  };
-  const onPointerMove = (e: React.PointerEvent) => {
-    if (!drag.current) return;
-    const dx = e.clientX - drag.current.x;
-    drag.current.moved += Math.abs(dx);
-    offset.current -= dx;
-    drag.current.x = e.clientX;
-    lastInteract.current = performance.now();
-    // Capture only once it is really a drag, so plain taps still click links.
-    if (drag.current.moved > 6 && !drag.current.captured) {
-      drag.current.captured = true;
-      e.currentTarget.setPointerCapture?.(e.pointerId);
-    }
-  };
-  const endDrag = () => {
-    if (drag.current && drag.current.moved > 6) {
-      suppressClick.current = true;
-      // If no click follows (drag ended off-tile / cancelled), do not let
-      // the suppression swallow the next genuine tap.
-      window.setTimeout(() => { suppressClick.current = false; }, 350);
-    }
-    drag.current = null;
-    lastInteract.current = performance.now();
-  };
-  // A drag shouldn't also open the photo link.
-  const onClickCapture = (e: React.MouseEvent) => {
-    if (suppressClick.current) {
-      suppressClick.current = false;
-      e.preventDefault();
-      e.stopPropagation();
-    }
-  };
-
   return (
     <section className="strip-section" aria-label="Selected photographs">
-      <div
-        className="strip-viewport"
-        onWheel={onWheel}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={endDrag}
-        onPointerCancel={endDrag}
-        onPointerEnter={() => { hovering.current = true; }}
-        onPointerLeave={() => { hovering.current = false; }}
-        onClickCapture={onClickCapture}
-      >
-        <div className="strip-track" ref={trackRef}>
-          {stripPhotos.map((p, i) => (
-            <Tile key={`o-${p.src}`} p={p} clone={false} eager={i < 4} />
-          ))}
-          {stripPhotos.map((p) => (
-            <Tile key={`c-${p.src}`} p={p} clone eager={false} />
-          ))}
+      <div className="strip-viewport" ref={viewportRef}>
+        {stripPhotos.map((p, i) => (
+          <Tile key={p.src} p={p} i={i} />
+        ))}
+      </div>
+      <div className="wrap strip-controls">
+        <p className="strip-hint">Swipe or scroll to browse</p>
+        <div className="strip-btns">
+          <button type="button" className="strip-btn strip-btn-prev" onClick={() => scrollByTile(-1)} aria-label="Previous photographs">
+            <Arrow />
+          </button>
+          <button type="button" className="strip-btn" onClick={() => scrollByTile(1)} aria-label="Next photographs">
+            <Arrow />
+          </button>
         </div>
       </div>
-      <p className="strip-hint">drag or scroll to browse · photographs link to the full portfolio</p>
     </section>
   );
 }

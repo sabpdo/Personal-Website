@@ -3,23 +3,37 @@ import { useEffect, useRef, useState } from "react";
 import { stripPhotos, type Project } from "@/lib/content";
 import { Arrow, Motif } from "@/components/Drawings";
 
-const tints = ["tint-green", "tint-wood", "tint-moss", "tint-cream"];
-
-// Preview art: real photograph for Photography, drawn motif tile otherwise
-// (repo snapshot push is text-only, so no local screenshot binaries).
-function PreviewArt({ p, i, large }: { p: Project; i: number; large?: boolean }) {
+// Preview art: a strong editorial tile on every row — real photograph for
+// Photography, deep color + typography + motif otherwise — so the floating
+// preview clearly reads while it follows the cursor and zooms.
+function PreviewArt({ p, i }: { p: Project; i: number }) {
   if (p.name === "Photography") {
     const photo = stripPhotos[1];
     return (
-      <span className="preview-art preview-photo" style={{ backgroundImage: `url(${photo.blur})` }}>
+      <span className="preview-art preview-photo" style={{ backgroundImage: `url(${photo.blur})`, backgroundSize: "cover", backgroundPosition: "center" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={photo.src} alt={`${photo.caption} — ${photo.location}`} loading="lazy" />
+        <span className="preview-caption">
+          <span className="preview-name">{p.name}</span>
+          <span className="preview-open">View project <Arrow /></span>
+        </span>
       </span>
     );
   }
   return (
-    <span className={`preview-art ${tints[i % tints.length]}${large ? " preview-art-large" : ""}`}>
-      <Motif name={p.motif} />
+    <span className={`preview-art tile-${i % 4}`}>
+      <span className="preview-inner">
+        <span className="preview-top">
+          <span>{String(i + 1).padStart(2, "0")}</span>
+          <span>{p.tags.slice(0, 2).join(" · ")}</span>
+        </span>
+        <Motif name={p.motif} className="preview-motif" />
+        <span>
+          <span className="preview-name" style={{ display: "block" }}>{p.name}</span>
+          <span className="preview-desc">{p.description}</span>
+          <span className="preview-open">View project <Arrow /></span>
+        </span>
+      </span>
     </span>
   );
 }
@@ -42,14 +56,14 @@ function GalleryPanels({ p, i }: { p: Project; i: number }) {
     });
   } else {
     panels.push(
-      <div className={`gallery-panel gallery-tile ${tints[i % tints.length]}`} key="motif">
+      <div className={`gallery-panel gallery-tile tile-${i % 4}`} key="motif">
         <Motif name={p.motif} />
       </div>,
       <div className="gallery-panel gallery-text" key="desc">
         <p className="gallery-kicker">About</p>
         <p>{p.description}</p>
       </div>,
-      <div className={`gallery-panel gallery-tile ${tints[(i + 2) % tints.length]}`} key="motif2">
+      <div className={`gallery-panel gallery-tile tile-${(i + 2) % 4}`} key="motif2">
         <Motif name={p.motif} />
       </div>,
       <div className="gallery-panel gallery-text" key="tags">
@@ -73,7 +87,6 @@ export default function ProjectList({ projects, startIndex = 0 }: { projects: Pr
   const [open, setOpen] = useState<number | null>(null);
   const [expanded, setExpanded] = useState<number | null>(null);
   const previewRef = useRef<HTMLDivElement>(null);
-  const badgeRef = useRef<HTMLDivElement>(null);
   const pos = useRef({ x: 0, y: 0, tx: 0, ty: 0, shown: false });
   const listRef = useRef<HTMLDivElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
@@ -91,18 +104,14 @@ export default function ProjectList({ projects, startIndex = 0 }: { projects: Pr
       const dx = s.tx - s.x;
       s.x += dx * k;
       s.y += (s.ty - s.y) * k;
-      const rot = Math.max(-6, Math.min(6, dx * 0.04));
+      const rot = Math.max(-4, Math.min(4, dx * 0.035));
       if (previewRef.current) {
         // Keep the preview on-screen when hovering rows near an edge.
-        const halfW = Math.min(340, window.innerWidth * 0.34) / 2 + 12;
+        const halfW = Math.min(370, window.innerWidth * 0.36) / 2 + 12;
         const cx = Math.max(halfW, Math.min(window.innerWidth - halfW, s.x));
         const cy = Math.max(140, Math.min(window.innerHeight - 140, s.y));
         previewRef.current.style.transform =
           `translate3d(${cx}px, ${cy}px, 0) translate(-50%, -54%) rotate(${rot}deg)`;
-      }
-      if (badgeRef.current) {
-        badgeRef.current.style.transform =
-          `translate3d(${s.tx}px, ${s.ty}px, 0) translate(-50%, -50%)`;
       }
       raf = requestAnimationFrame(tick);
     };
@@ -222,20 +231,13 @@ export default function ProjectList({ projects, startIndex = 0 }: { projects: Pr
         ))}
       </div>
 
-      {/* floating cursor preview + OPEN badge (desktop hover) */}
+      {/* floating cursor preview (desktop hover): lerp follow, velocity tilt, inner zoom */}
       <div
         ref={previewRef}
         className={`cursor-preview${hover !== null ? " is-visible" : ""}`}
         aria-hidden="true"
       >
         {hover !== null && <PreviewArt p={projects[hover]} i={startIndex + hover} />}
-      </div>
-      <div
-        ref={badgeRef}
-        className={`cursor-badge${hover !== null ? " is-visible" : ""}`}
-        aria-hidden="true"
-      >
-        OPEN
       </div>
 
       {openProject && open !== null && (

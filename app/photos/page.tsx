@@ -1,26 +1,28 @@
 import type { Metadata } from "next";
 import Strip from "@/components/Strip";
 import { Arrow } from "@/components/Drawings";
+import { stripPhotos } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Photos — Sabrina Do",
   description:
-    "Selected photographs by Sabrina Do. Drag or scroll to browse; each photograph links to the full photography portfolio.",
+    "Selected photographs by Sabrina Do. Swipe or scroll to browse; each photograph links to the full photography portfolio.",
 };
 
-// One-viewport strip experience: compact header + endless photo strip.
 export default function Photos() {
   return (
-    <div className="photos-page one-screen">
-      <header className="wrap photos-head">
+    <div className="photos-page">
+      <header className="wrap page-head photos-head">
         <div>
-          <p className="eyebrow">Photography</p>
-          <h1 className="photos-title">
-            Photos <span className="script-note photos-script">mostly chasing good light</span>
-          </h1>
+          <p className="eyebrow"><span className="num">01</span>Photography</p>
+          <h1 className="photos-title">Photos</h1>
+          <p className="photos-sub">
+            {stripPhotos.length} selected photographs. Each one links to its chapter in
+            the full portfolio.
+          </p>
         </div>
         <a
-          className="text-link photos-full-link"
+          className="btn btn-line"
           href="https://sabrina-photography.vercel.app"
           target="_blank"
           rel="noreferrer"

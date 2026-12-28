@@ -1,30 +1,4 @@
-// Hand-drawn-feel SVG line motifs. Stroke trace-draws on load via CSS.
-export function Sprig({ className = "" }: { className?: string }) {
-  return (
-    <svg className={`draw sprig ${className}`} viewBox="0 0 120 220" aria-hidden="true">
-      <path className="stem" d="M60 214 C58 160 62 100 60 14" />
-      <path d="M60 176 C38 176 24 160 22 136 C44 138 58 152 60 176" />
-      <path d="M60 146 C82 146 96 130 98 106 C76 108 62 122 60 146" />
-      <path d="M60 112 C40 112 28 98 26 78 C46 80 58 92 60 112" />
-      <path d="M60 84 C78 84 90 71 92 53 C74 55 62 66 60 84" />
-      <path d="M60 52 C46 52 38 42 37 28 C51 30 59 39 60 52" />
-      <path d="M60 34 C60 22 66 14 76 10 C76 22 70 30 60 34" />
-    </svg>
-  );
-}
-
-export function Hills({ className = "" }: { className?: string }) {
-  return (
-    <svg className={`draw hills ${className}`} viewBox="0 0 640 120" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 96 C90 60 150 88 230 62 C310 36 370 78 450 56 C530 34 590 66 640 48" />
-      <path className="wood-line" d="M0 110 C110 84 200 104 300 84 C400 64 500 96 640 76" />
-      <path d="M532 44 a17 15 0 0 1 34 0" />
-      <path d="M120 62 l10 -22 l10 22 M130 40 v26" />
-      <path d="M470 58 l9 -19 l9 19 M479 39 v23" />
-    </svg>
-  );
-}
-
+// Restrained geometric line motifs for project tiles, plus the site arrow.
 const motifs: Record<string, React.ReactNode> = {
   whisk: (
     <>
@@ -36,7 +10,7 @@ const motifs: Record<string, React.ReactNode> = {
   ),
   camera: (
     <>
-      <rect x="6" y="14" width="36" height="26" rx="3" />
+      <rect x="6" y="14" width="36" height="26" />
       <path d="M17 14 l4 -6 h6 l4 6" />
       <circle cx="24" cy="27" r="7" />
       <circle cx="37" cy="19" r="1.4" />
@@ -52,7 +26,7 @@ const motifs: Record<string, React.ReactNode> = {
   ),
   ledger: (
     <>
-      <rect x="10" y="6" width="28" height="36" rx="2" />
+      <rect x="10" y="6" width="28" height="36" />
       <path d="M17 6 v36 M22 15 h10 M22 23 h10 M22 31 h7" />
     </>
   ),
@@ -90,16 +64,16 @@ const motifs: Record<string, React.ReactNode> = {
   ),
   frame: (
     <>
-      <rect x="7" y="9" width="34" height="30" rx="2" />
+      <rect x="7" y="9" width="34" height="30" />
       <circle cx="17" cy="18" r="3" />
       <path d="M7 34 l11 -9 l8 6 l6 -4 l9 7" />
     </>
   ),
 };
 
-export function Motif({ name }: { name: string }) {
+export function Motif({ name, className = "" }: { name: string; className?: string }) {
   return (
-    <svg className="draw motif" viewBox="0 0 48 48" aria-hidden="true">
+    <svg className={`motif ${className}`} viewBox="0 0 48 48" aria-hidden="true">
       {motifs[name] ?? motifs.leaf}
     </svg>
   );

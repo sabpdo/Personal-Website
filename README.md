@@ -1,9 +1,10 @@
 # Sabrina Do — Personal Website
 
-Home, Portfolio, Photos, and Resume for Sabrina Do. Cream minimalist editorial with
-green and wood accents and hand-drawn SVG line animations (botanical sprig,
-hills, project motifs) that trace-draw on load and reveal on scroll.
-Respects `prefers-reduced-motion`.
+Home, Portfolio, Photos, and Resume for Sabrina Do. Mature editorial minimalist:
+cream ground, deep green ink, muted walnut accent, hairline rules, numbered
+sections, and a Stanley-style portfolio index whose floating preview follows
+the cursor with lerp smoothing, velocity tilt, and inner zoom (tap-to-preview
+on touch). Respects `prefers-reduced-motion`.
 
 ## Edit content
 

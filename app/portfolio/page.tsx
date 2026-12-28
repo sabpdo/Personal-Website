@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { earlier, featured, profile } from "@/lib/content";
-import { Arrow, Sprig } from "@/components/Drawings";
+import { Arrow } from "@/components/Drawings";
 import ProjectList from "@/components/ProjectList";
 
 export const metadata: Metadata = {
@@ -13,27 +13,26 @@ export default function Portfolio() {
     <div className="wrap page">
       <header className="page-head">
         <div>
-          <p className="eyebrow">Portfolio</p>
+          <p className="eyebrow"><span className="num">01</span>Portfolio</p>
           <h1>Things I&rsquo;ve built</h1>
           <p className="page-sub">
-            Current products first, then earlier projects. Hover to preview, click to open.{" "}
-            <span className="script-note">the fun stuff is in here too</span> More hackathon work on{" "}
+            Current products first, then earlier projects. Hover to preview; select a
+            project to open it. More hackathon work is on{" "}
             <a href={profile.devpost} target="_blank" rel="noreferrer" className="inline-link">
               Devpost
             </a>
             .
           </p>
         </div>
-        <Sprig className="head-sprig" />
       </header>
 
       <section className="section">
-        <h2 className="section-label reveal">Current</h2>
+        <h2 className="section-label reveal"><span className="num">01</span>Current<span className="count">{String(featured.length).padStart(2, "0")}</span></h2>
         <ProjectList projects={featured} />
       </section>
 
       <section className="section">
-        <h2 className="section-label reveal">Earlier</h2>
+        <h2 className="section-label reveal"><span className="num">02</span>Earlier<span className="count">{String(earlier.length).padStart(2, "0")}</span></h2>
         <ProjectList projects={earlier} startIndex={featured.length} />
       </section>
 
