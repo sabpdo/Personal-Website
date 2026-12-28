@@ -11,7 +11,7 @@ const VIEWS: Record<View, { pos: [number, number, number]; tgt: [number, number,
   prints: { pos: [-3.55, 2.5, 1.1], tgt: [-3.8, 2.65, -2.1], label: "Prints" },
   projects: { pos: [0, 2.25, 2.6], tgt: [0, 2.2, -2.35], label: "Projects" },
   resume: { pos: [0, 2.1, 0.9], tgt: [0, 2.1, -2.35], label: "Resume" },
-  about: { pos: [2.92, 2.0, 1.05], tgt: [3.18, 1.92, -2.35], label: "About" },
+  about: { pos: [2.92, 2.05, 1.05], tgt: [3.18, 2.02, -2.35], label: "About" },
 };
 
 type Detail = { title: string; desc: string; live?: string; github?: string; note?: string };
@@ -240,7 +240,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
     safeGlow.position.y = -0.04; safeGroup.add(safeGlow);
 
     // ---- hotspot registry with glow ----
-    type Hot = { obj: THREE.Object3D; mats: THREE.MeshStandardMaterial[]; phase: number; baseScale: number };
+    type Hot = { obj: THREE.Object3D; mats: THREE.MeshStandardMaterial[]; outline: THREE.LineBasicMaterial | null; phase: number; baseScale: number };
     const hotspots: THREE.Object3D[] = [];
     const hots: Hot[] = [];
     const tag = (o: THREE.Object3D, data: Record<string, unknown>, glowMats: THREE.MeshStandardMaterial[] = []) => {
@@ -248,8 +248,27 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       hotspots.push(o);
       const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
       const mats = glowMats.length ? glowMats : m && "emissive" in m ? [m] : [];
-      mats.forEach((mm) => { if (mm.emissive.getHex() === 0) mm.emissive.setHex(0xff5a38); });
-      hots.push({ obj: o, mats, phase: Math.random() * Math.PI * 2, baseScale: o.scale.x || 1 });
+      mats.forEach((mm) => {
+        // Glow through the object's own texture where it has one, so the
+        // paper/photo itself brightens instead of washing orange.
+        if (mm.map && !mm.emissiveMap) { mm.emissiveMap = mm.map; mm.emissive.setHex(0xffffff); }
+        else if (mm.emissive.getHex() === 0) mm.emissive.setHex(0xff5a38);
+      });
+      // The object itself glows: emissive pulse + a bright outline tracing
+      // its own edges (no floating marker dots).
+      let outline: THREE.LineBasicMaterial | null = null;
+      const mesh = o as THREE.Mesh;
+      if (mesh.isMesh && mesh.geometry) {
+        outline = new THREE.LineBasicMaterial({
+          color: 0xffa06a, transparent: true, opacity: 0.55,
+          depthTest: false, blending: THREE.AdditiveBlending,
+        });
+        const edges = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 12), outline);
+        edges.scale.setScalar(1.035); edges.renderOrder = 6;
+        edges.raycast = () => undefined;
+        o.add(edges);
+      }
+      hots.push({ obj: o, mats, outline, phase: Math.random() * Math.PI * 2, baseScale: o.scale.x || 1 });
     };
 
     // texture loading progress
@@ -373,45 +392,19 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
 
     // ---- framed portrait of Sabrina (about) ----
     const portraitFrameM = mat(0x17100b, 0.5, 0.15);
-    box(0.94, 1.24, 0.06, portraitFrameM, 3.18, 1.92, -2.37);
-    box(0.86, 1.16, 0.03, mat(0xc8b48a, 0.6, 0.3), 3.18, 1.92, -2.35).castShadow = false;
+    box(0.94, 0.94, 0.06, portraitFrameM, 3.18, 2.02, -2.37);
+    box(0.86, 0.86, 0.03, mat(0xc8b48a, 0.6, 0.3), 3.18, 2.02, -2.35).castShadow = false;
     const portraitM = new THREE.MeshStandardMaterial({
       map: paperTexture("Sabrina Do", "About"), roughness: 0.9,
       emissive: 0xff5a38, emissiveIntensity: 0,
     });
-    const portrait = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 1.08), portraitM);
-    portrait.position.set(3.18, 1.92, -2.33); scene.add(portrait);
+    const portrait = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.78), portraitM);
+    portrait.position.set(3.18, 2.02, -2.33); scene.add(portrait);
     loadTex("/headshot.svg", (t) => { portraitM.map = t; portraitM.emissiveMap = t; portraitM.needsUpdate = true; });
     tag(portrait, {
       action: "about", label: "About Sabrina",
       flyPos: VIEWS.about.pos, flyTgt: VIEWS.about.tgt,
     }, [portraitM, portraitFrameM]);
-
-    // ---- obvious clickable markers: pulsing glow dots over key objects ----
-    const markers: { spr: THREE.Sprite; phase: number }[] = [];
-    const markerTex = canvasTex(128, 128, (x) => {
-      const g = x.createRadialGradient(64, 64, 4, 64, 64, 62);
-      g.addColorStop(0, "rgba(255,214,170,1)");
-      g.addColorStop(0.32, "rgba(255,122,72,0.95)");
-      g.addColorStop(0.62, "rgba(255,90,56,0.38)");
-      g.addColorStop(1, "rgba(255,90,56,0)");
-      x.fillStyle = g; x.fillRect(0, 0, 128, 128);
-      x.fillStyle = "#fff3d6"; x.beginPath(); x.arc(64, 64, 13, 0, Math.PI * 2); x.fill();
-    });
-    const addMarker = (x: number, y: number, z: number) => {
-      const spr = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: markerTex, transparent: true, depthWrite: false,
-        blending: THREE.AdditiveBlending, opacity: 0.9,
-      }));
-      spr.position.set(x, y, z); spr.scale.setScalar(0.24);
-      scene.add(spr); markers.push({ spr, phase: Math.random() * Math.PI * 2 });
-    };
-    addMarker(0, 3.52, -2.18);        // resume
-    addMarker(3.18, 2.74, -2.18);     // portrait / about
-    addMarker(-1.78, 3.72, -2.18);    // Baking Hub frame
-    addMarker(1.78, 3.72, -2.18);     // Darkroom frame
-    addMarker(4.32, 2.98, -2.18);     // contact door
-    addMarker(-3.85, 3.78, -1.92);    // drying line / photos
 
     // ---- window with blinds (right wall of back wall, above sink) ----
     const winGroup = new THREE.Group(); winGroup.position.set(3.32, 3.48, -2.37); scene.add(winGroup);
@@ -840,17 +833,16 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       for (const h of hots) {
         const isHover = hovered === h.obj;
         const isFlash = flashObj === h.obj && now < flashUntil;
-        const pulse = reduced ? 0.12 : 0.1 + 0.07 * (0.5 + 0.5 * Math.sin(t * 2.3 + h.phase));
-        const goal = isHover || isFlash ? 0.95 : pulse;
+        const pulse = reduced ? 0.14 : 0.13 + 0.1 * (0.5 + 0.5 * Math.sin(t * 2.3 + h.phase));
+        const goal = isHover || isFlash ? 0.85 : pulse;
         for (const m of h.mats) m.emissiveIntensity += (goal - m.emissiveIntensity) * 0.18;
+        if (h.outline) {
+          const oGoal = isHover || isFlash ? 1 : reduced ? 0.55 : 0.45 + 0.35 * (0.5 + 0.5 * Math.sin(t * 2.3 + h.phase));
+          h.outline.opacity += (oGoal - h.outline.opacity) * 0.18;
+        }
         const sGoal = h.baseScale * (isHover && !reduced ? 1.025 : 1);
         const s = h.obj.scale.x + (sGoal - h.obj.scale.x) * 0.16;
         h.obj.scale.setScalar(s);
-      }
-      for (const m of markers) {
-        const s2 = reduced ? 0.24 : 0.24 + 0.06 * (0.5 + 0.5 * Math.sin(t * 2.6 + m.phase));
-        m.spr.scale.setScalar(s2);
-        (m.spr.material as THREE.SpriteMaterial).opacity = reduced ? 0.85 : 0.72 + 0.28 * (0.5 + 0.5 * Math.sin(t * 2.6 + m.phase));
       }
       if (!reduced) {
         sway.forEach((g, i) => {
@@ -961,8 +953,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
             <h2>Sabrina Do</h2>
             <p className="darkroom-start-sub">Software Engineer at Meta · MIT · New York</p>
             <p className="darkroom-start-intro">
-              I&apos;m Sabrina, a photographer based in New York. I grew up in Southern
-              California and went to MIT. By day I&apos;m a software engineer at Meta. I also take photos. Glowing objects in the room are clickable.
+              {profile.intro} Glowing objects in the room are clickable.
             </p>
             <div className="darkroom-progress" role="progressbar" aria-valuenow={ready ? Math.max(progress, 100) : progress} aria-valuemin={0} aria-valuemax={100} aria-label="Loading the darkroom">
               <i style={{ width: `${ready ? 100 : progress}%` }} />

@@ -30,7 +30,7 @@ export default function HomeContent({ roomFallback = false }: { roomFallback?: b
             <p className="home-intro">
               I&apos;m a software engineer at Meta in New York.
               <br />
-              I grew up in Southern California, went to MIT, and take photos.
+              I grew up in Southern California and went to MIT.
             </p>
             <p className="home-hero-links">
               <Link href="/projects">Projects <Arrow /></Link>

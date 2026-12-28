@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { stripPhotos, type Project } from "@/lib/content";
-import { Arrow, Motif } from "@/components/Drawings";
+import { Motif } from "@/components/Drawings";
 
 // Preview art: a strong editorial tile on every row — real photograph for
 // Photography, deep color + typography + motif otherwise — so the floating
@@ -58,7 +58,6 @@ function PreviewArt({ p, i }: { p: Project; i: number }) {
 export default function ProjectList({ projects, startIndex = 0 }: { projects: Project[]; startIndex?: number }) {
   const [hover, setHover] = useState<number | null>(null);
   const [center, setCenter] = useState<number | null>(null);
-  const [expanded, setExpanded] = useState<number | null>(null);
   const previewRef = useRef<HTMLDivElement>(null);
   const pos = useRef({ x: 0, y: 0, tx: 0, ty: 0, shown: false });
   const listRef = useRef<HTMLDivElement>(null);
@@ -118,14 +117,6 @@ export default function ProjectList({ projects, startIndex = 0 }: { projects: Pr
     }
   };
 
-  const onRowClick = (e: React.MouseEvent, idx: number) => {
-    const touch = window.matchMedia("(hover: none), (pointer: coarse)").matches || window.innerWidth < 760;
-    if (touch && expanded !== idx) {
-      e.preventDefault();
-      setExpanded(idx); // first tap: inline preview; second tap follows the link
-    }
-  };
-
   // Preload screenshot previews so hover shows instantly, no pop-in.
   useEffect(() => {
     const t = setTimeout(() => {
@@ -136,41 +127,31 @@ export default function ProjectList({ projects, startIndex = 0 }: { projects: Pr
 
   return (
     <div ref={listRef} className={`project-list-wrap${hover !== null ? " has-hover" : ""}`} onPointerMove={onMove} onPointerLeave={() => setHover(null)}>
-      <div className="project-rows">
+      <div className="project-grid">
         {projects.map((p, i) => (
-          <div key={p.name} className="project-row-wrap">
-            <a
-              href={`/projects/${p.slug}`}
-              data-row={i}
-              className={`project-row${center === i ? " is-center" : ""}${hover === i ? " is-hover" : ""}`}
-              onPointerEnter={(e) => {
-                if (e.pointerType === "mouse") setHover(i);
-              }}
-              onFocus={(e) => { if (pos.current.shown && !e.currentTarget.matches(":focus-visible")) setHover(i); }}
-              onBlur={() => setHover(null)}
-              onClick={(e) => onRowClick(e, i)}
-              aria-expanded={expanded === i}
-            >
-              <span className="project-name">{p.name}</span>
-              <span className="project-meta">
-                {p.note && <span className="row-note">{p.note}</span>}
-                <span className="project-tags">{p.tags.join(" · ")}</span>
-              </span>
-            </a>
-            {expanded === i && (
-              <div className="project-inline-preview">
-                <PreviewArt p={p} i={startIndex + i} />
-                <p>{p.description}</p>
-                <a className="btn btn-solid btn-small" href={`/projects/${p.slug}`}>
-                  Open <Arrow />
-                </a>
-              </div>
-            )}
-          </div>
+          <a
+            key={p.name}
+            href={`/projects/${p.slug}`}
+            data-row={i}
+            className={`project-card${center === i ? " is-center" : ""}${hover === i ? " is-hover" : ""}`}
+            onPointerEnter={(e) => { if (e.pointerType === "mouse") setHover(i); }}
+            onFocus={() => setHover(i)}
+            onBlur={() => setHover(null)}
+          >
+            <span className="project-card-preview">
+              <PreviewArt p={p} i={startIndex + i} />
+            </span>
+            <span className="project-card-name">{p.name}</span>
+            <span className="project-card-desc">{p.description}</span>
+            <span className="project-card-tags">
+              {p.note && <span className="row-note">{p.note}</span>}
+              {p.tags.join(" · ")}
+            </span>
+          </a>
         ))}
       </div>
 
-      {/* floating cursor preview (desktop hover): lerp follow, velocity tilt, inner zoom */}
+      {/* floating cursor preview (desktop hover): lerp follow, velocity tilt, inner zoom tour */}
       <div
         ref={previewRef}
         className={`cursor-preview${hover !== null ? " is-visible" : ""}`}
@@ -178,7 +159,6 @@ export default function ProjectList({ projects, startIndex = 0 }: { projects: Pr
       >
         {hover !== null && <PreviewArt p={projects[hover]} i={startIndex + hover} />}
       </div>
-
     </div>
   );
 }
