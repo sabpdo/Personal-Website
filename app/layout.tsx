@@ -10,9 +10,15 @@ const script = Caveat({ subsets: ["latin"], variable: "--font-script", weight: [
 const sans = Inter({ subsets: ["latin"], variable: "--font-sans", weight: ["400", "500", "600"] });
 
 export const metadata: Metadata = {
-  title: "Sabrina Do — Software Engineer",
+  title: "Sabrina Do — Personal Website",
   description:
-    "Sabrina Do is a software engineer at Meta in New York and an MIT computer science graduate. Portfolio and resume.",
+    "Sabrina Do's personal website: portfolio, photos, and resume. Based in New York, MIT computer science graduate.",
+  openGraph: {
+    title: "Sabrina Do — Personal Website",
+    description: "Sabrina Do's personal website: portfolio, photos, and resume.",
+    siteName: "Sabrina Do",
+    type: "website",
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

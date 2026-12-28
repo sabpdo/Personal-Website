@@ -151,7 +151,7 @@ export const earlier: Project[] = [
 ];
 
 
-// Home strip photographs from sabrina-photography.vercel.app (Wix CDN, sized to 1200px; GitHub snapshot push cannot carry binary files)
+// Photos page strip photographs from sabrina-photography.vercel.app (Wix CDN, sized to 1200px; GitHub snapshot push cannot carry binary files)
 export type StripPhoto = { src: string; caption: string; location: string; section: string; href: string; w: number; h: number; blur: string };
 export const stripPhotos: StripPhoto[] = [
   { src: "https://static.wixstatic.com/media/5add34_83399790f6c84879a36eddf142c579d6~mv2.jpg/v1/fit/w_1200,h_1200,q_88,enc_avif,quality_auto/5add34_83399790f6c84879a36eddf142c579d6~mv2.jpg", caption: "Weathering the Storm", location: "Hawaii", section: "Coastlines", href: "https://sabrina-photography.vercel.app/#/chapter/coastlines/photo/wix-hawaii-1", w: 1200, h: 778, blur: "data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAADwAQCdASoQAAoAA4BaJQBOgBws9ZriUAAA8pGVI425Q29JGXqqmlFI20uGWf7wY/LJ80p18JQcA0AAAAA=" },

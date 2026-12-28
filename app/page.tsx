@@ -1,12 +1,13 @@
 import Link from "next/link";
-import { profile } from "@/lib/content";
-import Strip from "@/components/Strip";
-import { Arrow, Sprig } from "@/components/Drawings";
+import { featured, profile } from "@/lib/content";
+import { Arrow, Motif, Sprig } from "@/components/Drawings";
 
-// Landing fits exactly one viewport: nav + intro + photo strip, no vertical scroll.
+const tints = ["tint-green", "tint-wood", "tint-moss"];
+
+// Landing fits exactly one viewport: nav + intro + selected work, no vertical scroll.
 export default function Home() {
   return (
-    <div className="home">
+    <div className="home one-screen">
       <div className="wrap home-hero">
         <section className="hero">
           <div className="hero-text">
@@ -35,7 +36,32 @@ export default function Home() {
           <Sprig className="hero-sprig" />
         </section>
       </div>
-      <Strip />
+
+      <section className="wrap home-work" aria-label="Selected work">
+        <h2 className="section-label">Selected work</h2>
+        <div className="home-work-grid">
+          {featured.slice(0, 3).map((p, i) => (
+            <a
+              key={p.name}
+              className="home-work-card"
+              href={p.live}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <span className={`home-work-art ${tints[i % tints.length]}`}>
+                <Motif name={p.motif} />
+              </span>
+              <span className="home-work-body">
+                <span className="home-work-name">
+                  {p.name} <Arrow />
+                </span>
+                <span className="home-work-desc">{p.description}</span>
+                <span className="home-work-tags">{p.tags.join(" · ")}</span>
+              </span>
+            </a>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

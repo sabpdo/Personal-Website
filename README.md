@@ -1,6 +1,6 @@
 # Sabrina Do — Personal Website
 
-Home, Portfolio, and Resume for Sabrina Do. Cream minimalist editorial with
+Home, Portfolio, Photos, and Resume for Sabrina Do. Cream minimalist editorial with
 green and wood accents and hand-drawn SVG line animations (botanical sprig,
 hills, project motifs) that trace-draw on load and reveal on scroll.
 Respects `prefers-reduced-motion`.
@@ -12,7 +12,7 @@ Edit that one file to update the site. No phone number is published.
 
 ## Stack
 
-Next.js 15, React 19, TypeScript. Routes: `/`, `/portfolio`, `/resume`.
+Next.js 15, React 19, TypeScript. Routes: `/`, `/portfolio`, `/photos`, `/resume`.
 Resume page is print-friendly and links the PDF resume.
 
 ## Run / deploy

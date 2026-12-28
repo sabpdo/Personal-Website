@@ -6,6 +6,7 @@ import { profile } from "@/lib/content";
 const links = [
   { href: "/", label: "Home" },
   { href: "/portfolio", label: "Portfolio" },
+  { href: "/photos", label: "Photos" },
   { href: "/resume", label: "Resume" },
 ];
 
