@@ -14,7 +14,7 @@ const VIEWS: Record<View, { pos: [number, number, number]; tgt: [number, number,
   about: { pos: [2.92, 2.05, 1.05], tgt: [3.18, 2.02, -2.35], label: "About" },
 };
 
-type Detail = { title: string; desc: string; live?: string; github?: string; note?: string };
+type Detail = { title: string; desc: string; live?: string; github?: string; note?: string; img?: string };
 
 function canvasTex(w: number, h: number, draw: (x: CanvasRenderingContext2D) => void) {
   const c = document.createElement("canvas"); c.width = w; c.height = h;
@@ -118,7 +118,8 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       if (k === "x") { e.preventDefault(); returnToRoom(); }
       else if (k === "escape") {
         e.preventDefault();
-        if (panel) setPanel(null);
+        if (panel === "resume") returnToRoom();
+        else if (panel) setPanel(null);
         else if (detail) { setDetail(null); detailScreenRef.current?.(null); }
         else returnToRoom();
       }
@@ -260,11 +261,11 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       const mesh = o as THREE.Mesh;
       if (mesh.isMesh && mesh.geometry) {
         outline = new THREE.LineBasicMaterial({
-          color: 0xffa06a, transparent: true, opacity: 0.55,
+          color: 0xffc38a, transparent: true, opacity: 0.95,
           depthTest: false, blending: THREE.AdditiveBlending,
         });
         const edges = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 12), outline);
-        edges.scale.setScalar(1.035); edges.renderOrder = 6;
+        edges.scale.setScalar(1.06); edges.renderOrder = 6;
         edges.raycast = () => undefined;
         o.add(edges);
       }
@@ -510,6 +511,24 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
     cyl(0.03, 0.03, 0.04, mat(0xb33a26, 0.5), 0.08, -0.13, 0.07, timerGroup, 14).rotation.x = Math.PI / 2;
     tag(dial, { action: "prints", label: "Timer", flyPos: [-2.4, 1.6, 1.7], flyTgt: [-2.62, 1.1, -0.2] });
 
+
+    // cake on a stand — my eats/baking (@3405eats)
+    const cakeGroup = new THREE.Group(); cakeGroup.position.set(-2.02, 0.97, 0.18); scene.add(cakeGroup);
+    cyl(0.2, 0.23, 0.03, brass, 0, 0.1, 0, cakeGroup, 28);
+    cyl(0.035, 0.05, 0.1, brass, 0, 0.05, 0, cakeGroup, 14);
+    const cakeM = new THREE.MeshStandardMaterial({ color: 0xf6e3c8, roughness: 0.75, emissive: 0xff5a38, emissiveIntensity: 0 });
+    const cakeBody = cyl(0.165, 0.165, 0.15, cakeM, 0, 0.19, 0, cakeGroup, 32);
+    const frostM = new THREE.MeshStandardMaterial({ color: 0xfff6ea, roughness: 0.55, emissive: 0xff5a38, emissiveIntensity: 0 });
+    cyl(0.175, 0.175, 0.035, frostM, 0, 0.275, 0, cakeGroup, 32);
+    for (let i = 0; i < 7; i++) {
+      const a = i / 7 * Math.PI * 2;
+      const berry = new THREE.Mesh(new THREE.SphereGeometry(0.026, 12, 10), mat(0xb33a26, 0.35));
+      berry.position.set(Math.cos(a) * 0.115, 0.31, Math.sin(a) * 0.115); cakeGroup.add(berry);
+    }
+    const cherry = new THREE.Mesh(new THREE.SphereGeometry(0.034, 14, 12), mat(0x8e1f14, 0.3));
+    cherry.position.set(0, 0.325, 0); cakeGroup.add(cherry);
+    tag(cakeBody, { action: "food", label: "my eats/baking", flyPos: [-2.02, 1.55, 1.55], flyTgt: [-2.02, 1.15, 0.18] }, [cakeM, frostM]);
+
     // ---- sink counter (right foreground) ----
     bench(3.15, 0.55, 2.2, 0.88);
     box(1.5, 0.16, 0.72, mat(0x3a3f42, 0.4, 0.4), 3.0, 0.93, 0.55);
@@ -582,16 +601,16 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       leaf.position.set(Math.cos(a) * 0.34, 0.72 + (i % 3) * 0.1, Math.sin(a) * 0.34);
       leaf.rotation.y = -a; leaf.rotation.z = 0.5; leaf.castShadow = true; leaves.add(leaf);
     }
-    // leaning framed prints against left wall + crates right
+    // framed prints hung on left wall + crates right
     stripPhotos.slice(4, 6).forEach((p, i) => {
       const g = new THREE.Group();
-      g.position.set(-4.95, 0.52, 1.9 + i * 0.95); g.rotation.y = Math.PI / 2 - 0.12; g.rotation.x = -0.1;
+      g.position.set(-5.02, 2.05, 1.9 + i * 0.95); g.rotation.y = Math.PI / 2;
       box(0.78, 1.0, 0.045, mat(0x17100b, 0.55), 0, 0, 0, g);
       const m = new THREE.MeshStandardMaterial({ map: paperTexture(p.caption, p.location), roughness: 0.92, emissive: 0xff5a38, emissiveIntensity: 0 });
       const art = new THREE.Mesh(new THREE.PlaneGeometry(0.68, 0.9), m);
       art.position.z = 0.028; g.add(art); scene.add(g);
       loadTex(p.src.replace("w_1200,h_1200", "w_500,h_500").replace(",enc_avif,quality_auto", ""), (t) => { m.map = t; m.emissiveMap = t; m.needsUpdate = true; });
-      tag(art, { action: "prints", label: p.caption, href: p.href, flyPos: [-3.2, 1.3, 2.4 + i * 0.9], flyTgt: [-4.9, 0.6, 1.9 + i * 0.95] }, [m]);
+      tag(art, { action: "prints", label: p.caption, href: p.href, flyPos: [-3.2, 2.05, 2.4 + i * 0.9], flyTgt: [-5.0, 2.05, 1.9 + i * 0.95] }, [m]);
     });
     for (const [cx, cy, cz, s] of [[4.7, 0.26, -0.9, 0.52], [4.66, 0.76, -0.92, 0.46], [-4.75, 0.24, -1.5, 0.48]] as const) {
       box(s, s * 0.92, s, woodDark, cx, cy, cz);
@@ -627,18 +646,18 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
     // ---- in-world detail screen (project paper that floats up) ----
     const screenGroup = new THREE.Group();
     screenGroup.visible = false; scene.add(screenGroup);
-    const screenM = new THREE.MeshStandardMaterial({ roughness: 0.85, transparent: true, opacity: 0, emissive: 0xffffff, emissiveIntensity: 0.38, color: 0x211a13 });
+    const screenM = new THREE.MeshStandardMaterial({ roughness: 0.85, transparent: true, opacity: 0, emissive: 0xffffff, emissiveIntensity: 0.38, color: 0x211a13, depthTest: false });
     const screen = new THREE.Mesh(new THREE.PlaneGeometry(1.95, 1.3), screenM);
-    screen.position.y = 0.16; screenGroup.add(screen);
+    screen.position.y = 0.16; screen.renderOrder = 999; screenGroup.add(screen);
     const screenFrame = box(2.03, 1.72, 0.04, mat(0x17100b, 0.55), 0, 0, -0.035, screenGroup);
     screenFrame.castShadow = false;
     const plateCanvas = document.createElement("canvas");
     plateCanvas.width = 1024; plateCanvas.height = 170;
     const plateTex = new THREE.CanvasTexture(plateCanvas);
     plateTex.colorSpace = THREE.SRGBColorSpace; plateTex.anisotropy = 8;
-    const plateM = new THREE.MeshStandardMaterial({ map: plateTex, roughness: 0.9, transparent: true, opacity: 0, emissive: 0xffffff, emissiveMap: plateTex, emissiveIntensity: 0.3 });
+    const plateM = new THREE.MeshStandardMaterial({ map: plateTex, roughness: 0.9, transparent: true, opacity: 0, emissive: 0xffffff, emissiveMap: plateTex, emissiveIntensity: 0.3, depthTest: false });
     const plate = new THREE.Mesh(new THREE.PlaneGeometry(1.95, 0.32), plateM);
-    plate.position.y = -0.66; screenGroup.add(plate);
+    plate.position.y = -0.66; plate.renderOrder = 999; screenGroup.add(plate);
     let screenTarget = 0;
     detailScreenRef.current = (p, at) => {
       if (!p) { screenTarget = 0; return; }
@@ -735,12 +754,22 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       } else if (d.action === "contact") {
         detailScreenRef.current?.(null); setDetail(null);
         window.setTimeout(() => cbRef.current.onContact(), delay);
-      } else if (d.action === "prints") {
+      } else if (d.action === "food") {
         detailScreenRef.current?.(null);
         setDetail({
-          title: "Photography",
-          desc: "Travel, landscape and portrait photos.",
+          title: "my eats/baking",
+          desc: "What I bake and eat, on Instagram.",
+          live: "https://www.instagram.com/3405eats/",
+          note: "@3405eats",
+        });
+      } else if (d.action === "prints") {
+        detailScreenRef.current?.(null);
+        const photo = stripPhotos.find((ph) => ph.href === d.href) ?? stripPhotos.find((ph) => ph.caption === d.label);
+        setDetail({
+          title: photo ? photo.caption : "Photography",
+          desc: photo ? `${photo.section} · ${photo.location}` : "Travel, landscape and portrait photos.",
           live: (d.href as string) || "https://sabrina-photography.vercel.app",
+          img: photo?.src,
         });
       }
     };
@@ -833,11 +862,11 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       for (const h of hots) {
         const isHover = hovered === h.obj;
         const isFlash = flashObj === h.obj && now < flashUntil;
-        const pulse = reduced ? 0.14 : 0.13 + 0.1 * (0.5 + 0.5 * Math.sin(t * 2.3 + h.phase));
-        const goal = isHover || isFlash ? 0.85 : pulse;
+        const pulse = reduced ? 1.1 : 0.98 + 0.5 * (0.5 + 0.5 * Math.sin(t * 2.3 + h.phase));
+        const goal = isHover || isFlash ? 2.4 : pulse;
         for (const m of h.mats) m.emissiveIntensity += (goal - m.emissiveIntensity) * 0.18;
         if (h.outline) {
-          const oGoal = isHover || isFlash ? 1 : reduced ? 0.55 : 0.45 + 0.35 * (0.5 + 0.5 * Math.sin(t * 2.3 + h.phase));
+          const oGoal = isHover || isFlash ? 1 : reduced ? 0.95 : 0.8 + 0.2 * (0.5 + 0.5 * Math.sin(t * 2.3 + h.phase));
           h.outline.opacity += (oGoal - h.outline.opacity) * 0.18;
         }
         const sGoal = h.baseScale * (isHover && !reduced ? 1.025 : 1);
@@ -971,6 +1000,10 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       )}
       {entered && detail && (
         <div className="darkroom-detail-panel" role="dialog" aria-label={detail.title}>
+          {detail.img && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img className="darkroom-detail-img" src={detail.img} alt={detail.title} />
+          )}
           <div className="darkroom-detail-text">
             <h2>{detail.title}</h2>
             <p>{detail.desc}</p>
@@ -993,6 +1026,12 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
             <div className="about-card-text">
               <h2>Sabrina Do</h2>
               <p>{profile.intro}</p>
+              <ul className="about-facts">
+                <li>Grew up in Southern California, now in New York.</li>
+                <li>Bakes a lot — <a href="https://www.instagram.com/3405eats/" target="_blank" rel="noreferrer">@3405eats</a>.</li>
+                <li>Training for a half marathon.</li>
+                <li>Usually near the water, waiting for the light to change.</li>
+              </ul>
               <div className="about-card-links">
                 <a className="btn btn-solid btn-small" href="/projects">Projects <Arrow /></a>
                 <button type="button" className="btn btn-line btn-small" onClick={() => setPanel("resume")}>Resume</button>
@@ -1003,11 +1042,11 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
         </div>
       )}
       {entered && panel === "resume" && (
-        <div className="room-sheet-backdrop" onClick={() => setPanel(null)}>
+        <div className="room-sheet-backdrop" onClick={returnToRoom}>
           <div className="resume-sheet" role="dialog" aria-modal="true" aria-label="Resume" onClick={(e) => e.stopPropagation()}>
             <div className="resume-sheet-bar">
               <a href="/resume">Open full resume page <Arrow /></a>
-              <button type="button" className="room-sheet-close" onClick={() => setPanel(null)} aria-label="Close resume">×</button>
+              <button type="button" className="room-sheet-close" onClick={returnToRoom} aria-label="Close resume">×</button>
             </div>
             <div className="resume-sheet-scroll">
               <ResumeContent />

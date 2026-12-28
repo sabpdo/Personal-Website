@@ -22,12 +22,14 @@ export type Project = {
   github?: string;
   note?: string;
   shots?: { src: string; alt: string }[];
+  gif?: string;
   motif: "whisk" | "camera" | "sliders" | "leaf" | "book" | "glasses" | "shield" | "invoice" | "frame";
 };
 
 export const featured: Project[] = [
   {
     slug: "baking-hub",
+    gif: "/projects/scroll-baking.svg",
     name: "Baking Hub",
     description:
       "Saves recipes from Instagram and the web in one place.",
@@ -42,6 +44,7 @@ export const featured: Project[] = [
   },
   {
     slug: "photography",
+    gif: "/projects/scroll-photography.svg",
     name: "Photography",
     description:
       "My travel, landscape and portrait photos.",
@@ -52,6 +55,7 @@ export const featured: Project[] = [
   },
   {
     slug: "darkroom",
+    gif: "/projects/scroll-darkroom.svg",
     name: "Darkroom",
     description:
       "Edit and cull photos in the browser.",
@@ -70,6 +74,7 @@ export const featured: Project[] = [
 export const earlier: Project[] = [
   {
     slug: "fitz",
+    gif: "/projects/scroll-fitz.svg",
     name: "Fitz",
     description: "AI fashion social platform, built at TreeHacks.",
     tags: ["Hackathon", "AI"],
@@ -80,6 +85,7 @@ export const earlier: Project[] = [
   },
   {
     slug: "golden-book",
+    gif: "/projects/scroll-golden.svg",
     name: "Golden Book",
     description: "Social media platform for older adults.",
     tags: ["Vue.js", "Express", "MongoDB"],
@@ -89,6 +95,7 @@ export const earlier: Project[] = [
   },
   {
     slug: "golden-book-official",
+    gif: "/projects/scroll-goldenofficial.svg",
     name: "Golden Book Official",
     description: "Official site for Golden Book.",
     tags: ["Web"],
@@ -98,6 +105,7 @@ export const earlier: Project[] = [
   },
   {
     slug: "glasses-inventory",
+    gif: "/projects/scroll-glasses.svg",
     name: "Glasses Inventory",
     description: "Inventory tracker for glasses.",
     tags: ["Web"],
@@ -107,6 +115,7 @@ export const earlier: Project[] = [
   },
   {
     slug: "podiguard",
+    gif: "/projects/scroll-podiguard.svg",
     name: "PodiGuard",
     description: "Tracks foot ulcer healing with photos.",
     tags: ["Web"],
@@ -116,6 +125,7 @@ export const earlier: Project[] = [
   },
   {
     slug: "wi-eecs-invoice",
+    gif: "/projects/scroll-wieecs.svg",
     name: "WI EECS Invoice",
     description: "Invoice tool built for Women in EECS.",
     tags: ["Web"],
@@ -160,6 +170,7 @@ export const earlier: Project[] = [
   },
   {
     slug: "3d-portfolio",
+    gif: "/projects/scroll-room3d.svg",
     name: "3D Portfolio",
     description: "3D personal website.",
     tags: ["Three.js", "WebGL", "JavaScript"],
@@ -169,6 +180,7 @@ export const earlier: Project[] = [
   },
   {
     slug: "photography-portfolio-earlier",
+    gif: "/projects/scroll-oldphoto.svg",
     name: "Photography Portfolio (earlier)",
     description: "Earlier photography portfolio.",
     tags: ["Web"],

@@ -6,7 +6,16 @@ import { Motif } from "@/components/Drawings";
 // Preview art: a strong editorial tile on every row — real photograph for
 // Photography, deep color + typography + motif otherwise — so the floating
 // preview clearly reads while it follows the cursor and zooms.
-function PreviewArt({ p, i }: { p: Project; i: number }) {
+function PreviewArt({ p, i, playing = false }: { p: Project; i: number; playing?: boolean }) {
+  if (p.gif && playing) {
+    return (
+      <span className="preview-art preview-photo preview-shot">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={p.gif} alt={`${p.name} scrolling preview`} className="tour-frame tour-gif" />
+        <span className="preview-caption"><span className="preview-name">{p.name}</span></span>
+      </span>
+    );
+  }
   if (p.shots?.length) {
     const features = [p.description, p.tags.join(" · "), p.note].filter(Boolean) as string[];
     return (
@@ -120,7 +129,7 @@ export default function ProjectList({ projects, startIndex = 0 }: { projects: Pr
   // Preload screenshot previews so hover shows instantly, no pop-in.
   useEffect(() => {
     const t = setTimeout(() => {
-      projects.forEach((p) => p.shots?.forEach((shot) => { const img = new Image(); img.src = shot.src; }));
+      projects.forEach((p) => { p.shots?.forEach((shot) => { const img = new Image(); img.src = shot.src; }); if (p.gif) { const g = new Image(); g.src = p.gif; } });
     }, 600);
     return () => clearTimeout(t);
   }, [projects]);
@@ -139,7 +148,7 @@ export default function ProjectList({ projects, startIndex = 0 }: { projects: Pr
             onBlur={() => setHover(null)}
           >
             <span className="project-card-preview">
-              <PreviewArt p={p} i={startIndex + i} />
+              <PreviewArt p={p} i={startIndex + i} playing={hover === i} />
             </span>
             <span className="project-card-name">{p.name}</span>
             <span className="project-card-desc">{p.description}</span>
@@ -157,7 +166,7 @@ export default function ProjectList({ projects, startIndex = 0 }: { projects: Pr
         className={`cursor-preview${hover !== null ? " is-visible" : ""}`}
         aria-hidden="true"
       >
-        {hover !== null && <PreviewArt p={projects[hover]} i={startIndex + hover} />}
+        {hover !== null && <PreviewArt p={projects[hover]} i={startIndex + hover} playing />}
       </div>
     </div>
   );
