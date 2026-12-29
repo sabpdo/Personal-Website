@@ -65,7 +65,7 @@ function resumeWallTexture() {
     x.save(); x.translate(384, 428); x.rotate(Math.PI / 4);
     x.fillStyle = "#b08d57"; x.fillRect(-8, -8, 16, 16); x.restore();
     const rows: [string, string][] = [
-      ["Meta", "Software Engineer"],
+      ["Instagram (Meta)", "Software Engineer"],
       ["Instagram", "Software Engineering Intern"],
       ["NASA", "Software Engineering Intern"],
       ["MIT", "B.S. Computer Science and Engineering"],
@@ -268,9 +268,9 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       const mesh = o as THREE.Mesh;
       if (mesh.isMesh && mesh.geometry) {
         const edgeGeo = new THREE.EdgesGeometry(mesh.geometry, 12);
-        for (const [scale, opacity] of [[1.025, 1], [1.09, 0.55]] as const) {
+        for (const [scale, opacity] of [[1.012, 1], [1.035, 0.95], [1.065, 0.72], [1.105, 0.45], [1.16, 0.24]] as const) {
           const outline = new THREE.LineBasicMaterial({
-            color: 0xffc38a, transparent: true, opacity,
+            color: 0xffd9a3, transparent: true, opacity,
             depthTest: false, blending: THREE.AdditiveBlending,
           });
           const edges = new THREE.LineSegments(edgeGeo, outline);
@@ -1015,9 +1015,9 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
         const isHover = hovered === h.obj;
         const isFlash = flashObj === h.obj && now < flashUntil;
         for (const { m, base } of h.mats) m.emissiveIntensity = base;
-        const breathe = reduced ? 1 : 0.82 + 0.18 * (0.5 + 0.5 * Math.sin(t * 2.3 + h.phase));
+        const breathe = reduced ? 1 : 0.92 + 0.08 * (0.5 + 0.5 * Math.sin(t * 2.3 + h.phase));
         for (const o of h.outlines) {
-          const oGoal = Math.min(1, o.base * (isHover || isFlash ? 1.35 : breathe));
+          const oGoal = Math.min(1, o.base * (isHover || isFlash ? 1.6 : breathe));
           o.mat.opacity += (oGoal - o.mat.opacity) * 0.18;
         }
         const sGoal = h.baseScale * (isHover && !reduced ? 1.025 : 1);
@@ -1179,10 +1179,9 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
               <h2>Sabrina Do</h2>
               <p>{profile.intro}</p>
               <ul className="about-facts">
-                <li>Grew up in Southern California, now in New York.</li>
-                <li>Bakes a lot — <a href="https://www.instagram.com/3405eats/" target="_blank" rel="noreferrer">@3405eats</a>.</li>
-                <li>Training for a half marathon.</li>
-                <li>Usually near the water, waiting for the light to change.</li>
+                <li>SoCal → New York</li>
+                <li>Bakes a lot — <a href="https://www.instagram.com/3405eats/" target="_blank" rel="noreferrer">@3405eats</a></li>
+                <li>Training for a half marathon</li>
               </ul>
               <div className="about-card-links">
                 <a className="btn btn-solid btn-small" href="/projects">Projects <Arrow /></a>

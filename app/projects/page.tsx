@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { earlier, featured, profile } from "@/lib/content";
+import { allProjects, profile } from "@/lib/content";
 import ProjectList from "@/components/ProjectList";
 import SiteNav, { SiteFooter } from "@/components/SiteNav";
 
@@ -7,6 +7,10 @@ export const metadata: Metadata = {
   title: "Projects — Sabrina Do",
   description: "Projects by Sabrina Do: Baking Hub, Darkroom, Photography, and earlier work.",
 };
+
+const BEST = ["baking-hub", "darkroom", "fitz", "golden-book", "podiguard", "photography"];
+const best = BEST.map((slug) => allProjects.find((p) => p.slug === slug)!).filter(Boolean);
+const rest = allProjects.filter((p) => !BEST.includes(p.slug));
 
 export default function Projects() {
   return (
@@ -17,12 +21,11 @@ export default function Projects() {
           <h1>Projects</h1>
         </header>
         <section className="section">
-          <h2 className="section-label">Current</h2>
-          <ProjectList projects={featured} />
+          <ProjectList projects={best} />
         </section>
         <section className="section">
-          <h2 className="section-label">Earlier</h2>
-          <ProjectList projects={earlier} startIndex={featured.length} />
+          <h2 className="section-label">More</h2>
+          <ProjectList projects={rest} startIndex={best.length} variant="text" />
         </section>
         <p className="panel-foot">
           <a href={profile.devpost} target="_blank" rel="noreferrer">Devpost</a>

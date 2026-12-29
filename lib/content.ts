@@ -20,6 +20,10 @@ export type Project = {
   tags: string[];
   live?: string;
   github?: string;
+  links?: { label: string; href: string }[];
+  why?: string;
+  hardest?: string;
+  next?: string;
   note?: string;
   shots?: { src: string; alt: string }[];
   gif?: string;
@@ -41,6 +45,9 @@ export const featured: Project[] = [
       { src: "/projects/baking-2.svg", alt: "Baking Hub recipe with grocery list and reviews" },
     ],
     motif: "whisk",
+    why: "I save recipes from Instagram and the web, and they were scattered across saved posts, screenshots, and tabs. I wanted one place that could actually cook from them.",
+    hardest: "Imported recipes arrive messy: ingredients out of order, steps that mention ‘the sugar’ when there are three sugars. Matching each step to the right component — mochi sugar vs dough sugar vs dusting cornstarch — took a component-aware matcher, not word matching.",
+    next: "Pantry matching, so it can tell me what I can bake with what I already have.",
   },
   {
     slug: "photography",
@@ -52,6 +59,9 @@ export const featured: Project[] = [
     live: "https://sabrina-photography.vercel.app",
     github: "https://github.com/sabpdo/sabrina-photography",
     motif: "camera",
+    why: "My photos lived on Wix and felt like everyone else’s template. I wanted chapters that open full-screen and an admin I control.",
+    hardest: "Making it feel instant: the first version waited on the database for every photo and shipped 1600px heroes to phones. Server-rendering with a short cache and responsive sizes fixed the lag without giving up live edits.",
+    next: "Finish titling and locating the flagged photos, then keep shooting.",
   },
   {
     slug: "darkroom",
@@ -68,6 +78,9 @@ export const featured: Project[] = [
       { src: "/projects/lightroom-2.svg", alt: "Darkroom sign-in screen" },
     ],
     motif: "sliders",
+    why: "I wanted to cull and edit in the browser and publish straight to my photography site, without a desktop app in between.",
+    hardest: "Trust: one slider change has to be one undo step, a virtual copy must never undo past its copied settings, and every view — grid, filmstrip, print, export — has to render the same crop and color from one shared function.",
+    next: "Real segmentation masks in the browser, then RAW support starting with Canon CR2.",
   },
 ];
 
@@ -82,26 +95,32 @@ export const earlier: Project[] = [
     github: "https://github.com/sabpdo/Treehacks-Fitz",
     shots: [{ src: "/projects/fitz-1.svg", alt: "Fitz home page" }],
     motif: "leaf",
+    why: "Built at TreeHacks: an AI fashion social platform. The fun problem was making outfit feedback feel social, not like a form.",
+    hardest: "Hackathon time. Getting the core loop — post, get AI feedback, see friends — working end to end before judging meant cutting everything that didn’t serve that loop.",
+    next: "Nothing planned; it stands as the hackathon build.",
   },
   {
     slug: "golden-book",
     gif: "/projects/scroll-golden.svg",
     name: "Golden Book",
-    description: "Social media platform for older adults.",
+    description:
+      "Social media for older adults, built to fight isolation: messaging, a community board, habit tracking, and privacy controls. One project, two sites — the app and its official site.",
     tags: ["Vue.js", "Express", "MongoDB"],
     live: "https://golden-book-sabrina-dos-projects.vercel.app",
-    shots: [{ src: "/projects/golden-1.svg", alt: "Golden Book welcome screen" }],
+    github: "https://github.com/sabpdo/GoldenBook",
+    links: [
+      { label: "Official site", href: "https://goldenbookofficial-sabrina-dos-projects.vercel.app" },
+    ],
+    shots: [
+      { src: "/projects/golden-1.svg", alt: "Golden Book welcome screen" },
+      { src: "https://github.com/user-attachments/assets/f40c381b-b190-4850-b627-549ab7527bbf", alt: "Golden Book messaging" },
+      { src: "https://github.com/user-attachments/assets/1192e2b4-5f53-450f-8c8f-1639c8b8a70f", alt: "Golden Book community board" },
+      { src: "/projects/goldenofficial-1.svg", alt: "Golden Book official site" },
+    ],
     motif: "book",
-  },
-  {
-    slug: "golden-book-official",
-    gif: "/projects/scroll-goldenofficial.svg",
-    name: "Golden Book Official",
-    description: "Official site for Golden Book.",
-    tags: ["Web"],
-    live: "https://goldenbookofficial-sabrina-dos-projects.vercel.app",
-    shots: [{ src: "/projects/goldenofficial-1.svg", alt: "Golden Book official site" }],
-    motif: "book",
+    why: "Social media assumes young, tech-comfortable users. Golden Book is designed for older adults: community and connection first, with privacy controls that are actually understandable.",
+    hardest: "Designing authorizations an elderly user can reason about — who can see what — without turning it into a settings maze. It shipped as two sites, the app and an official site, which is why they now share one entry here.",
+    next: "Usability testing with older adults, which is the only way to know if the privacy model reads clearly.",
   },
   {
     slug: "glasses-inventory",
@@ -110,6 +129,7 @@ export const earlier: Project[] = [
     description: "Inventory tracker for glasses.",
     tags: ["Web"],
     live: "https://md-glasses-inventory.vercel.app",
+    github: "https://github.com/sabpdo/GlassesInventory",
     shots: [{ src: "/projects/glasses-1.svg", alt: "Glasses Inventory sign in" }],
     motif: "glasses",
   },
@@ -120,8 +140,12 @@ export const earlier: Project[] = [
     description: "Tracks foot ulcer healing with photos.",
     tags: ["Web"],
     live: "https://podiguard.vercel.app",
+    github: "https://github.com/sabpdo/Podiguard",
     shots: [{ src: "/projects/podiguard-1.svg", alt: "PodiGuard sign in" }],
     motif: "shield",
+    why: "Built in a two-week healthcare sprint: diabetic foot ulcers need consistent photo documentation, and patients at home don’t have a clinician framing every shot.",
+    hardest: "Guiding a patient to take a usable wound photo — positioning, distance, light — with real-time detection in the browser, in English and Arabic, then turning that into a progress timeline a clinician can trust.",
+    next: "Clinician review of the wound-analysis output before any real patient use.",
   },
   {
     slug: "wi-eecs-invoice",
@@ -130,6 +154,7 @@ export const earlier: Project[] = [
     description: "Invoice tool built for Women in EECS.",
     tags: ["Web"],
     live: "https://wieecs-invoice.vercel.app",
+    github: "https://github.com/sabpdo/wieecs-invoice",
     shots: [{ src: "/projects/wieecs-1.svg", alt: "WI EECS invoice tool" }],
     motif: "invoice",
   },
@@ -143,8 +168,11 @@ export const earlier: Project[] = [
   {
     slug: "eco-calc",
     name: "Eco-Calc",
-    description: "Sustainable living calculator; hackathon winner.",
+    description: "Carbon and water-use calculators for sustainable living. Best website made with Qoom at HackTable.",
     tags: ["HTML", "CSS", "JavaScript"],
+    github: "https://github.com/sabpdo/Eco-Calc",
+    links: [{ label: "Devpost", href: "https://devpost.com/software/eco-calc" }],
+    shots: [{ src: "https://opengraph.githubassets.com/1/sabpdo/Eco-Calc", alt: "Eco-Calc on GitHub" }],
     motif: "leaf",
   },
   {
@@ -157,15 +185,20 @@ export const earlier: Project[] = [
   {
     slug: "triangle-completion",
     name: "Triangle Completion",
-    description: "VR spatial navigation research.",
+    description: "VR homing task for spatial navigation research, recoded in Unity with Blender objects.",
     tags: ["Unity", "C#", "VR"],
+    github: "https://github.com/sabpdo/Unity-Triangle_Completion",
+    shots: [{ src: "https://opengraph.githubassets.com/1/sabpdo/Unity-Triangle_Completion", alt: "Triangle Completion on GitHub" }],
     motif: "frame",
   },
   {
     slug: "schill",
     name: "Schill: The Sound of High School",
-    description: "Study website for high school students.",
+    description: "Lo-fi school ambience, Pomodoro timer, and sticky notes for studying. Honorable mention at HACKVH.",
     tags: ["HTML", "CSS", "JavaScript"],
+    github: "https://github.com/sabpdo/Schill-The-Sound-of-High-School",
+    links: [{ label: "Devpost", href: "https://devpost.com/software/schill-the-sound-of-high-school" }],
+    shots: [{ src: "https://opengraph.githubassets.com/1/sabpdo/Schill-The-Sound-of-High-School", alt: "Schill on GitHub" }],
     motif: "book",
   },
   {
@@ -175,6 +208,7 @@ export const earlier: Project[] = [
     description: "3D personal website.",
     tags: ["Three.js", "WebGL", "JavaScript"],
     live: "https://sabpdo.github.io",
+    github: "https://github.com/sabpdo/sabpdo.github.io",
     shots: [{ src: "/projects/room3d-1.svg", alt: "3D room portfolio" }],
     motif: "frame",
   },
@@ -185,6 +219,7 @@ export const earlier: Project[] = [
     description: "Earlier photography portfolio.",
     tags: ["Web"],
     live: "https://sabrina-photography-portfolio.vercel.app",
+    github: "https://github.com/sabpdo/photo",
     shots: [{ src: "/projects/oldphoto-1.svg", alt: "Earlier photography portfolio home" }],
     motif: "frame",
   },
@@ -194,6 +229,7 @@ export const earlier: Project[] = [
 export const allProjects: Project[] = [...featured, ...earlier];
 export const homeProjects: Project[] = [featured[0], featured[2], featured[1], earlier[0]];
 export function projectBySlug(slug: string): Project | undefined {
+  if (slug === "golden-book-official") slug = "golden-book";
   return allProjects.find((p) => p.slug === slug);
 }
 
@@ -248,7 +284,7 @@ export const resume = {
   },
   experience: [
     {
-      company: "Meta",
+      company: "Instagram (Meta)",
       title: "Software Engineer",
       dates: "Aug 2026 – Present",
       location: "New York",
@@ -387,13 +423,6 @@ export const resume = {
       location: "",
       bullets: ["1st author, presented at the ARVO scientific conference and published in the IOVS Journal: prevalence of and barriers to glaucoma medication compliance in a Vietnamese American population."],
     },
-    {
-      company: "Gershon Lab, UC Irvine",
-      title: "Laboratory Assistant",
-      dates: "Summer 2021",
-      location: "",
-      bullets: ["Analyzed protein structure."],
-    },
   ],
   fellowships: [
     {
@@ -437,10 +466,4 @@ export const resume = {
       bullets: ["Interned for the Orange County First District Supervisor on health policy; helped pass county-wide healthcare accessibility policies."],
     },
   ],
-  highSchool: {
-    school: "Sage Hill School",
-    degree: "High School Diploma — Valedictorian",
-    years: "2018 – 2022",
-    detail: "Valedictorian (Class of 2022) · 4.81 weighted GPA · National Merit Scholar · AP Scholar with Distinction",
-  },
 };

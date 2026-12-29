@@ -6,7 +6,7 @@ import { Arrow, Motif } from "@/components/Drawings";
 import SiteNav, { SiteFooter } from "@/components/SiteNav";
 
 export function generateStaticParams() {
-  return allProjects.map((p) => ({ slug: p.slug }));
+  return [...allProjects.map((p) => ({ slug: p.slug })), { slug: "golden-book-official" }];
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -44,9 +44,22 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                 GitHub
               </a>
             )}
+            {p.links?.map((l) => (
+              <a key={l.href} className="btn btn-line btn-small" href={l.href} target="_blank" rel="noreferrer">
+                {l.label}
+              </a>
+            ))}
             {p.note && <span className="row-note">{p.note}</span>}
           </div>
         </header>
+
+        {(p.why || p.hardest || p.next) && (
+          <div className="project-page-notes">
+            {p.why && (<section><h2>Why I built it</h2><p>{p.why}</p></section>)}
+            {p.hardest && (<section><h2>The hardest part</h2><p>{p.hardest}</p></section>)}
+            {p.next && (<section><h2>What I would improve next</h2><p>{p.next}</p></section>)}
+          </div>
+        )}
 
         {p.shots?.length ? (
           <div className="project-page-shots">

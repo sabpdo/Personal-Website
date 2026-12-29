@@ -12,7 +12,7 @@ function PreviewArt({ p, i, playing = false }: { p: Project; i: number; playing?
       <span className="preview-art preview-photo preview-shot">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={p.gif} alt={`${p.name} scrolling preview`} className="tour-frame tour-gif" />
-        <span className="preview-caption"><span className="preview-name">{p.name}</span></span>
+        
       </span>
     );
   }
@@ -26,7 +26,6 @@ function PreviewArt({ p, i, playing = false }: { p: Project; i: number; playing?
             className="tour-frame" style={{ animationDelay: `${si * 2.4}s` }} />
         ))}
         <span className="preview-caption">
-          <span className="preview-name">{p.name}</span>
           <span className="tour-features" aria-hidden="true">
             {features.map((f, fi) => (
               <span key={f} className="tour-feature" style={{ animationDelay: `${fi * 2.4}s` }}>{f}</span>
@@ -42,9 +41,7 @@ function PreviewArt({ p, i, playing = false }: { p: Project; i: number; playing?
       <span className="preview-art preview-photo preview-tour" style={{ backgroundImage: `url(${photo.blur})`, backgroundSize: "cover", backgroundPosition: "center" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={photo.src} alt={`${photo.caption} — ${photo.location}`} loading="lazy" className="tour-frame" />
-        <span className="preview-caption">
-          <span className="preview-name">{p.name}</span>
-        </span>
+
       </span>
     );
   }
@@ -64,7 +61,7 @@ function PreviewArt({ p, i, playing = false }: { p: Project; i: number; playing?
 }
 
 
-export default function ProjectList({ projects, startIndex = 0 }: { projects: Project[]; startIndex?: number }) {
+export default function ProjectList({ projects, startIndex = 0, variant = "grid" }: { projects: Project[]; startIndex?: number; variant?: "grid" | "text" }) {
   const [hover, setHover] = useState<number | null>(null);
   const [center, setCenter] = useState<number | null>(null);
   const previewRef = useRef<HTMLDivElement>(null);
@@ -86,9 +83,9 @@ export default function ProjectList({ projects, startIndex = 0 }: { projects: Pr
       const rot = Math.max(-4, Math.min(4, dx * 0.035));
       if (previewRef.current) {
         // Keep the preview on-screen when hovering rows near an edge.
-        const halfW = Math.min(560, window.innerWidth * 0.44) / 2 + 12;
-        const cx = Math.max(halfW, Math.min(window.innerWidth - halfW, s.x));
-        const cy = Math.max(190, Math.min(window.innerHeight - 190, s.y));
+        const halfW = Math.min(600, window.innerWidth * 0.46) / 2 + 12;
+        const cx = Math.max(halfW, Math.min(window.innerWidth - halfW, s.x + 40));
+        const cy = Math.max(200, Math.min(window.innerHeight - 200, s.y - 30));
         previewRef.current.style.transform =
           `translate3d(${cx}px, ${cy}px, 0) translate(-50%, -54%) rotate(${rot}deg)`;
       }
@@ -136,7 +133,7 @@ export default function ProjectList({ projects, startIndex = 0 }: { projects: Pr
 
   return (
     <div ref={listRef} className={`project-list-wrap${hover !== null ? " has-hover" : ""}`} onPointerMove={onMove} onPointerLeave={() => setHover(null)}>
-      <div className="project-grid">
+      <div className={variant === "text" ? "project-text-list" : "project-grid"}>
         {projects.map((p, i) => (
           <a
             key={p.name}
@@ -147,9 +144,11 @@ export default function ProjectList({ projects, startIndex = 0 }: { projects: Pr
             onFocus={() => setHover(i)}
             onBlur={() => setHover(null)}
           >
-            <span className="project-card-preview">
-              <PreviewArt p={p} i={startIndex + i} playing={hover === i} />
-            </span>
+            {variant === "grid" && (
+              <span className="project-card-preview">
+                <PreviewArt p={p} i={startIndex + i} />
+              </span>
+            )}
             <span className="project-card-name">{p.name}</span>
             <span className="project-card-desc">{p.description}</span>
             <span className="project-card-tags">

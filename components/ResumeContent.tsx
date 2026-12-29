@@ -28,7 +28,7 @@ function Jobs({ list }: { list: Job[] }) {
 }
 
 export default function ResumeContent() {
-  const { education: ed, experience, skills, research, fellowships, leadership, highSchool } = resume;
+  const { education: ed, experience, skills, research, fellowships, leadership } = resume;
   return (
     <div className="resume-content">
       <header className="resume-head">
@@ -66,14 +66,6 @@ export default function ResumeContent() {
           <p className="edu-detail"><strong>Classes:</strong> {ed.classes.join(", ")}</p>
           <p className="edu-detail"><strong>Awards:</strong> {ed.awards.join(" · ")}</p>
           <p className="edu-detail"><strong>Organizations:</strong> {ed.orgs.join(" · ")}</p>
-        </article>
-        <article className="job">
-          <div className="job-head">
-            <h3>{highSchool.school}</h3>
-            <p className="job-meta">{highSchool.years}</p>
-          </div>
-          <p className="edu-line">{highSchool.degree}</p>
-          <p className="edu-detail">{highSchool.detail}</p>
         </article>
       </section>
 
