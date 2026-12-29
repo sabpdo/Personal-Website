@@ -493,7 +493,7 @@ a:hover .arrow, .btn:hover .arrow { transform: translateX(4px); }
 .room-intro p { margin-top: 6px; font-size: 0.98rem; }
 .darkroom-start {
   position: absolute; inset: 0; z-index: 8; display: grid; place-items: center;
-  background: radial-gradient(ellipse at 50% 42%, rgba(20,16,13,0.42), rgba(12,9,7,0.88) 78%);
+  background: radial-gradient(ellipse at 50% 42%, rgba(20,16,13,0.14), rgba(12,9,7,0.58) 82%);
   padding: 22px; color: #f3ead9; text-align: center;
 }
 .darkroom-start-inner { max-width: 560px; }

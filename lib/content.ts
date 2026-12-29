@@ -2,10 +2,10 @@
 
 export const profile = {
   name: "Sabrina Do",
-  role: "Software Engineer at Meta",
+  role: "Software Engineer at Instagram (Meta)",
   location: "New York City",
   intro:
-    "I'm Sabrina, a software engineer at Meta in New York. I grew up in Southern California and went to MIT.",
+    "My name is Sabrina, an MIT grad who grew up in SoCal. I'm currently a software engineer at Instagram (Meta).",
   email: "sabpdo@gmail.com",
   github: "https://github.com/sabpdo",
   linkedin: "https://www.linkedin.com/in/sabrina-phuonglan-do",

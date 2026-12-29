@@ -34,7 +34,7 @@ export default function ResumeContent() {
       <header className="resume-head">
         <p className="resume-kicker">Resume</p>
         <h2 className="resume-name">Sabrina Do</h2>
-        <p className="resume-role">Software Engineer at Meta</p>
+        <p className="resume-role">Software Engineer at Instagram (Meta)</p>
         <p className="resume-contact">
           <span>New York</span>
           <span aria-hidden="true" className="resume-dot" />

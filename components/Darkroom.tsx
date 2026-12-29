@@ -5,22 +5,25 @@ import { featured, profile, stripPhotos, type Project } from "@/lib/content";
 import ResumeContent from "@/components/ResumeContent";
 import { Arrow } from "@/components/Drawings";
 
-type View = "room" | "prints" | "projects" | "resume" | "about";
+type View = "room" | "prints" | "projects" | "resume" | "about" | "running";
 const VIEWS: Record<View, { pos: [number, number, number]; tgt: [number, number, number]; label: string }> = {
   room: { pos: [0, 2.0, 7.5], tgt: [0, 1.9, -1.2], label: "Room" },
   prints: { pos: [-3.55, 2.5, 1.1], tgt: [-3.8, 2.65, -2.1], label: "Prints" },
   projects: { pos: [0, 2.25, 2.6], tgt: [0, 2.2, -2.35], label: "Projects" },
   resume: { pos: [0, 2.1, 0.9], tgt: [0, 2.1, -2.35], label: "Resume" },
   about: { pos: [2.92, 2.05, 1.05], tgt: [3.18, 2.02, -2.35], label: "About" },
+  running: { pos: [2.45, 2.25, 0.55], tgt: [5.08, 2.2, 0.55], label: "Running" },
 };
 
 type Detail = { title: string; desc: string; live?: string; github?: string; note?: string; img?: string };
 
 function canvasTex(w: number, h: number, draw: (x: CanvasRenderingContext2D) => void) {
-  const c = document.createElement("canvas"); c.width = w; c.height = h;
-  draw(c.getContext("2d")!);
+  // Supersample 2x so paper/resume text stays sharp at phone pixel ratios.
+  const c = document.createElement("canvas"); c.width = w * 2; c.height = h * 2;
+  const ctx = c.getContext("2d")!; ctx.scale(2, 2);
+  draw(ctx);
   const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16;
   return t;
 }
 
@@ -53,7 +56,7 @@ function resumeWallTexture() {
     x.fillStyle = "#1d2b22"; x.font = "500 92px Georgia, serif";
     x.fillText("Sabrina Do", 384, 212);
     x.font = "500 43px Georgia, serif"; x.fillStyle = "#31513f";
-    x.fillText("Software Engineer at Meta", 384, 282);
+    x.font = "500 38px Georgia, serif"; x.fillText("Software Engineer at Instagram (Meta)", 384, 282);
     x.font = "400 38px Georgia, serif"; x.fillStyle = "#4c5548";
     x.fillText("MIT Computer Science, 2026", 384, 342);
     x.fillText("New York", 384, 392);
@@ -148,7 +151,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       return;
     }
     const mobile = window.innerWidth < 700 || window.matchMedia("(pointer: coarse)").matches;
-    let pixelRatio = Math.min(window.devicePixelRatio || 1, mobile ? 1.1 : 1.6);
+    let pixelRatio = Math.min(window.devicePixelRatio || 1, mobile ? 1.75 : 2);
     renderer.setPixelRatio(pixelRatio);
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
     // Scene geometry is nearly static: refresh shadows periodically
@@ -161,7 +164,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x14100d);
-    scene.fog = new THREE.Fog(0x14100d, 10, 19);
+    // No fog: it started right at the back wall and hazed the whole room on phones.
     const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 60);
     camera.position.set(...VIEWS.room.pos);
 
@@ -212,7 +215,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
     scene.add(new THREE.AmbientLight(0xffe2bd, 0.42));
     const key = new THREE.PointLight(0xffd9a3, 58, 15, 1.9);
     key.position.set(0.4, 3.95, 2.7); key.castShadow = true;
-    key.shadow.mapSize.set(mobile ? 512 : 1024, mobile ? 512 : 1024); scene.add(key);
+    key.shadow.mapSize.set(1024, 1024); scene.add(key);
     const safe = new THREE.PointLight(0xff2a18, 22, 8.5, 1.8);
     safe.position.set(-4.55, 3.62, 0.4); scene.add(safe);
     const fill = new THREE.PointLight(0xffe8c8, 14, 9, 1.9);
@@ -242,7 +245,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       bar.position.z = Math.sin(i * Math.PI / 2) * 0.15;
     }
     const safeGlow = new THREE.Mesh(new THREE.SphereGeometry(0.34, 20, 16),
-      new THREE.MeshBasicMaterial({ color: 0xff2a18, transparent: true, opacity: 0.1, depthWrite: false }));
+      new THREE.MeshBasicMaterial({ color: 0xff2a18, transparent: true, opacity: 0.05, depthWrite: false }));
     safeGlow.position.y = -0.04; safeGroup.add(safeGlow);
 
     // ---- hotspot registry with glow ----
@@ -285,7 +288,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
     const loader = new THREE.TextureLoader(); loader.setCrossOrigin("anonymous");
     const loadTex = (src: string, apply: (t: THREE.Texture) => void) => {
       texTotal++;
-      loader.load(src, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; apply(t); texDone++; setProgress(Math.round(texDone / texTotal * 100)); },
+      loader.load(src, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; apply(t); texDone++; setProgress(Math.round(texDone / texTotal * 100)); },
         undefined, () => { texDone++; setProgress(Math.round(texDone / texTotal * 100)); });
     };
 
@@ -322,7 +325,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       card.position.set(x, y, -2.335); scene.add(card);
       const shot = p.shots?.[0];
       const src = shot ? shot.src : p.name === "Photography"
-        ? stripPhotos[1].src.replace("w_1200,h_1200", "w_800,h_800").replace(",enc_avif,quality_auto", "") : null;
+        ? stripPhotos[1].src.replace("w_1200,h_1200", "w_1200,h_1200").replace(",enc_avif,quality_auto", "") : null;
       if (src) loadTex(src, (t) => { cardM.map = t; cardM.emissiveMap = t; cardM.needsUpdate = true; });
       projectCardMats.set(p.name, cardM);
       tag(card, {
@@ -342,7 +345,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       });
       const print = new THREE.Mesh(new THREE.PlaneGeometry(1.38, 0.98), printM);
       print.position.set(x, y, -2.335); scene.add(print);
-      loadTex(stripPhotos[0].src.replace("w_1200,h_1200", "w_800,h_800").replace(",enc_avif,quality_auto", ""),
+      loadTex(stripPhotos[0].src.replace("w_1200,h_1200", "w_1200,h_1200").replace(",enc_avif,quality_auto", ""),
         (t) => { printM.map = t; printM.emissiveMap = t; printM.needsUpdate = true; });
       tag(print, {
         action: "prints", label: stripPhotos[0].caption, href: stripPhotos[0].href,
@@ -365,7 +368,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       });
       const paper = new THREE.Mesh(new THREE.PlaneGeometry(0.48, 0.6), paperM);
       paper.position.y = -0.34; paper.castShadow = true; g.add(paper);
-      loadTex(p.src.replace("w_1200,h_1200", "w_500,h_500").replace(",enc_avif,quality_auto", ""), (t) => {
+      loadTex(p.src.replace("w_1200,h_1200", "w_900,h_900").replace(",enc_avif,quality_auto", ""), (t) => {
         paperM.map = t; paperM.emissiveMap = t; paperM.needsUpdate = true;
       });
       for (const dx of [-0.17, 0.17]) box(0.03, 0.09, 0.03, mat(0xb08d57, 0.7), dx, -0.02, 0, g);
@@ -520,8 +523,17 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
     tag(dial, { action: "prints", label: "Timer", flyPos: [-2.4, 1.6, 1.7], flyTgt: [-2.62, 1.1, -0.2] });
 
 
-    // cake on a stand — my eats/baking (@3405eats)
-    const cakeGroup = new THREE.Group(); cakeGroup.position.set(-2.02, 0.97, 0.18); scene.add(cakeGroup);
+    // cake on a stand on a small side table — my eats/baking (@3405eats).
+    // (It used to sit past the bench edge, floating.)
+    const cakeTable = new THREE.Group(); cakeTable.position.set(-1.92, 0, 0.18); scene.add(cakeTable);
+    cyl(0.36, 0.36, 0.05, wood, 0, 0.9, 0, cakeTable, 28);
+    cyl(0.38, 0.38, 0.025, woodDark, 0, 0.865, 0, cakeTable, 28);
+    cyl(0.045, 0.06, 0.82, darkMetal, 0, 0.45, 0, cakeTable, 14);
+    cyl(0.24, 0.27, 0.04, darkMetal, 0, 0.02, 0, cakeTable, 24);
+    const cakeGroup = new THREE.Group(); cakeGroup.position.set(-1.92, 0.925, 0.18); scene.add(cakeGroup);
+    const cakeShadow = new THREE.Mesh(new THREE.CircleGeometry(0.27, 28),
+      new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.32, depthWrite: false }));
+    cakeShadow.rotation.x = -Math.PI / 2; cakeShadow.position.y = 0.004; cakeGroup.add(cakeShadow);
     cyl(0.2, 0.23, 0.03, brass, 0, 0.1, 0, cakeGroup, 28);
     cyl(0.035, 0.05, 0.1, brass, 0, 0.05, 0, cakeGroup, 14);
     const cakeM = new THREE.MeshStandardMaterial({ color: 0xf6e3c8, roughness: 0.75, emissive: 0xff5a38, emissiveIntensity: 0 });
@@ -535,7 +547,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
     }
     const cherry = new THREE.Mesh(new THREE.SphereGeometry(0.034, 14, 12), mat(0x8e1f14, 0.3));
     cherry.position.set(0, 0.325, 0); cakeGroup.add(cherry);
-    tag(cakeBody, { action: "food", label: "my eats/baking", flyPos: [-2.02, 1.55, 1.55], flyTgt: [-2.02, 1.15, 0.18] }, [cakeM, frostM]);
+    tag(cakeBody, { action: "food", label: "my eats/baking", flyPos: [-1.92, 1.55, 1.55], flyTgt: [-1.92, 1.12, 0.18] }, [cakeM, frostM]);
 
     // ---- sink counter (right foreground) ----
     bench(3.15, 0.55, 2.2, 0.88);
@@ -563,7 +575,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       sheet.position.set(2.35 + i * 0.05, 1.14, 0.85 - i * 0.02);
       sheet.rotation.x = -0.28; sheet.rotation.y = 0.15;
       scene.add(sheet);
-      loadTex(p.src.replace("w_1200,h_1200", "w_400,h_400").replace(",enc_avif,quality_auto", ""), (t) => { m.map = t; m.emissiveMap = t; m.needsUpdate = true; });
+      loadTex(p.src.replace("w_1200,h_1200", "w_800,h_800").replace(",enc_avif,quality_auto", ""), (t) => { m.map = t; m.emissiveMap = t; m.needsUpdate = true; });
       tag(sheet, { action: "prints", label: p.caption, href: p.href, flyPos: [2.2, 1.7, 2.6], flyTgt: [2.5, 1.1, 0.7] }, [m]);
     }
 
@@ -577,7 +589,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       const s = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.46), m);
       s.rotation.x = -Math.PI / 2; s.rotation.z = -0.18 + i * 0.16;
       s.position.set(-0.45 + i * 0.45, 0.82 + i * 0.004, 1.62 + (i % 2) * 0.1); scene.add(s);
-      loadTex(p.src.replace("w_1200,h_1200", "w_400,h_400").replace(",enc_avif,quality_auto", ""), (t) => { m.map = t; m.emissiveMap = t; m.needsUpdate = true; });
+      loadTex(p.src.replace("w_1200,h_1200", "w_800,h_800").replace(",enc_avif,quality_auto", ""), (t) => { m.map = t; m.emissiveMap = t; m.needsUpdate = true; });
       tag(s, { action: "prints", label: p.caption, href: p.href, flyPos: [0, 2.0, 3.6], flyTgt: [0, 0.85, 1.6] }, [m]);
     });
     // loupe + film strips on light table
@@ -588,6 +600,62 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       const strip = box(0.62, 0.006, 0.09, mat(0x201812, 0.35), -0.35 + i * 0.1, 0.818, 1.98 - i * 0.13);
       strip.rotation.y = 0.12 - i * 0.2; strip.castShadow = false;
     }
+
+
+    // ---- running board: medals, bibs, half training (right wall) ----
+    const runGroup = new THREE.Group();
+    runGroup.position.set(5.08, 2.25, 0.55); runGroup.rotation.y = -Math.PI / 2; scene.add(runGroup);
+    box(1.7, 1.28, 0.05, woodDark, 0, 0, 0, runGroup);
+    const corkTex = canvasTex(1024, 768, (x) => {
+      x.fillStyle = "#8a6844"; x.fillRect(0, 0, 1024, 768);
+      for (let i = 0; i < 2600; i++) {
+        x.fillStyle = `rgba(${90 + Math.random() * 70},${60 + Math.random() * 45},${30 + Math.random() * 30},.5)`;
+        x.fillRect(Math.random() * 1024, Math.random() * 768, 5, 3);
+      }
+      x.fillStyle = "#f3ead9"; x.textAlign = "left";
+      x.font = "600 64px Georgia, serif"; x.fillText("Running", 56, 104);
+      x.font = "500 34px Arial"; x.fillStyle = "#ffe2bd";
+      x.fillText("Half marathon  ·  1:54:47", 58, 162);
+      x.fillText("United Half  ·  Mar 2027", 58, 214);
+      // race bibs
+      const bib = (bx: number, by: number, num: string, col: string, rot: number) => {
+        x.save(); x.translate(bx, by); x.rotate(rot);
+        x.fillStyle = "#f7f2e4"; x.fillRect(-105, -72, 210, 144);
+        x.fillStyle = col; x.fillRect(-105, -72, 210, 34);
+        x.fillStyle = "#1d2b22"; x.textAlign = "center";
+        x.font = "700 74px Arial"; x.fillText(num, 0, 42);
+        x.font = "600 21px Arial"; x.fillStyle = "#5a6455"; x.fillText("SABRINA DO", 0, 66);
+        x.restore();
+      };
+      bib(205, 400, "824", "#31513f", -0.04);
+      bib(470, 430, "13.1", "#b33a26", 0.03);
+      bib(735, 405, "2027", "#274036", -0.02);
+      // route line + splits note
+      x.strokeStyle = "#ffe2bd"; x.lineWidth = 5; x.setLineDash([14, 10]);
+      x.beginPath(); x.moveTo(70, 640);
+      x.bezierCurveTo(320, 560, 560, 700, 800, 600); x.lineTo(950, 632); x.stroke();
+      x.setLineDash([]);
+      x.fillStyle = "#f3ead9"; x.textAlign = "left"; x.font = "500 30px Arial";
+      x.fillText("easy miles, goal pace, long run Sundays", 58, 716);
+    });
+    const runBoardM = new THREE.MeshStandardMaterial({ map: corkTex, roughness: 0.95, emissive: 0xff5a38, emissiveIntensity: 0 });
+    const runBoard = new THREE.Mesh(new THREE.PlaneGeometry(1.58, 1.16), runBoardM);
+    runBoard.position.z = 0.032; runGroup.add(runBoard);
+    // medals hanging from hooks along the top
+    const medalCols = [0xd8b25c, 0xc9ccd1, 0xb0793f];
+    medalCols.forEach((mc, i) => {
+      const mx = 0.16 + i * 0.27;
+      const ribbon = box(0.055, 0.3, 0.012, mat(i % 2 ? 0x31513f : 0xb33a26, 0.85), mx, 0.42, 0.055, runGroup);
+      ribbon.castShadow = false;
+      const medal = cyl(0.075, 0.075, 0.018, mat(mc, 0.3, 0.85), mx, 0.2, 0.06, runGroup, 28);
+      medal.rotation.x = Math.PI / 2;
+      const inner = cyl(0.048, 0.048, 0.022, mat(mc, 0.22, 0.9), mx, 0.2, 0.062, runGroup, 24);
+      inner.rotation.x = Math.PI / 2;
+    });
+    tag(runBoard, {
+      action: "running", label: "Running",
+      flyPos: VIEWS.running.pos, flyTgt: VIEWS.running.tgt,
+    }, [runBoardM]);
 
     // ---- stool, plant, leaning frames, crates ----
     const stool = new THREE.Group(); stool.position.set(-1.55, 0, 1.15); scene.add(stool);
@@ -617,7 +685,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       const m = new THREE.MeshStandardMaterial({ map: paperTexture(p.caption, p.location), roughness: 0.92, emissive: 0xff5a38, emissiveIntensity: 0 });
       const art = new THREE.Mesh(new THREE.PlaneGeometry(0.68, 0.9), m);
       art.position.z = 0.028; g.add(art); scene.add(g);
-      loadTex(p.src.replace("w_1200,h_1200", "w_500,h_500").replace(",enc_avif,quality_auto", ""), (t) => { m.map = t; m.emissiveMap = t; m.needsUpdate = true; });
+      loadTex(p.src.replace("w_1200,h_1200", "w_900,h_900").replace(",enc_avif,quality_auto", ""), (t) => { m.map = t; m.emissiveMap = t; m.needsUpdate = true; });
       tag(art, { action: "prints", label: p.caption, href: p.href, flyPos: [-3.2, 2.05, 2.4 + i * 0.9], flyTgt: [-5.0, 2.05, 1.9 + i * 0.95] }, [m]);
     });
     for (const [cx, cy, cz, s] of [[4.7, 0.26, -0.9, 0.52], [4.66, 0.76, -0.92, 0.46], [-4.75, 0.24, -1.5, 0.48]] as const) {
@@ -645,7 +713,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
     const dustGeo = new THREE.BufferGeometry();
     dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
     const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({
-      color: 0xffb59a, size: 0.021, transparent: true, opacity: 0.55,
+      color: 0xffb59a, size: 0.014, transparent: true, opacity: 0.32,
       blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true,
     }));
     if (dustCount) scene.add(dust);
@@ -662,7 +730,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
     const plateCanvas = document.createElement("canvas");
     plateCanvas.width = 1024; plateCanvas.height = 170;
     const plateTex = new THREE.CanvasTexture(plateCanvas);
-    plateTex.colorSpace = THREE.SRGBColorSpace; plateTex.anisotropy = 8;
+    plateTex.colorSpace = THREE.SRGBColorSpace; plateTex.anisotropy = 16;
     const plateM = new THREE.MeshStandardMaterial({ map: plateTex, roughness: 0.9, transparent: true, opacity: 0, emissive: 0xffffff, emissiveMap: plateTex, emissiveIntensity: 0.3, depthTest: false });
     const plate = new THREE.Mesh(new THREE.PlaneGeometry(1.95, 0.32), plateM);
     plate.position.y = -0.66; plate.renderOrder = 999; screenGroup.add(plate);
@@ -677,13 +745,13 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       x.fillText(p.description, 36, 132);
       plateTex.needsUpdate = true;
       const src = p.shots?.[0]?.src ?? (p.name === "Photography"
-        ? stripPhotos[1].src.replace("w_1200,h_1200", "w_900,h_900").replace(",enc_avif,quality_auto", "") : null);
+        ? stripPhotos[1].src.replace("w_1200,h_1200", "w_1200,h_1200").replace(",enc_avif,quality_auto", "") : null);
       const cardTex = projectCardMats.get(p.name)?.map;
       if (cardTex) {
         screenM.map = cardTex; screenM.emissiveMap = cardTex; screenM.color.setHex(0xffffff); screenM.needsUpdate = true;
       } else if (src) {
         new THREE.TextureLoader().load(src, (t) => {
-          t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+          t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16;
           screenM.map = t; screenM.emissiveMap = t; screenM.color.setHex(0xffffff); screenM.needsUpdate = true;
         });
       }
@@ -773,6 +841,12 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
           desc: "What I bake and eat, on Instagram.",
           live: "https://www.instagram.com/3405eats/",
           note: "@3405eats",
+        });
+      } else if (d.action === "running") {
+        detailScreenRef.current?.(null);
+        setDetail({
+          title: "Running",
+          desc: "Training for a half marathon. Chip time so far: 1:54:47. Next start line: United Half, March 2027.",
         });
       } else if (d.action === "prints") {
         detailScreenRef.current?.(null);
@@ -893,9 +967,9 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       // pixel ratio down (and back up when there is headroom).
       frameEma = frameEma * 0.92 + dtMs * 0.08; frameCount++;
       if (mobile && frameCount % 90 === 0) {
-        const cap = Math.min(window.devicePixelRatio || 1, 1.1);
+        const cap = Math.min(window.devicePixelRatio || 1, 1.75);
         let next = pixelRatio;
-        if (frameEma > 21 && pixelRatio > 0.85) next = Math.max(0.85, pixelRatio - 0.15);
+        if (frameEma > 24 && pixelRatio > 1.25) next = Math.max(1.25, pixelRatio - 0.15);
         else if (frameEma < 12.5 && pixelRatio < cap) next = Math.min(cap, pixelRatio + 0.1);
         if (next !== pixelRatio) { pixelRatio = next; applyResize(true); }
       }
@@ -959,7 +1033,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
         leaves.rotation.x = Math.cos(t * 0.45) * 0.015;
         safe.intensity = 21 + Math.sin(t * 2.1) * 2.2;
         safeBulbMat.emissiveIntensity = 3.2 + Math.sin(t * 2.1) * 0.5;
-        safeGlow.material && ((safeGlow.material as THREE.MeshBasicMaterial).opacity = 0.09 + 0.035 * Math.sin(t * 2.1));
+        safeGlow.material && ((safeGlow.material as THREE.MeshBasicMaterial).opacity = 0.045 + 0.018 * Math.sin(t * 2.1));
         beamM.opacity = 0.14 + Math.sin(t * 7.3) * 0.012 + Math.sin(t * 1.7) * 0.015;
         hand.rotation.z = -Math.floor(t % 60) / 60 * Math.PI * 2;
         for (const ring of ripples) {
@@ -1058,7 +1132,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
           <div className="darkroom-start-inner">
             <p className="darkroom-start-kicker">Darkroom</p>
             <h2>Sabrina Do</h2>
-            <p className="darkroom-start-sub">Software Engineer at Meta · MIT · New York</p>
+            <p className="darkroom-start-sub">Software Engineer at Instagram (Meta) · MIT · SoCal</p>
             <p className="darkroom-start-intro">
               {profile.intro} Outlined objects in the room are clickable.
             </p>
