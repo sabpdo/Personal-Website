@@ -1100,7 +1100,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
           <div className="darkroom-start-inner">
             <p className="darkroom-start-kicker">Darkroom</p>
             <h2>Sabrina Do</h2>
-            <p className="darkroom-start-sub">Software Engineer at Instagram (Meta) · MIT · SoCal</p>
+            <p className="darkroom-start-sub">Software Engineer at Instagram (Meta) · MIT · New York</p>
             <p className="darkroom-start-intro">
               {profile.intro} Outlined objects in the room are clickable.
             </p>

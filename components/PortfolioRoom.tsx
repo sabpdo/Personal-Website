@@ -27,7 +27,7 @@ export default function PortfolioRoom() {
 
       <div className="room-intro">
         <h1>Sabrina Do</h1>
-        <p>Software Engineer at Instagram (Meta) · MIT · SoCal</p>
+        <p>Software Engineer at Instagram (Meta) · MIT · New York</p>
       </div>
 
       <nav className="room-controls" aria-label="Site">
