@@ -1269,7 +1269,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
             )}
           </div>
           <div className="darkroom-detail-actions">
-            {detail.live && <a className="btn btn-solid btn-small" href={detail.live} target="_blank" rel="noreferrer">Visit <Arrow /></a>}
+            {detail.live && <a className="btn btn-solid btn-small" href={detail.live} target="_blank" rel="noreferrer">Visit site <Arrow /></a>}
             {detail.github && <a className="btn btn-line btn-small" href={detail.github} target="_blank" rel="noreferrer">GitHub</a>}
             {detail.note && <span className="row-note">{detail.note}</span>}
             <button type="button" className="btn btn-line btn-small" onClick={returnToRoom}>Return</button>

@@ -2,8 +2,39 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { allProjects, projectBySlug, stripPhotos } from "@/lib/content";
-import { Arrow, CodeSample, Motif } from "@/components/Drawings";
+import { Arrow } from "@/components/Drawings";
 import SiteNav, { SiteFooter } from "@/components/SiteNav";
+
+// PodiGuard gets a demo/features landing treatment. Every feature below
+// is taken from PodiGuard's existing verified content in lib/content.ts
+// (long description, highlights, why/hardest/next, demo video titles) —
+// no invented patient data, metrics, or features.
+const PODIGUARD_FEATURES = [
+  {
+    title: "Photo upload",
+    body: "Guides people with diabetic foot ulcers to take a clear photo from home.",
+  },
+  {
+    title: "In-browser framing",
+    body: "Real-time detection in the browser helps frame a usable wound photo: position, distance and light.",
+  },
+  {
+    title: "Progress tracking",
+    body: "Home photos become a progress timeline that shows their progress over time.",
+  },
+  {
+    title: "Education",
+    body: "Education is part of the demo, alongside photo upload and progress tracking.",
+  },
+  {
+    title: "English and Arabic",
+    body: "Photo guidance works in English and Arabic.",
+  },
+  {
+    title: "Clinician review",
+    body: "The progress timeline is one a clinician can review. A clinician should review the wound analysis before any real patient uses it.",
+  },
+];
 
 export function generateStaticParams() {
   return [...allProjects.map((p) => ({ slug: p.slug })), { slug: "golden-book-official" }];
@@ -23,6 +54,111 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const idx = allProjects.findIndex((x) => x.slug === slug);
   const prev = allProjects[(idx - 1 + allProjects.length) % allProjects.length];
   const next = allProjects[(idx + 1) % allProjects.length];
+  const isPodiGuard = p.slug === "podiguard";
+
+  const facts = (p.highlights?.length || p.complexity) ? (
+    <div className="project-page-facts">
+      {p.highlights?.length ? (
+        <section>
+          <h2>Highlights</h2>
+          <ul>
+            {p.highlights.map((h) => (
+              <li key={h}>{h}</li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      {p.complexity && (
+        <section>
+          <h2>Technical complexity</h2>
+          <p>{p.complexity}</p>
+        </section>
+      )}
+    </div>
+  ) : null;
+
+  const notes = (p.why || p.hardest || p.next) ? (
+    <div className="project-page-notes">
+      {p.why && (<section><h2>Why I built it</h2><p>{p.why}</p></section>)}
+      {p.hardest && (<section><h2>The hardest part</h2><p>{p.hardest}</p></section>)}
+      {p.next && (<section><h2>What I would improve next</h2><p>{p.next}</p></section>)}
+    </div>
+  ) : null;
+
+  const detail = p.detail?.length ? (
+    <div className="project-page-notes">
+      {p.detail.map((d) => (
+        <section key={d.heading}><h2>{d.heading}</h2><p>{d.body}</p></section>
+      ))}
+    </div>
+  ) : null;
+
+  const presentation = p.presentation ? (
+    <section className="project-embed-block">
+      <h2>Presentation</h2>
+      <div className="project-embed">
+        <iframe src={p.presentation.embed} title={p.presentation.title} loading="lazy" allowFullScreen />
+      </div>
+      <p><a href={p.presentation.href} target="_blank" rel="noreferrer">Open presentation</a></p>
+    </section>
+  ) : null;
+
+  const videos = p.videos?.length ? (
+    <section className="project-embed-block" id={isPodiGuard ? "demo" : undefined}>
+      <h2>{isPodiGuard ? "Demo" : "Demo videos"}</h2>
+      <div className="project-videos">
+        {p.videos.map((video) => (
+          <figure key={video.embed} className="project-video">
+            <div className="project-embed">
+              <iframe src={video.embed} title={`${p.name} — ${video.title}`} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
+            </div>
+            <figcaption>{video.title}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  ) : null;
+
+  const features = isPodiGuard ? (
+    <section className="project-features" id="features">
+      <h2>Features</h2>
+      <div className="project-features-grid">
+        {PODIGUARD_FEATURES.map((f) => (
+          <article key={f.title} className="project-feature">
+            <h3>{f.title}</h3>
+            <p>{f.body}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  ) : null;
+
+  const shots = p.shots?.length ? (
+    <div className={`project-page-shots${p.shots.length === 1 ? " is-single" : ""}`}>
+      {p.shots.map((shot) => (
+        <figure key={shot.src} className="project-page-shot">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={shot.src} alt={shot.alt} loading="lazy" />
+          {shot.alt.toLowerCase().includes("sample data") && (
+            <figcaption className="sample-data-label">Sample data</figcaption>
+          )}
+        </figure>
+      ))}
+    </div>
+  ) : p.slug === "photography" ? (
+    <div className="project-page-shots">
+      {[1, 5, 0, 7].map((i) => {
+        const photo = stripPhotos[i];
+        return (
+          <figure key={photo.caption} className="project-page-shot project-page-photo">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={photo.src} alt={`${photo.caption} — ${photo.location}`} loading="lazy" />
+            <figcaption>{photo.caption} · {photo.location}</figcaption>
+          </figure>
+        );
+      })}
+    </div>
+  ) : null;
 
   return (
     <>
@@ -37,8 +173,14 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           <div className="detail-links">
             {p.live && (
               <a className="btn btn-solid btn-small" href={p.live} target="_blank" rel="noreferrer">
-                Visit <Arrow />
+                Visit site <Arrow />
               </a>
+            )}
+            {isPodiGuard && (
+              <>
+                <a className="btn btn-line btn-small" href="#demo">Watch the demo</a>
+                <a className="btn btn-line btn-small" href="#features">Features</a>
+              </>
             )}
             {p.github && (
               <a className="btn btn-line btn-small" href={p.github} target="_blank" rel="noreferrer">
@@ -52,68 +194,27 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             ))}
             {p.note && <span className="row-note">{p.note}</span>}
           </div>
+          {!isPodiGuard && facts}
         </header>
 
-        {(p.why || p.hardest || p.next) && (
-          <div className="project-page-notes">
-            {p.why && (<section><h2>Why I built it</h2><p>{p.why}</p></section>)}
-            {p.hardest && (<section><h2>The hardest part</h2><p>{p.hardest}</p></section>)}
-            {p.next && (<section><h2>What I would improve next</h2><p>{p.next}</p></section>)}
-          </div>
-        )}
-
-        {p.presentation && (
-          <section className="project-embed-block">
-            <h2>Presentation</h2>
-            <div className="project-embed">
-              <iframe src={p.presentation.embed} title={p.presentation.title} loading="lazy" allowFullScreen />
-            </div>
-            <p><a href={p.presentation.href} target="_blank" rel="noreferrer">Open presentation</a></p>
-          </section>
-        )}
-
-        {p.videos?.length ? (
-          <section className="project-embed-block">
-            <h2>Demo videos</h2>
-            <div className="project-videos">
-              {p.videos.map((video) => (
-                <figure key={video.embed} className="project-video">
-                  <div className="project-embed">
-                    <iframe src={video.embed} title={`${p.name} — ${video.title}`} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
-                  </div>
-                  <figcaption>{video.title}</figcaption>
-                </figure>
-              ))}
-            </div>
-          </section>
-        ) : null}
-
-        {p.shots?.length ? (
-          <div className={`project-page-shots${p.shots.length === 1 ? " is-single" : ""}`}>
-            {p.shots.map((shot) => (
-              <figure key={shot.src} className="project-page-shot">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={shot.src} alt={shot.alt} loading="lazy" />
-              </figure>
-            ))}
-          </div>
-        ) : p.slug === "photography" ? (
-          <div className="project-page-shots">
-            {[1, 5, 0, 7].map((i) => {
-              const photo = stripPhotos[i];
-              return (
-                <figure key={photo.caption} className="project-page-shot project-page-photo">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={photo.src} alt={`${photo.caption} — ${photo.location}`} loading="lazy" />
-                  <figcaption>{photo.caption} · {photo.location}</figcaption>
-                </figure>
-              );
-            })}
-          </div>
+        {isPodiGuard ? (
+          <>
+            {videos}
+            {presentation}
+            {features}
+            {facts}
+            {notes}
+            {detail}
+            {shots}
+          </>
         ) : (
-          <div className={`project-page-tile tile-${idx % 4}`} aria-hidden="true">
-            {p.slug === "decaf-compiler" ? <CodeSample /> : <Motif name={p.motif} />}
-          </div>
+          <>
+            {notes}
+            {detail}
+            {presentation}
+            {videos}
+            {shots}
+          </>
         )}
 
         <nav className="project-page-nav" aria-label="More projects">
