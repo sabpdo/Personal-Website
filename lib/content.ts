@@ -27,6 +27,9 @@ export type Project = {
   highlights?: string[];
   complexity?: string;
   badge?: string;
+  // hidden: kept in this file so it can return, but excluded from
+  // every listing and from project pages (Dec 29: hide Feather).
+  hidden?: boolean;
   tags: string[];
   live?: string;
   github?: string;
@@ -219,6 +222,11 @@ export const earlier: Project[] = [
     description: "A food-sharing app that helps people give extra food to each other instead of throwing it out.",
     badge: "Software Design 6.1040",
     tags: ["Vue.js", "Express", "MongoDB"],
+    live: "https://leftover-love.vercel.app/welcome",
+    github: "https://github.com/emilymchen/leftover-love",
+    shots: [
+      { src: "https://raw.githubusercontent.com/sabpdo/portfolio-sabpdo/main/docs/assets/images/Assignments/P5/available_food.png", alt: "Leftover Love available food donations, sample data" },
+    ],
     motif: "leaf",
   },
   {
@@ -245,6 +253,28 @@ export const earlier: Project[] = [
     longDescription: "A compiler I built in TypeScript for MIT's compilers class. It translates programs written in Decaf, a small teaching language.",
     tags: ["TypeScript", "Compiler Design"],
     motif: "code",
+  },
+  {
+    slug: "echo-of-the-dead",
+    name: "Echo of the Dead",
+    highlights: ["Navigate by echolocation spells", "Spell-driven combat against waves of zombies", "Final project for Creating Video Games"],
+    complexity: "Sound-based navigation in a dimly lit world: limited visibility and atmospheric audio design, built in Godot 4.5 with GDScript.",
+    description: "A survival platformer where you navigate by echolocation spells in a dim world overrun by the undead.",
+    longDescription: "A survival platformer that fuses sound-based navigation and spell-driven combat. You rely on echolocation spells to perceive a dimly lit world overrun by the undead, advancing through a series of increasingly perilous rooms, defeating waves of zombies to unlock gates and ultimately shut down the central generator powering the horde.",
+    badge: "CMS.611 · Creating Video Games",
+    tags: ["Godot 4.5", "GDScript"],
+    github: "https://github.com/sabpdo/Echo-of-the-Dead",
+    detail: [
+      {
+        heading: "How it plays",
+        body: "The game emphasizes atmospheric audio design, limited visibility, and strategic survival through sound. Your greatest weapon is your ability to listen.",
+      },
+      {
+        heading: "Credits",
+        body: "Artwork by Es Lee. Music, sound effects, and some artwork (torches, fireball, door, gates) from opengameart.org under CC license.",
+      },
+    ],
+    motif: "frame",
   },
   {
     slug: "triangle-completion",
@@ -323,6 +353,7 @@ export const earlier: Project[] = [
     complexity: "One registration flow from application to team formation to check-in, across two events.",
     description: "A registration platform for HackMIT and Blueprint that takes participants from application to team formation to check-in.",
     longDescription: "A registration platform for HackMIT and Blueprint that takes participants from application to team formation to check-in. I helped develop its organizer tools.",
+    hidden: true,
     badge: "HackMIT",
     tags: ["React", "Flask", "PostgreSQL"],
     motif: "frame",
@@ -435,7 +466,7 @@ export const earlier: Project[] = [
 ];
 
 
-export const allProjects: Project[] = [...featured, ...earlier];
+export const allProjects: Project[] = [...featured, ...earlier].filter((p) => !p.hidden);
 export const homeProjects: Project[] = [featured[0], featured[2], featured[1], earlier[0]];
 export function projectBySlug(slug: string): Project | undefined {
   if (slug === "golden-book-official") slug = "golden-book";
