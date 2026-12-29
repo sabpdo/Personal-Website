@@ -978,6 +978,29 @@ a:hover .arrow, .btn:hover .arrow { transform: translateX(4px); }
   .project-text-list .project-card { grid-template-columns: 1fr; gap: 4px; }
   .project-text-list .project-card-tags { text-align: left; white-space: normal; }
 }
+/* More list touch preview: tapping a row opens its screenshot inline
+   under the row (same contain framing as the desktop cursor preview);
+   tapping the preview opens the project. Hover devices never see it:
+   their floating cursor preview and click-through rows are unchanged. */
+.project-tap-preview { display: none; }
+@media (hover: none) {
+  .project-tap-preview {
+    display: block; position: relative; aspect-ratio: 16 / 10;
+    margin: 2px 0 18px; overflow: hidden;
+    background: #f7f1e3; border: 1px solid rgba(29, 58, 38, 0.28);
+    box-shadow: 0 4px 14px rgba(20, 32, 22, 0.12);
+    animation: inline-preview-in 0.3s var(--ease);
+  }
+  .project-tap-preview-stage { position: absolute; inset: 0; display: block; padding: 16px; box-sizing: border-box; }
+  .project-tap-preview .preview-art { width: 100%; height: 100%; }
+  .project-tap-preview .preview-img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .project-text-list .project-card.is-tapped .project-card-name {
+    text-decoration: underline; text-decoration-color: var(--walnut); text-underline-offset: 5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .project-tap-preview { animation: none; }
+}
 .project-page-notes { display: grid; gap: 26px; max-width: 44em; margin: 34px 0 8px; }
 .project-page-notes h2 { font-family: var(--font-serif), Georgia, serif; font-weight: 400; font-size: 1.45rem; color: var(--green-deep); margin-bottom: 8px; }
 .project-page-notes p { color: var(--ink-soft); line-height: 1.65; }

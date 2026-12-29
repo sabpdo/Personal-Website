@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { stripPhotos, type Project } from "@/lib/content";
 
 // Cursor preview (More list only), per Sabrina's Dec 29 spec:
@@ -11,7 +11,11 @@ import { stripPhotos, type Project } from "@/lib/content";
 // edge, stays fully in the window, catches up in about 0.2s, and
 // updates on scroll. No screenshot means no preview. Row changes
 // slide the old image out and the new one in over 0.35s (instant swap
-// with reduced motion). Mouse only, never touch. The top grid cards
+// with reduced motion). The floating preview is mouse only. On touch
+// (hover: none) tapping a More row instead opens the same screenshot
+// inline under the row, tapping the preview opens the project, and
+// tapping another row switches the preview; rows with no screenshot
+// and keyboard activation navigate straight through. The top grid cards
 // get no floating preview, no badge, and no fading: hover only
 // underlines the title. In the More list the other rows fade to 60%.
 const PREVIEW_MAX_WIDTH_PX = 340;
@@ -49,6 +53,17 @@ function PreviewImage({ p }: { p: Project }) {
 export default function ProjectList({ projects, startIndex = 0, variant = "grid", highlighted = false, markSlugs = [] }: { projects: Project[]; startIndex?: number; variant?: "grid" | "text"; highlighted?: boolean; markSlugs?: string[] }) {
   const isText = variant === "text";
   const [hover, setHover] = useState<number | null>(null);
+  // Touch preview: index of the More row whose screenshot is open
+  // inline, and whether this device has no hover (phone/tablet).
+  const [tapped, setTapped] = useState<number | null>(null);
+  const [touchMode, setTouchMode] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(hover: none)");
+    const update = () => setTouchMode(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
   const [leaving, setLeaving] = useState<number | null>(null);
   const previewRef = useRef<HTMLDivElement>(null);
   const pos = useRef({ x: 0, y: 0, tx: 0, ty: 0 });
@@ -140,6 +155,21 @@ export default function ProjectList({ projects, startIndex = 0, variant = "grid"
     retarget();
   };
 
+  // Touch: first tap on a More row with a screenshot shows its
+  // preview inline instead of navigating; tapping the preview opens
+  // the project, tapping another row switches, tapping the same row
+  // closes it. Mouse, modified clicks, keyboard and assistive-tech
+  // activation (detail 0), and rows with no screenshot all navigate
+  // straight through, so there is no hover-only dead end.
+  const onRowClick = (e: React.MouseEvent, i: number, p: Project) => {
+    if (!isText || !shotFor(p)) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    if (e.detail === 0) return;
+    if (!window.matchMedia("(hover: none)").matches) return;
+    e.preventDefault();
+    setTapped((prev) => (prev === i ? null : i));
+  };
+
   const enter = (i: number, x: number, y: number) => {
     if (!isText) return;
     cursor.current.x = x;
@@ -162,35 +192,58 @@ export default function ProjectList({ projects, startIndex = 0, variant = "grid"
       onPointerLeave={() => { if (isText) setHoverRow(null); }}
     >
       <div className={isText ? "project-text-list" : "project-grid"}>
-        {projects.map((p, i) => (
-          <a
-            key={p.name}
-            href={`/projects/${p.slug}`}
-            data-row={i}
-            className={`project-card${isText && hover === i ? " is-hover" : ""}${highlighted || markSlugs.includes(p.slug) ? " is-highlighted-card" : ""}`}
-            onPointerEnter={(e) => { if (e.pointerType === "mouse") enter(i, e.clientX, e.clientY); }}
-            onFocus={(e) => {
-              if (!isText) return;
-              const r = e.currentTarget.getBoundingClientRect();
-              enter(i, r.left + r.width / 2, r.top + r.height / 2);
-            }}
-            onBlur={() => { if (isText) setHoverRow(null); }}
-          >
-            {!isText && shotFor(p) && (
-              <span className="project-card-preview">
-                <PreviewImage p={p} />
+        {projects.map((p, i) => {
+          const card = (
+            <a
+              href={`/projects/${p.slug}`}
+              data-row={i}
+              className={`project-card${isText && hover === i ? " is-hover" : ""}${isText && tapped === i ? " is-tapped" : ""}${highlighted || markSlugs.includes(p.slug) ? " is-highlighted-card" : ""}`}
+              aria-expanded={isText && touchMode && shotFor(p) ? tapped === i : undefined}
+              aria-controls={isText && touchMode && shotFor(p) ? `more-preview-${p.slug}` : undefined}
+              onClick={(e) => onRowClick(e, i, p)}
+              onPointerEnter={(e) => { if (e.pointerType === "mouse") enter(i, e.clientX, e.clientY); }}
+              onFocus={(e) => {
+                if (!isText) return;
+                const r = e.currentTarget.getBoundingClientRect();
+                enter(i, r.left + r.width / 2, r.top + r.height / 2);
+              }}
+              onBlur={() => { if (isText) setHoverRow(null); }}
+            >
+              {!isText && shotFor(p) && (
+                <span className="project-card-preview">
+                  <PreviewImage p={p} />
+                </span>
+              )}
+              {highlighted && <span className="highlighted-eyebrow">Highlighted</span>}
+              <span className="project-card-name">{p.name}{!highlighted && markSlugs.includes(p.slug) && <span className="highlighted-mark">Highlighted</span>}</span>
+              <span className="project-card-desc">{p.description}</span>
+              {p.badge && <span className="project-badge">{p.badge}</span>}
+              <span className="project-card-tags">
+                {p.note && <span className="row-note">{p.note}</span>}
+                {p.tags.join(" · ")}
               </span>
-            )}
-            {highlighted && <span className="highlighted-eyebrow">Highlighted</span>}
-            <span className="project-card-name">{p.name}{!highlighted && markSlugs.includes(p.slug) && <span className="highlighted-mark">Highlighted</span>}</span>
-            <span className="project-card-desc">{p.description}</span>
-            {p.badge && <span className="project-badge">{p.badge}</span>}
-            <span className="project-card-tags">
-              {p.note && <span className="row-note">{p.note}</span>}
-              {p.tags.join(" · ")}
-            </span>
-          </a>
-        ))}
+            </a>
+          );
+          if (!isText) return <Fragment key={p.name}>{card}</Fragment>;
+          return (
+            <div key={p.name} className="project-text-row">
+              {card}
+              {tapped === i && shotFor(p) && (
+                <a
+                  id={`more-preview-${p.slug}`}
+                  className="project-tap-preview"
+                  href={`/projects/${p.slug}`}
+                  aria-label={`Open ${p.name}`}
+                >
+                  <span className="project-tap-preview-stage">
+                    <PreviewImage p={p} />
+                  </span>
+                  <span className="open-badge">Open</span>
+                </a>
+              )}
+            </div>
+          );
+        })}
       </div>
 
       {isText && (
