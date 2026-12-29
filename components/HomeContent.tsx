@@ -10,7 +10,7 @@ function preview(p: Project): { src: string; alt: string } {
 }
 
 const shortExperience = resume.experience.filter((j) =>
-  ["Meta", "Harmonie Health", "Instagram", "NASA"].includes(j.company),
+  ["Instagram (Meta)", "Harmonie Health", "Instagram", "Meta", "NASA"].includes(j.company),
 );
 
 export default function HomeContent({ roomFallback = false }: { roomFallback?: boolean }) {
@@ -28,9 +28,7 @@ export default function HomeContent({ roomFallback = false }: { roomFallback?: b
           <div className="home-hero-text">
             <h1>Sabrina Do</h1>
             <p className="home-intro">
-              My name is Sabrina, an MIT grad who grew up in SoCal. I&apos;m currently a software engineer at Instagram (Meta).
-              <br />
-              I grew up in Southern California and went to MIT.
+              I&apos;m a software engineer at Instagram (Meta) in New York. I grew up in SoCal and studied computer science at MIT.
             </p>
             <p className="home-hero-links">
               <Link href="/projects">Projects <Arrow /></Link>

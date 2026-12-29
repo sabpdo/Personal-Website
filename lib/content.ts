@@ -5,12 +5,12 @@ export const profile = {
   role: "Software Engineer at Instagram (Meta)",
   location: "New York City",
   intro:
-    "My name is Sabrina, an MIT grad who grew up in SoCal. I'm currently a software engineer at Instagram (Meta).",
+    "I'm a software engineer at Instagram (Meta) in New York. I grew up in SoCal and studied computer science at MIT.",
   email: "sabpdo@gmail.com",
   github: "https://github.com/sabpdo",
   linkedin: "https://www.linkedin.com/in/sabrina-phuonglan-do",
   devpost: "https://devpost.com/sabpdo",
-  resumePdf: "https://sabpdo.github.io/Sabrina_Do_Resume.pdf",
+  resumePdf: "/Sabrina_Do_Resume.pdf",
 };
 
 export type Project = {
@@ -210,17 +210,6 @@ export const earlier: Project[] = [
     live: "https://sabpdo.github.io",
     github: "https://github.com/sabpdo/sabpdo.github.io",
     shots: [{ src: "/projects/room3d-1.svg", alt: "3D room portfolio" }],
-    motif: "frame",
-  },
-  {
-    slug: "photography-portfolio-earlier",
-    gif: "/projects/scroll-oldphoto.svg",
-    name: "Photography Portfolio (earlier)",
-    description: "Earlier photography portfolio.",
-    tags: ["Web"],
-    live: "https://sabrina-photography-portfolio.vercel.app",
-    github: "https://github.com/sabpdo/photo",
-    shots: [{ src: "/projects/oldphoto-1.svg", alt: "Earlier photography portfolio home" }],
     motif: "frame",
   },
 ];
