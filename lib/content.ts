@@ -27,6 +27,8 @@ export type Project = {
   note?: string;
   shots?: { src: string; alt: string }[];
   gif?: string;
+  presentation?: { title: string; embed: string; href: string };
+  videos?: { title: string; embed: string }[];
   motif: "whisk" | "camera" | "sliders" | "leaf" | "book" | "glasses" | "shield" | "invoice" | "frame";
 };
 
@@ -139,9 +141,23 @@ export const earlier: Project[] = [
     tags: ["Next.js", "TypeScript", "Supabase", "TensorFlow.js", "Tailwind CSS"],
     live: "https://podiguard.vercel.app",
     github: "https://github.com/sabpdo/Podiguard",
+    links: [
+      { label: "Khalifa–MIT Healthcare Innovation", href: "https://www.ku.ac.ae/khalifa-university-and-mit-host-joint-healthcare-innovation-program-with-32-uae-and-us-students" },
+      { label: "IAP in Abu Dhabi", href: "https://www.linkedin.com/in/nevanhanumara" },
+    ],
     shots: [{ src: "/projects/podiguard-1.svg", alt: "PodiGuard sign in" }],
+    presentation: {
+      title: "PodiGuard Demo Presentation",
+      embed: "https://docs.google.com/presentation/d/1pRRO5czqYNnn3SQlb4WPfBWsfF_fimONkC6FBTZNoKY/embed?start=false&loop=false&delayms=3000",
+      href: "https://docs.google.com/presentation/d/1pRRO5czqYNnn3SQlb4WPfBWsfF_fimONkC6FBTZNoKY/edit?usp=sharing",
+    },
+    videos: [
+      { title: "Photo upload", embed: "https://drive.google.com/file/d/1796NnQ4aMrGSeFMF9JwdRm5eucNrQ7iI/preview" },
+      { title: "Progress tracking", embed: "https://drive.google.com/file/d/1ey34iRzNVJtrEYarqXDGzXOOFW7vMnA1/preview" },
+      { title: "Education", embed: "https://drive.google.com/file/d/1W5ShkdS0sDfJpbSMV-AgPzB2mc9IWjih/preview" },
+    ],
     motif: "shield",
-    why: "I built PodiGuard in a two week healthcare sprint. Diabetic foot ulcers need steady photo records. At home, patients do not have a clinician framing each shot.",
+    why: "I built PodiGuard in Abu Dhabi during the two week Khalifa University and MIT Healthcare Innovation Program over IAP. Diabetic foot ulcers need steady photo records. At home, patients do not have a clinician framing each shot.",
     hardest: "I had to help a patient take a usable wound photo. Position, distance, and light all matter. I used real time detection in the browser. It works in English and Arabic. The photos become a progress timeline a clinician can trust.",
     next: "A clinician should review the wound analysis before any real patient uses it.",
   },

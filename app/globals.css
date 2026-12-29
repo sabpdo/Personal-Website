@@ -135,8 +135,9 @@ a:hover .arrow, .btn:hover .arrow { transform: translateX(4px); }
 .cursor-preview {
   position: fixed; left: 0; top: 0; z-index: 80;
   width: min(600px, 46vw); aspect-ratio: 16 / 10;
-  pointer-events: none; opacity: 0; scale: 0.9;
-  transition: opacity 0.32s var(--ease), scale 0.45s var(--ease);
+  pointer-events: none; opacity: 0; scale: 0.94;
+  will-change: transform, opacity; contain: layout paint;
+  transition: opacity 0.24s ease-out, scale 0.34s var(--ease);
   box-shadow: 0 36px 90px rgba(20, 32, 22, 0.5), 0 0 0 6px rgba(243, 234, 217, 0.9);
   border: 1px solid rgba(29, 58, 38, 0.45);
   overflow: hidden; background: var(--green-deep);
@@ -159,9 +160,10 @@ a:hover .arrow, .btn:hover .arrow { transform: translateX(4px); }
 .tile-1 { background: var(--walnut-dark); }
 .tile-2 { background: #435c3a; }
 .tile-3 { background: #2c332b; }
-.preview-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1); transition: transform 0.85s var(--ease); }
-.cursor-preview.is-visible .preview-photo img,
-.project-inline-preview .preview-photo img { transform: scale(1.12); }
+.preview-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.preview-photo img:not(.tour-frame):not(.tour-gif) { transform: scale(1); transition: transform 0.85s var(--ease); }
+.cursor-preview.is-visible .preview-photo img:not(.tour-frame):not(.tour-gif),
+.project-inline-preview .preview-photo img:not(.tour-frame):not(.tour-gif) { transform: scale(1.12); }
 .preview-caption .preview-name { display: block; }
 .preview-caption .preview-open { margin-top: 6px; }
 .preview-photo .preview-caption {
@@ -809,7 +811,7 @@ a:hover .arrow, .btn:hover .arrow { transform: translateX(4px); }
 }
 
 /* ---------- project hover: scrolling gif preview ---------- */
-.tour-gif { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; opacity: 1 !important; animation: none !important; }
+.tour-gif { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; opacity: 1 !important; animation: none !important; transform: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .tour-gif { display: none; } }
 
 /* ---------- project hover: gif-like zoomed feature tour ---------- */
@@ -820,25 +822,25 @@ a:hover .arrow, .btn:hover .arrow { transform: translateX(4px); }
 .cursor-preview.is-visible .preview-tour .tour-frame,
 .project-inline-preview .preview-tour .tour-frame,
 .home-project-card:hover .home-project-shot .tour-frame {
-  animation: tour-cycle 7.2s var(--ease) infinite;
+  animation: tour-cycle 7.2s linear infinite; will-change: transform, opacity; backface-visibility: hidden;
 }
 .cursor-preview.is-visible .preview-tour .tour-frame:only-of-type,
 .project-inline-preview .preview-tour .tour-frame:only-of-type,
 .home-project-card:hover .home-project-shot .tour-frame:only-of-type {
-  animation: tour-pan 7.2s ease-in-out infinite alternate;
+  animation: tour-pan 7.2s linear infinite alternate; will-change: transform; backface-visibility: hidden;
   opacity: 1;
 }
 @keyframes tour-cycle {
-  0% { opacity: 0; transform: scale(1.02) translate(0, 0); }
+  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(1.02); }
   6% { opacity: 1; }
-  30% { opacity: 1; transform: scale(1.34) translate(-4%, -7%); }
-  38%, 100% { opacity: 0; transform: scale(1.42) translate(-5%, -9%); }
+  30% { opacity: 1; transform: translate3d(-4%, -7%, 0) scale(1.34); }
+  38%, 100% { opacity: 0; transform: translate3d(-5%, -9%, 0) scale(1.42); }
 }
 @keyframes tour-pan {
-  0% { transform: scale(1.03) translate(0, 0); }
-  35% { transform: scale(1.38) translate(-5%, -8%); }
-  70% { transform: scale(1.5) translate(4%, -16%); }
-  100% { transform: scale(1.24) translate(0, -4%); }
+  0% { transform: translate3d(0, 0, 0) scale(1.03); }
+  35% { transform: translate3d(-5%, -8%, 0) scale(1.38); }
+  70% { transform: translate3d(4%, -16%, 0) scale(1.5); }
+  100% { transform: translate3d(0, -4%, 0) scale(1.24); }
 }
 .tour-features { position: relative; display: block; height: 1.5em; margin-top: 6px; overflow: hidden; }
 .tour-feature {
@@ -880,7 +882,7 @@ a:hover .arrow, .btn:hover .arrow { transform: translateX(4px); }
   display: block; position: relative; aspect-ratio: 16 / 10; overflow: hidden;
   background: #17110d; border: 1px solid rgba(29,58,38,0.3);
   box-shadow: 0 10px 28px rgba(29,58,38,0.14);
-  transition: box-shadow 0.4s var(--ease), transform 0.4s var(--ease);
+  transition: box-shadow 0.4s var(--ease);
 }
 .project-card:hover .project-card-preview, .project-card:focus-visible .project-card-preview {
   box-shadow: 0 14px 34px rgba(29,58,38,0.2);
@@ -938,3 +940,14 @@ a:hover .arrow, .btn:hover .arrow { transform: translateX(4px); }
 .project-page-notes { display: grid; gap: 26px; max-width: 44em; margin: 34px 0 8px; }
 .project-page-notes h2 { font-family: var(--font-serif), Georgia, serif; font-weight: 400; font-size: 1.45rem; color: var(--green-deep); margin-bottom: 8px; }
 .project-page-notes p { color: var(--ink-soft); line-height: 1.65; }
+
+.project-embed-block { margin-top: 42px; }
+.project-embed-block h2 { font-family: var(--font-serif), Georgia, serif; font-weight: 400; font-size: 1.45rem; color: var(--green-deep); margin-bottom: 14px; }
+.project-embed { aspect-ratio: 16 / 9; background: #17110d; border: 1px solid rgba(29,58,38,0.3); overflow: hidden; }
+.project-embed iframe { width: 100%; height: 100%; border: 0; display: block; }
+.project-embed-block > p { margin-top: 10px; }
+.project-embed-block > p a { color: var(--green-deep); font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
+.project-videos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.project-video { margin: 0; }
+.project-video figcaption { padding: 10px 2px 0; color: var(--ink-soft); }
+@media (max-width: 760px) { .project-videos { grid-template-columns: 1fr; } }

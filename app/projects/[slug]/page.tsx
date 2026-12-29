@@ -61,6 +61,32 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           </div>
         )}
 
+        {p.presentation && (
+          <section className="project-embed-block">
+            <h2>Presentation</h2>
+            <div className="project-embed">
+              <iframe src={p.presentation.embed} title={p.presentation.title} loading="lazy" allowFullScreen />
+            </div>
+            <p><a href={p.presentation.href} target="_blank" rel="noreferrer">Open presentation</a></p>
+          </section>
+        )}
+
+        {p.videos?.length ? (
+          <section className="project-embed-block">
+            <h2>Demo videos</h2>
+            <div className="project-videos">
+              {p.videos.map((video) => (
+                <figure key={video.embed} className="project-video">
+                  <div className="project-embed">
+                    <iframe src={video.embed} title={`${p.name} — ${video.title}`} loading="lazy" allow="autoplay; fullscreen" allowFullScreen />
+                  </div>
+                  <figcaption>{video.title}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
         {p.shots?.length ? (
           <div className="project-page-shots">
             {p.shots.map((shot) => (
