@@ -51,7 +51,7 @@ export const featured: Project[] = [
   {
     slug: "photography",
     gif: "/projects/scroll-photography.svg",
-    name: "Photography",
+    name: "Photography Portfolio",
     description:
       "My travel, landscape and portrait photos.",
     tags: ["Next.js", "TypeScript", "Neon", "Blob"],

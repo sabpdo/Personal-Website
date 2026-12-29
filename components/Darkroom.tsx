@@ -94,19 +94,45 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
   const [detail, setDetail] = useState<Detail | null>(null);
   const [panel, setPanel] = useState<null | "about" | "resume">(null);
   const [tip, setTip] = useState<{ label: string; x: number; y: number } | null>(null);
+  // The canvas handlers live in a mount-only effect, so they read the
+  // open modal/detail through refs instead of stale state closures.
+  const detailRef = useRef<Detail | null>(null);
+  const panelRef = useRef<null | "about" | "resume">(null);
+  // A fly-to that will open About/Resume/Contact (or a touch tap still
+  // in its glow delay) is a pending action: clicking out cancels it
+  // instead of letting the modal pop open after the user backed out.
+  const pendingActionRef = useRef<number | null>(null);
+  const cancelPendingAction = useCallback(() => {
+    if (pendingActionRef.current !== null) {
+      window.clearTimeout(pendingActionRef.current);
+      pendingActionRef.current = null;
+    }
+  }, []);
+  const scheduleAction = useCallback((fn: () => void, delay: number) => {
+    cancelPendingAction();
+    pendingActionRef.current = window.setTimeout(() => {
+      pendingActionRef.current = null;
+      fn();
+    }, delay);
+  }, [cancelPendingAction]);
 
   useEffect(() => { viewRef.current = view; }, [view]);
+  useEffect(() => { detailRef.current = detail; }, [detail]);
+  useEffect(() => { panelRef.current = panel; }, [panel]);
+  useEffect(() => cancelPendingAction, [cancelPendingAction]);
   useEffect(() => {
     if (sessionStorage.getItem("darkroom-entered") === "1" || window.location.hash) setEntered(true);
   }, []);
 
   const returnToRoom = useCallback(() => {
+    cancelPendingAction();
     setPanel(null);
     setDetail(null);
     detailScreenRef.current?.(null);
+    setTip(null);
     setView("room");
     flyRef.current?.(VIEWS.room.pos, VIEWS.room.tgt);
-  }, []);
+  }, [cancelPendingAction]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -118,11 +144,10 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       if (panel && k !== "escape") return;
       if (k === "x") { e.preventDefault(); returnToRoom(); }
       else if (k === "escape") {
+        // Escape cancels the same way clicking out does: close whatever
+        // is open (or still on its way open) and fly back to the room.
         e.preventDefault();
-        if (panel === "resume") returnToRoom();
-        else if (panel) setPanel(null);
-        else if (detail) { setDetail(null); detailScreenRef.current?.(null); }
-        else returnToRoom();
+        returnToRoom();
       }
       else if (k === "arrowleft" || k === "a") { e.preventDefault(); panRef.current?.(-0.55, 0); }
       else if (k === "arrowright" || k === "d") { e.preventDefault(); panRef.current?.(0.55, 0); }
@@ -322,7 +347,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       const card = new THREE.Mesh(new THREE.PlaneGeometry(1.38, 0.98), cardM);
       card.position.set(x, y, -2.335); scene.add(card);
       const shot = p.shots?.[0];
-      const src = shot ? shot.src : p.name === "Photography"
+      const src = shot ? shot.src : p.slug === "photography"
         ? stripPhotos[1].src.replace("w_1200,h_1200", "w_1200,h_1200").replace(",enc_avif,quality_auto", "") : null;
       if (src) loadTex(src, (t) => { cardM.map = t; cardM.emissiveMap = t; cardM.needsUpdate = true; });
       projectCardMats.set(p.name, cardM);
@@ -521,14 +546,25 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
     tag(dial, { action: "prints", label: "Timer", flyPos: [-2.4, 1.6, 1.7], flyTgt: [-2.62, 1.1, -0.2] });
 
 
-    // cake on a stand on a small side table — my eats/baking (@3405eats).
-    // (It used to sit past the bench edge, floating.)
-    const cakeTable = new THREE.Group(); cakeTable.position.set(-1.92, 0, 0.18); scene.add(cakeTable);
-    cyl(0.36, 0.36, 0.05, wood, 0, 0.9, 0, cakeTable, 28);
-    cyl(0.38, 0.38, 0.025, woodDark, 0, 0.865, 0, cakeTable, 28);
-    cyl(0.045, 0.06, 0.82, darkMetal, 0, 0.45, 0, cakeTable, 14);
-    cyl(0.24, 0.27, 0.04, darkMetal, 0, 0.02, 0, cakeTable, 24);
-    const cakeGroup = new THREE.Group(); cakeGroup.position.set(-1.92, 0.925, 0.18); scene.add(cakeGroup);
+    // Cake on a return table built onto the end of the enlarger bench —
+    // my eats/baking (@3405eats). The return shares the bench's top height,
+    // depth, wood, legs, and lower shelf, so it reads as one piece of
+    // furniture rather than a pedestal dropped in the walkway.
+    const cakeTable = new THREE.Group(); cakeTable.position.set(-1.92, 0, 0.15); scene.add(cakeTable);
+    box(0.76, 0.09, 1.05, wood, 0, 0.92, 0, cakeTable);
+    box(0.64, 0.14, 0.92, woodDark, 0, 0.8, 0, cakeTable).castShadow = false;
+    for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const)
+      box(0.08, 0.87, 0.08, darkMetal, dx * 0.26, 0.435, dz * 0.42, cakeTable);
+    box(0.46, 0.05, 0.8, woodDark, 0, 0.24, 0, cakeTable).castShadow = false;
+    // A runner, plate, and fork set the tabletop: cake stand back-left,
+    // place setting front-right.
+    box(0.58, 0.012, 0.72, mat(0xe8dcc2, 0.95), -0.02, 0.971, -0.02, cakeTable).castShadow = false;
+    cyl(0.11, 0.085, 0.018, mat(0xf3ead9, 0.6), 0.2, 0.986, 0.28, cakeTable, 24);
+    const forkHandle = box(0.018, 0.008, 0.16, brass, 0.34, 0.99, 0.3, cakeTable);
+    forkHandle.rotation.y = 0.12; forkHandle.castShadow = false;
+    const forkHead = box(0.035, 0.008, 0.045, brass, 0.33, 0.99, 0.2, cakeTable);
+    forkHead.rotation.y = 0.12; forkHead.castShadow = false;
+    const cakeGroup = new THREE.Group(); cakeGroup.position.set(-1.98, 0.977, 0.02); scene.add(cakeGroup);
     const cakeShadow = new THREE.Mesh(new THREE.CircleGeometry(0.27, 28),
       new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.32, depthWrite: false }));
     cakeShadow.rotation.x = -Math.PI / 2; cakeShadow.position.y = 0.004; cakeGroup.add(cakeShadow);
@@ -545,7 +581,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
     }
     const cherry = new THREE.Mesh(new THREE.SphereGeometry(0.034, 14, 12), mat(0x8e1f14, 0.3));
     cherry.position.set(0, 0.325, 0); cakeGroup.add(cherry);
-    tag(cakeBody, { action: "food", label: "my eats/baking", flyPos: [-1.92, 1.55, 1.55], flyTgt: [-1.92, 1.12, 0.18] }, [cakeM, frostM]);
+    tag(cakeBody, { action: "food", label: "my eats/baking", flyPos: [-1.92, 1.6, 1.55], flyTgt: [-1.95, 1.16, 0.05] }, [cakeM, frostM]);
 
     // ---- sink counter (right foreground) ----
     bench(3.15, 0.55, 2.2, 0.88);
@@ -611,30 +647,47 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
         x.fillRect(Math.random() * 1024, Math.random() * 768, 5, 3);
       }
       x.fillStyle = "#f3ead9"; x.textAlign = "left";
-      x.font = "600 64px Georgia, serif"; x.fillText("Running", 56, 104);
+      x.font = "600 64px Georgia, serif"; x.fillText("Running", 56, 96);
       x.font = "500 34px Arial"; x.fillStyle = "#ffe2bd";
-      x.fillText("Half marathon  ·  1:54:47", 58, 162);
-      x.fillText("United Half  ·  Mar 2027", 58, 214);
+      x.fillText("Half marathon  ·  1:54:47", 58, 150);
+      // route line under the heading, clear of the medals on the right
+      x.strokeStyle = "#ffe2bd"; x.lineWidth = 5; x.setLineDash([14, 10]);
+      x.beginPath(); x.moveTo(62, 224);
+      x.bezierCurveTo(190, 184, 330, 252, 470, 208); x.lineTo(548, 224); x.stroke();
+      x.setLineDash([]);
+      x.fillStyle = "#f3ead9"; x.font = "500 28px Arial";
+      x.fillText("easy miles, goal pace, long run Sundays", 58, 282);
+      // previous / upcoming race lists
+      const raceList = (lx: number, heading: string, races: string[]) => {
+        x.fillStyle = "#ffe2bd"; x.textAlign = "left";
+        x.font = "700 31px Arial"; x.fillText(heading, lx, 356);
+        x.fillStyle = "#f3ead9"; x.font = "500 30px Arial";
+        races.forEach((race, i) => x.fillText(`- ${race}`, lx, 404 + i * 44));
+      };
+      raceList(58, "Previous races", [
+        "Boston 10K for Women",
+        "Cambridge Half Marathon",
+        "Boston Run to Remember",
+      ]);
+      raceList(592, "Upcoming races", [
+        "Fred Lebow",
+        "United Half · Mar 2027",
+      ]);
+      x.strokeStyle = "rgba(243,234,217,.35)"; x.lineWidth = 3;
+      x.beginPath(); x.moveTo(560, 326); x.lineTo(560, 512); x.stroke();
       // race bibs
       const bib = (bx: number, by: number, num: string, col: string, rot: number) => {
         x.save(); x.translate(bx, by); x.rotate(rot);
-        x.fillStyle = "#f7f2e4"; x.fillRect(-105, -72, 210, 144);
-        x.fillStyle = col; x.fillRect(-105, -72, 210, 34);
+        x.fillStyle = "#f7f2e4"; x.fillRect(-105, -62, 210, 124);
+        x.fillStyle = col; x.fillRect(-105, -62, 210, 30);
         x.fillStyle = "#1d2b22"; x.textAlign = "center";
-        x.font = "700 74px Arial"; x.fillText(num, 0, 42);
-        x.font = "600 21px Arial"; x.fillStyle = "#5a6455"; x.fillText("SABRINA DO", 0, 66);
+        x.font = "700 64px Arial"; x.fillText(num, 0, 34);
+        x.font = "600 20px Arial"; x.fillStyle = "#5a6455"; x.fillText("SABRINA DO", 0, 56);
         x.restore();
       };
-      bib(205, 400, "824", "#31513f", -0.04);
-      bib(470, 430, "13.1", "#b33a26", 0.03);
-      bib(735, 405, "2027", "#274036", -0.02);
-      // route line + splits note
-      x.strokeStyle = "#ffe2bd"; x.lineWidth = 5; x.setLineDash([14, 10]);
-      x.beginPath(); x.moveTo(70, 640);
-      x.bezierCurveTo(320, 560, 560, 700, 800, 600); x.lineTo(950, 632); x.stroke();
-      x.setLineDash([]);
-      x.fillStyle = "#f3ead9"; x.textAlign = "left"; x.font = "500 30px Arial";
-      x.fillText("easy miles, goal pace, long run Sundays", 58, 716);
+      bib(205, 634, "824", "#31513f", -0.04);
+      bib(512, 650, "13.1", "#b33a26", 0.03);
+      bib(819, 634, "2027", "#274036", -0.02);
     });
     const runBoardM = new THREE.MeshStandardMaterial({ map: corkTex, roughness: 0.95, emissive: 0xff5a38, emissiveIntensity: 0 });
     const runBoard = new THREE.Mesh(new THREE.PlaneGeometry(1.58, 1.16), runBoardM);
@@ -656,7 +709,8 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
     }, [runBoardM]);
 
     // ---- stool, plant, leaning frames, crates ----
-    const stool = new THREE.Group(); stool.position.set(-1.55, 0, 1.15); scene.add(stool);
+    // Stool tucked in front of the cake return, on the same axis.
+    const stool = new THREE.Group(); stool.position.set(-1.92, 0, 1.08); scene.add(stool);
     cyl(0.3, 0.3, 0.06, wood, 0, 0.62, 0, stool, 24);
     for (let i = 0; i < 3; i++) {
       const leg = cyl(0.025, 0.025, 0.66, darkMetal, Math.cos(i * 2.1) * 0.2, 0.3, Math.sin(i * 2.1) * 0.2, stool, 10);
@@ -742,7 +796,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       x.font = "400 34px Arial"; x.fillStyle = "rgba(243,234,217,.78)";
       x.fillText(p.description, 36, 132);
       plateTex.needsUpdate = true;
-      const src = p.shots?.[0]?.src ?? (p.name === "Photography"
+      const src = p.shots?.[0]?.src ?? (p.slug === "photography"
         ? stripPhotos[1].src.replace("w_1200,h_1200", "w_1200,h_1200").replace(",enc_avif,quality_auto", "") : null);
       const cardTex = projectCardMats.get(p.name)?.map;
       if (cardTex) {
@@ -769,6 +823,18 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
     // variable phone frame rates do not make the room judder.
     let thetaGoal = 0, phiGoal = 0, thetaVel = 0, phiVel = 0;
     let dragging = false, moved = 0, px = 0, py = 0, lastMoveT = 0;
+    let activePointer: number | null = null;
+    // Recent goal positions, for a release velocity that matches the
+    // finger's last ~90ms instead of one noisy final sample.
+    let dragHistory: { t: number; theta: number; phi: number }[] = [];
+    const THETA_LIMIT = 0.62, PHI_MIN = -0.28, PHI_MAX = 0.34;
+    // Rubber-band past the limits instead of a hard stop: the room
+    // resists, then springs back on release.
+    const softLimit = (v: number, min: number, max: number) => {
+      if (v > max) return max + 0.09 * (1 - Math.exp(-(v - max) / 0.09));
+      if (v < min) return min - 0.09 * (1 - Math.exp(-(min - v) / 0.09));
+      return v;
+    };
     let lastView: View = "room";
     let hovered: THREE.Object3D | null = null;
     let flashObj: THREE.Object3D | null = null, flashUntil = 0;
@@ -825,13 +891,13 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
         setDetail({ title: p.name, desc: p.description, live: p.live, github: p.github, note: p.note });
       } else if (d.action === "resume") {
         detailScreenRef.current?.(null); setDetail(null);
-        window.setTimeout(() => setPanel("resume"), delay);
+        scheduleAction(() => setPanel("resume"), delay);
       } else if (d.action === "about") {
         detailScreenRef.current?.(null); setDetail(null);
-        window.setTimeout(() => setPanel("about"), delay);
+        scheduleAction(() => setPanel("about"), delay);
       } else if (d.action === "contact") {
         detailScreenRef.current?.(null); setDetail(null);
-        window.setTimeout(() => cbRef.current.onContact(), delay);
+        scheduleAction(() => cbRef.current.onContact(), delay);
       } else if (d.action === "food") {
         detailScreenRef.current?.(null);
         setDetail({
@@ -844,7 +910,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
         detailScreenRef.current?.(null);
         setDetail({
           title: "Running",
-          desc: "Training for a half marathon. Chip time so far: 1:54:47. Next start line: United Half, March 2027.",
+          desc: "Half marathon chip time: 1:54:47. Previous races: Boston 10K for Women, Cambridge Half Marathon, Boston Run to Remember. Upcoming: Fred Lebow and United Half in March 2027.",
         });
       } else if (d.action === "prints") {
         detailScreenRef.current?.(null);
@@ -859,32 +925,40 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
     };
 
     const down = (e: PointerEvent) => {
+      // A second finger landing mid-drag must not reset the anchor
+      // point and make the room jump.
+      if (activePointer !== null) return;
+      activePointer = e.pointerId;
       dragging = true; moved = 0; tween = null; px = e.clientX; py = e.clientY;
       thetaVel = 0; phiVel = 0; lastMoveT = performance.now();
+      dragHistory = [{ t: lastMoveT, theta: thetaGoal, phi: phiGoal }];
       try { el.setPointerCapture(e.pointerId); } catch { /* already released */ }
       el.style.cursor = "grabbing"; setTip(null);
     };
     const move = (e: PointerEvent) => {
-      if (dragging) {
+      if (dragging && e.pointerId === activePointer) {
         if (e.cancelable) e.preventDefault();
         // Use every coalesced sample the browser batched, not just the
         // last one, so fast swipes track the finger evenly.
         const samples = typeof e.getCoalescedEvents === "function" && e.getCoalescedEvents().length
           ? e.getCoalescedEvents() : [e];
-        const now = performance.now();
-        const dt = Math.max(8, now - lastMoveT) / 1000; lastMoveT = now;
+        const now = performance.now(); lastMoveT = now;
+        // Sensitivity scales with screen width so a swipe turns the
+        // room the same amount on any phone.
+        const sens = mobile
+          ? THREE.MathUtils.clamp(1.65 / Math.max(320, mount.clientWidth), 0.0036, 0.0046)
+          : 0.0042;
         let dTheta = 0, dPhi = 0;
         for (const s of samples) {
           const dx = s.clientX - px, dy = s.clientY - py; px = s.clientX; py = s.clientY;
           moved += Math.abs(dx) + Math.abs(dy);
-          dTheta -= dx * (mobile ? 0.0036 : 0.0042);
-          dPhi -= dy * (mobile ? 0.0026 : 0.003);
+          dTheta -= dx * sens;
+          dPhi -= dy * sens * 0.72;
         }
-        thetaGoal = THREE.MathUtils.clamp(thetaGoal + dTheta, -0.62, 0.62);
-        phiGoal = THREE.MathUtils.clamp(phiGoal + dPhi, -0.28, 0.34);
-        // Smoothed velocity for a short, gentle glide after release.
-        thetaVel = thetaVel * 0.65 + (dTheta / dt) * 0.35;
-        phiVel = phiVel * 0.65 + (dPhi / dt) * 0.35;
+        thetaGoal = softLimit(thetaGoal + dTheta, -THETA_LIMIT, THETA_LIMIT);
+        phiGoal = softLimit(phiGoal + dPhi, PHI_MIN, PHI_MAX);
+        dragHistory.push({ t: now, theta: thetaGoal, phi: phiGoal });
+        while (dragHistory.length > 2 && now - dragHistory[0].t > 120) dragHistory.shift();
         return;
       }
       if (e.pointerType === "mouse") {
@@ -894,21 +968,50 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
         else setTip(null);
       }
     };
-    const up = (e: PointerEvent) => {
+    const up = (e: PointerEvent, cancelled = false) => {
+      if (e.pointerId !== activePointer) return;
+      activePointer = null;
       const wasDragging = dragging;
       dragging = false; el.style.cursor = "grab";
       applyPendingResize();
       if (!wasDragging) return;
-      // A stale flick (finger paused before lifting) should not glide.
-      if (performance.now() - lastMoveT > 90 || reduced) { thetaVel = 0; phiVel = 0; }
-      if (moved > 6) return;
+      // Release velocity from the finger's last ~90ms of travel.
+      // A stale flick (finger paused before lifting), a cancelled
+      // touch, or reduced motion should not glide.
+      thetaVel = 0; phiVel = 0;
+      const nowUp = performance.now();
+      if (!cancelled && !reduced && nowUp - lastMoveT <= 70 && dragHistory.length > 1) {
+        const recent = dragHistory.filter((h) => nowUp - h.t <= 90);
+        const first = recent[0] ?? dragHistory[0];
+        const span = (nowUp - first.t) / 1000;
+        if (span > 0.02) {
+          thetaVel = THREE.MathUtils.clamp((thetaGoal - first.theta) / span, -2.2, 2.2);
+          phiVel = THREE.MathUtils.clamp((phiGoal - first.phi) / span, -1.4, 1.4);
+        }
+      }
+      dragHistory = [];
+      if (cancelled) return;
+      if (moved > 6) {
+        // Dragging to look around cancels a modal that was on its way
+        // open, but does not close a detail the user is reading.
+        cancelPendingAction();
+        return;
+      }
+      // Clicking out cancels: with a detail open, a panel open, or an
+      // action still pending, a click on the room (empty space or
+      // another object) closes/cancels and flies back instead of
+      // activating whatever was clicked.
+      if (pendingActionRef.current !== null || detailRef.current || panelRef.current) {
+        returnToRoom();
+        return;
+      }
       const hit = pick(e.clientX, e.clientY);
       if (!hit) return;
       if (e.pointerType !== "mouse") {
         // tap glow first, then fly
         flashObj = hit; flashUntil = performance.now() + 650;
         setTip({ label: String(hit.userData.label ?? ""), x: e.clientX, y: e.clientY });
-        window.setTimeout(() => { setTip(null); activate(hit); }, reduced ? 60 : 380);
+        scheduleAction(() => { setTip(null); activate(hit); }, reduced ? 60 : 380);
       } else {
         activate(hit);
       }
@@ -919,8 +1022,9 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
     };
     el.addEventListener("pointerdown", down);
     el.addEventListener("pointermove", move);
+    const cancel = (e: PointerEvent) => up(e, true);
     el.addEventListener("pointerup", up);
-    el.addEventListener("pointercancel", up);
+    el.addEventListener("pointercancel", cancel);
     el.addEventListener("wheel", wheel, { passive: false });
 
     let curW = 0, curH = 0, pendingResize = false;
@@ -964,14 +1068,14 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       // Adaptive resolution: if the phone cannot hold frame rate, step
       // pixel ratio down (and back up when there is headroom).
       frameEma = frameEma * 0.92 + dtMs * 0.08; frameCount++;
-      if (mobile && frameCount % 90 === 0) {
+      if (mobile && !dragging && frameCount % 90 === 0) {
         const cap = Math.min(window.devicePixelRatio || 1, 1.75);
         let next = pixelRatio;
         if (frameEma > 24 && pixelRatio > 1.25) next = Math.max(1.25, pixelRatio - 0.15);
         else if (frameEma < 12.5 && pixelRatio < cap) next = Math.min(cap, pixelRatio + 0.1);
         if (next !== pixelRatio) { pixelRatio = next; applyResize(true); }
       }
-      if (frameCount % 4 === 0) renderer.shadowMap.needsUpdate = true;
+      if (!dragging && frameCount % 4 === 0) renderer.shadowMap.needsUpdate = true;
       if (viewRef.current !== lastView) {
         lastView = viewRef.current;
         flyRef.current?.(VIEWS[lastView].pos, VIEWS[lastView].tgt);
@@ -985,25 +1089,45 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
         camera.lookAt(target);
         if (raw >= 1) tween = null;
       }
-      // Glide after release, decaying quickly; clamp at the same limits.
-      if (!dragging && !reduced && (Math.abs(thetaVel) > 0.01 || Math.abs(phiVel) > 0.01)) {
-        thetaGoal = THREE.MathUtils.clamp(thetaGoal + thetaVel * dt, -0.62, 0.62);
-        phiGoal = THREE.MathUtils.clamp(phiGoal + phiVel * dt, -0.28, 0.34);
-        const decay = Math.exp(-dt * 4.5); thetaVel *= decay; phiVel *= decay;
+      // Glide after release with a gentle decay; past the limits the
+      // goal springs back instead of stopping dead.
+      if (!dragging && !reduced) {
+        if (thetaGoal > THETA_LIMIT || thetaGoal < -THETA_LIMIT) {
+          thetaGoal += (THREE.MathUtils.clamp(thetaGoal, -THETA_LIMIT, THETA_LIMIT) - thetaGoal) * (1 - Math.exp(-dt * 10));
+          thetaVel = 0;
+        } else if (Math.abs(thetaVel) > 0.01) {
+          thetaGoal = softLimit(thetaGoal + thetaVel * dt, -THETA_LIMIT, THETA_LIMIT);
+          thetaVel *= Math.exp(-dt * 3.2);
+        }
+        if (phiGoal > PHI_MAX || phiGoal < PHI_MIN) {
+          phiGoal += (THREE.MathUtils.clamp(phiGoal, PHI_MIN, PHI_MAX) - phiGoal) * (1 - Math.exp(-dt * 10));
+          phiVel = 0;
+        } else if (Math.abs(phiVel) > 0.01) {
+          phiGoal = softLimit(phiGoal + phiVel * dt, PHI_MIN, PHI_MAX);
+          phiVel *= Math.exp(-dt * 3.2);
+        }
       }
-      // Frame-rate-independent damping (same feel at 30/60/120Hz).
-      const dragK = reduced ? 1 : 1 - Math.exp(-dt * (dragging ? 22 : 9));
+      // One stage of frame-rate-independent damping (same feel at
+      // 30/60/120Hz). While rotating, the camera below copies the
+      // damped position directly — a second lerp there stacked two
+      // lags and made the room trail the finger like rubber.
+      const rotating = dragging || Math.abs(thetaVel) > 0.01 || Math.abs(phiVel) > 0.01
+        || Math.abs(thetaGoal - theta) > 0.0005 || Math.abs(phiGoal - phi) > 0.0005;
+      const dragK = reduced ? 1 : 1 - Math.exp(-dt * (dragging ? (mobile ? 30 : 24) : 14));
       theta += (thetaGoal - theta) * dragK;
       phi += (phiGoal - phi) * dragK;
-      const k = reduced ? 1 : 1 - Math.exp(-dt * (dragging ? 20 : 4.5));
-      if (!tween) target.lerp(goalTgt, k);
+      const k = reduced ? 1 : 1 - Math.exp(-dt * 4.5);
+      if (!tween) { if (rotating) target.copy(goalTgt); else target.lerp(goalTgt, k); }
       tmpBase.copy(goalPos).sub(goalTgt);
       tmpSph.setFromVector3(tmpBase);
       tmpSph.theta += theta;
       tmpSph.phi = THREE.MathUtils.clamp(tmpSph.phi + phi, 0.85, 1.62);
       tmpSph.radius = dist;
       const desired = clampCam(tmpDesired.copy(target).add(tmpOffset.setFromSpherical(tmpSph)));
-      if (!tween) { camera.position.lerp(desired, Math.max(k, dragK)); }
+      if (!tween) {
+        if (rotating) camera.position.copy(desired);
+        else camera.position.lerp(desired, k);
+      }
       clampCam(camera.position); clampTgt(target);
       camera.lookAt(target);
 
@@ -1069,7 +1193,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       el.removeEventListener("pointerdown", down);
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerup", up);
-      el.removeEventListener("pointercancel", up);
+      el.removeEventListener("pointercancel", cancel);
       el.removeEventListener("wheel", wheel);
       scene.traverse((o) => {
         if (o instanceof THREE.Mesh || o instanceof THREE.Points) {
@@ -1135,9 +1259,10 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       )}
 
       {entered && panel === "about" && (
-        <div className="room-sheet-backdrop" onClick={() => setPanel(null)}>
-          <div className="about-card" role="dialog" aria-modal="true" aria-label="About Sabrina Do" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="room-sheet-close" onClick={() => setPanel(null)} aria-label="Close about">×</button>
+        <div className="room-sheet-backdrop"
+          onPointerDown={(e) => { if (e.target === e.currentTarget) returnToRoom(); }}>
+          <div className="about-card" role="dialog" aria-modal="true" aria-label="About Sabrina Do">
+            <button type="button" className="room-sheet-close" onClick={returnToRoom} aria-label="Close about">×</button>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/headshot.svg" alt="Sabrina Do" width={800} height={800} />
             <div className="about-card-text">
@@ -1158,8 +1283,9 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
         </div>
       )}
       {entered && panel === "resume" && (
-        <div className="room-sheet-backdrop" onClick={returnToRoom}>
-          <div className="resume-sheet" role="dialog" aria-modal="true" aria-label="Resume" onClick={(e) => e.stopPropagation()}>
+        <div className="room-sheet-backdrop"
+          onPointerDown={(e) => { if (e.target === e.currentTarget) returnToRoom(); }}>
+          <div className="resume-sheet" role="dialog" aria-modal="true" aria-label="Resume">
             <div className="resume-sheet-bar">
               <a href="/resume">Open full resume page <Arrow /></a>
               <button type="button" className="room-sheet-close" onClick={returnToRoom} aria-label="Close resume">×</button>
@@ -1175,7 +1301,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
           <div className="darkroom-views" role="group" aria-label="Camera views">
             {(Object.keys(VIEWS) as View[]).map((v) => (
               <button key={v} type="button" className={view === v && !detail ? "is-on" : ""}
-                onClick={() => { setPanel(null); setDetail(null); detailScreenRef.current?.(null); setView(v); flyRef.current?.(VIEWS[v].pos, VIEWS[v].tgt); }}>
+                onClick={() => { cancelPendingAction(); setPanel(null); setDetail(null); detailScreenRef.current?.(null); setView(v); flyRef.current?.(VIEWS[v].pos, VIEWS[v].tgt); }}>
                 {VIEWS[v].label}
               </button>
             ))}

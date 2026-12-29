@@ -5,7 +5,7 @@ import SiteNav, { SiteFooter } from "@/components/SiteNav";
 
 export const metadata: Metadata = {
   title: "Projects — Sabrina Do",
-  description: "Projects by Sabrina Do: Baking Hub, Darkroom, Photography, and earlier work.",
+  description: "Projects by Sabrina Do: Baking Hub, Darkroom, Photography Portfolio, and earlier work.",
 };
 
 const BEST = ["baking-hub", "darkroom", "fitz", "golden-book", "podiguard", "photography"];
