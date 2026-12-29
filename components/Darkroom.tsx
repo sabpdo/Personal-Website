@@ -147,8 +147,13 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       cbRef.current.onFail?.();
       return;
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.innerWidth < 700 ? 1.25 : 1.6));
+    const mobile = window.innerWidth < 700 || window.matchMedia("(pointer: coarse)").matches;
+    let pixelRatio = Math.min(window.devicePixelRatio || 1, mobile ? 1.1 : 1.6);
+    renderer.setPixelRatio(pixelRatio);
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+    // Scene geometry is nearly static: refresh shadows periodically
+    // instead of re-rendering the shadow map every frame on phones.
+    renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
     mount.appendChild(renderer.domElement);
     const el = renderer.domElement;
     el.addEventListener("webglcontextlost", (e) => { e.preventDefault(); cbRef.current.onFail?.(); });
@@ -207,7 +212,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
     scene.add(new THREE.AmbientLight(0xffe2bd, 0.42));
     const key = new THREE.PointLight(0xffd9a3, 58, 15, 1.9);
     key.position.set(0.4, 3.95, 2.7); key.castShadow = true;
-    key.shadow.mapSize.set(1024, 1024); scene.add(key);
+    key.shadow.mapSize.set(mobile ? 512 : 1024, mobile ? 512 : 1024); scene.add(key);
     const safe = new THREE.PointLight(0xff2a18, 22, 8.5, 1.8);
     safe.position.set(-4.55, 3.62, 0.4); scene.add(safe);
     const fill = new THREE.PointLight(0xffe8c8, 14, 9, 1.9);
@@ -693,7 +698,11 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
     const goalPos = new THREE.Vector3(...VIEWS.room.pos);
     const goalTgt = new THREE.Vector3(...VIEWS.room.tgt);
     let theta = 0, phi = 0, dist = goalPos.distanceTo(goalTgt);
-    let dragging = false, moved = 0, px = 0, py = 0;
+    // Drag writes targets; the render loop eases toward them with
+    // frame-rate-independent damping, so irregular touch events and
+    // variable phone frame rates do not make the room judder.
+    let thetaGoal = 0, phiGoal = 0, thetaVel = 0, phiVel = 0;
+    let dragging = false, moved = 0, px = 0, py = 0, lastMoveT = 0;
     let lastView: View = "room";
     let hovered: THREE.Object3D | null = null;
     let flashObj: THREE.Object3D | null = null, flashUntil = 0;
@@ -701,7 +710,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
     let tween: { t0: number; dur: number; fromPos: THREE.Vector3; toPos: THREE.Vector3; fromTgt: THREE.Vector3; toTgt: THREE.Vector3 } | null = null;
     flyRef.current = (pos, tgt) => {
       goalPos.set(...pos); goalTgt.set(...tgt);
-      theta = 0; phi = 0; dist = goalPos.distanceTo(goalTgt);
+      theta = 0; phi = 0; thetaGoal = 0; phiGoal = 0; thetaVel = 0; phiVel = 0; dist = goalPos.distanceTo(goalTgt);
       tween = {
         t0: performance.now(), dur: reduced ? 0 : 1250,
         fromPos: camera.position.clone(), toPos: goalPos.clone(),
@@ -779,15 +788,31 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
 
     const down = (e: PointerEvent) => {
       dragging = true; moved = 0; tween = null; px = e.clientX; py = e.clientY;
-      el.setPointerCapture(e.pointerId); el.style.cursor = "grabbing";
+      thetaVel = 0; phiVel = 0; lastMoveT = performance.now();
+      try { el.setPointerCapture(e.pointerId); } catch { /* already released */ }
+      el.style.cursor = "grabbing"; setTip(null);
     };
     const move = (e: PointerEvent) => {
       if (dragging) {
-        const dx = e.clientX - px, dy = e.clientY - py; px = e.clientX; py = e.clientY;
-        moved += Math.abs(dx) + Math.abs(dy);
-        theta = THREE.MathUtils.clamp(theta - dx * 0.0042, -0.62, 0.62);
-        phi = THREE.MathUtils.clamp(phi - dy * 0.003, -0.28, 0.34);
-        setTip(null);
+        if (e.cancelable) e.preventDefault();
+        // Use every coalesced sample the browser batched, not just the
+        // last one, so fast swipes track the finger evenly.
+        const samples = typeof e.getCoalescedEvents === "function" && e.getCoalescedEvents().length
+          ? e.getCoalescedEvents() : [e];
+        const now = performance.now();
+        const dt = Math.max(8, now - lastMoveT) / 1000; lastMoveT = now;
+        let dTheta = 0, dPhi = 0;
+        for (const s of samples) {
+          const dx = s.clientX - px, dy = s.clientY - py; px = s.clientX; py = s.clientY;
+          moved += Math.abs(dx) + Math.abs(dy);
+          dTheta -= dx * (mobile ? 0.0036 : 0.0042);
+          dPhi -= dy * (mobile ? 0.0026 : 0.003);
+        }
+        thetaGoal = THREE.MathUtils.clamp(thetaGoal + dTheta, -0.62, 0.62);
+        phiGoal = THREE.MathUtils.clamp(phiGoal + dPhi, -0.28, 0.34);
+        // Smoothed velocity for a short, gentle glide after release.
+        thetaVel = thetaVel * 0.65 + (dTheta / dt) * 0.35;
+        phiVel = phiVel * 0.65 + (dPhi / dt) * 0.35;
         return;
       }
       if (e.pointerType === "mouse") {
@@ -798,7 +823,12 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       }
     };
     const up = (e: PointerEvent) => {
+      const wasDragging = dragging;
       dragging = false; el.style.cursor = "grab";
+      applyPendingResize();
+      if (!wasDragging) return;
+      // A stale flick (finger paused before lifting) should not glide.
+      if (performance.now() - lastMoveT > 90 || reduced) { thetaVel = 0; phiVel = 0; }
       if (moved > 6) return;
       const hit = pick(e.clientX, e.clientY);
       if (!hit) return;
@@ -818,23 +848,58 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
     el.addEventListener("pointerdown", down);
     el.addEventListener("pointermove", move);
     el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", up);
     el.addEventListener("wheel", wheel, { passive: false });
 
-    const resize = () => {
+    let curW = 0, curH = 0, pendingResize = false;
+    const applyResize = (force = false) => {
       const w = mount.clientWidth, h = mount.clientHeight;
+      if (!w || !h || (!force && w === curW && h === curH)) return;
+      curW = w; curH = h;
+      renderer.setPixelRatio(pixelRatio);
       renderer.setSize(w, h);
       camera.aspect = w / h;
       camera.fov = camera.aspect < 0.8 ? 66 : camera.aspect < 1.2 ? 56 : 46;
       camera.updateProjectionMatrix();
+      renderer.shadowMap.needsUpdate = true;
+    };
+    const applyPendingResize = () => { if (pendingResize) { pendingResize = false; applyResize(); } };
+    const resize = () => {
+      // Mobile browser chrome showing/hiding changes height mid-drag;
+      // resizing the canvas then makes the room jump. Defer small
+      // height-only changes until the finger lifts.
+      const w = mount.clientWidth, h = mount.clientHeight;
+      if (dragging || (mobile && curW && w === curW && Math.abs(h - curH) < 140)) {
+        pendingResize = true;
+        window.setTimeout(applyPendingResize, 350);
+        return;
+      }
+      applyResize();
     };
     resize(); const ro = new ResizeObserver(resize); ro.observe(mount);
 
     const start = performance.now(); let raf = 0, visible = true, firstFrame = true;
+    let lastT = performance.now(), frameCount = 0, frameEma = 16;
+    const tmpBase = new THREE.Vector3(), tmpDesired = new THREE.Vector3(), tmpOffset = new THREE.Vector3(), tmpSph = new THREE.Spherical();
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }); io.observe(mount);
     const tick = () => {
       raf = requestAnimationFrame(tick);
+      const nowMs = performance.now();
+      const dtMs = Math.min(50, Math.max(1, nowMs - lastT)); lastT = nowMs;
       if (!visible || document.hidden) return;
-      const t = (performance.now() - start) / 1000;
+      const dt = dtMs / 1000;
+      const t = (nowMs - start) / 1000;
+      // Adaptive resolution: if the phone cannot hold frame rate, step
+      // pixel ratio down (and back up when there is headroom).
+      frameEma = frameEma * 0.92 + dtMs * 0.08; frameCount++;
+      if (mobile && frameCount % 90 === 0) {
+        const cap = Math.min(window.devicePixelRatio || 1, 1.1);
+        let next = pixelRatio;
+        if (frameEma > 21 && pixelRatio > 0.85) next = Math.max(0.85, pixelRatio - 0.15);
+        else if (frameEma < 12.5 && pixelRatio < cap) next = Math.min(cap, pixelRatio + 0.1);
+        if (next !== pixelRatio) { pixelRatio = next; applyResize(true); }
+      }
+      if (frameCount % 4 === 0) renderer.shadowMap.needsUpdate = true;
       if (viewRef.current !== lastView) {
         lastView = viewRef.current;
         flyRef.current?.(VIEWS[lastView].pos, VIEWS[lastView].tgt);
@@ -848,15 +913,25 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
         camera.lookAt(target);
         if (raw >= 1) tween = null;
       }
-      const k = reduced ? 1 : dragging ? 0.35 : 0.055;
+      // Glide after release, decaying quickly; clamp at the same limits.
+      if (!dragging && !reduced && (Math.abs(thetaVel) > 0.01 || Math.abs(phiVel) > 0.01)) {
+        thetaGoal = THREE.MathUtils.clamp(thetaGoal + thetaVel * dt, -0.62, 0.62);
+        phiGoal = THREE.MathUtils.clamp(phiGoal + phiVel * dt, -0.28, 0.34);
+        const decay = Math.exp(-dt * 4.5); thetaVel *= decay; phiVel *= decay;
+      }
+      // Frame-rate-independent damping (same feel at 30/60/120Hz).
+      const dragK = reduced ? 1 : 1 - Math.exp(-dt * (dragging ? 22 : 9));
+      theta += (thetaGoal - theta) * dragK;
+      phi += (phiGoal - phi) * dragK;
+      const k = reduced ? 1 : 1 - Math.exp(-dt * (dragging ? 20 : 4.5));
       if (!tween) target.lerp(goalTgt, k);
-      const base = goalPos.clone().sub(goalTgt);
-      const sph = new THREE.Spherical().setFromVector3(base);
-      sph.theta += theta;
-      sph.phi = THREE.MathUtils.clamp(sph.phi + phi, 0.85, 1.62);
-      sph.radius = dist;
-      const desired = clampCam(target.clone().add(new THREE.Vector3().setFromSpherical(sph)));
-      if (!tween) { camera.position.lerp(desired, k); }
+      tmpBase.copy(goalPos).sub(goalTgt);
+      tmpSph.setFromVector3(tmpBase);
+      tmpSph.theta += theta;
+      tmpSph.phi = THREE.MathUtils.clamp(tmpSph.phi + phi, 0.85, 1.62);
+      tmpSph.radius = dist;
+      const desired = clampCam(tmpDesired.copy(target).add(tmpOffset.setFromSpherical(tmpSph)));
+      if (!tween) { camera.position.lerp(desired, Math.max(k, dragK)); }
       clampCam(camera.position); clampTgt(target);
       camera.lookAt(target);
 
@@ -922,6 +997,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       el.removeEventListener("pointerdown", down);
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerup", up);
+      el.removeEventListener("pointercancel", up);
       el.removeEventListener("wheel", wheel);
       scene.traverse((o) => {
         if (o instanceof THREE.Mesh || o instanceof THREE.Points) {
