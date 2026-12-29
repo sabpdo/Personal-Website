@@ -31,7 +31,7 @@ export type Project = {
   gif?: string;
   presentation?: { title: string; embed: string; href: string };
   videos?: { title: string; embed: string }[];
-  motif: "whisk" | "camera" | "sliders" | "leaf" | "book" | "glasses" | "shield" | "invoice" | "frame";
+  motif: "whisk" | "camera" | "sliders" | "leaf" | "book" | "glasses" | "shield" | "invoice" | "frame" | "code";
 };
 
 export const featured: Project[] = [
@@ -78,9 +78,7 @@ export const featured: Project[] = [
     live: "https://sabrina-lightroom.vercel.app",
     github: "https://github.com/sabpdo/photo-editor",
     shots: [
-      { src: "/projects/lightroom-1.svg", alt: "Darkroom photo editor with histogram and sliders" },
-      { src: "/projects/lightroom-3.svg", alt: "Darkroom cull view with photo grid" },
-      { src: "/projects/lightroom-2.svg", alt: "Darkroom sign-in screen" },
+      { src: "/projects/lightroom-1.svg", alt: "Darkroom photo editor with Weathering the Storm, a Hawaii photograph by Sabrina Do" },
     ],
     motif: "sliders",
     why: "I wanted to cull and edit in my browser. I also wanted to publish straight to my photography site. I did not want a desktop app in between.",
@@ -96,7 +94,7 @@ export const earlier: Project[] = [
     name: "Fitz",
     description: "Post your outfit, get AI style ideas from your own closet, and see what your friends are wearing.",
     badge: "TreeHacks",
-    tags: ["Hackathon", "AI"],
+    tags: ["React", "TypeScript", "Vite", "Supabase", "OpenAI"],
     live: "https://fitzz-ai.vercel.app",
     github: "https://github.com/sabpdo/Treehacks-Fitz",
     shots: [{ src: "/projects/fitz-1.svg", alt: "Fitz home page" }],
@@ -132,11 +130,11 @@ export const earlier: Project[] = [
     gif: "/projects/scroll-glasses.svg",
     name: "Glasses Inventory",
     description: "Staff scan glasses to keep track of what's in stock.",
-    badge: "Built for my dad's office",
+    badge: "Built for Pacific Eye Care",
     tags: ["Next.js", "TypeScript", "Prisma", "Neon", "Tailwind CSS"],
     live: "https://md-glasses-inventory.vercel.app",
     github: "https://github.com/sabpdo/GlassesInventory",
-    shots: [{ src: "/projects/glasses-1.svg", alt: "Glasses Inventory sign in" }],
+    shots: [{ src: "/projects/glasses-1.svg", alt: "Glasses Inventory stock list with sample frames" }],
     motif: "glasses",
   },
   {
@@ -150,9 +148,11 @@ export const earlier: Project[] = [
     github: "https://github.com/sabpdo/Podiguard",
     links: [
       { label: "Khalifa–MIT Healthcare Innovation", href: "https://www.ku.ac.ae/khalifa-university-and-mit-host-joint-healthcare-innovation-program-with-32-uae-and-us-students" },
-      { label: "IAP in Abu Dhabi", href: "https://www.linkedin.com/in/nevanhanumara" },
     ],
-    shots: [{ src: "/projects/podiguard-1.svg", alt: "PodiGuard sign in" }],
+    shots: [
+      { src: "/projects/podiguard-1.svg", alt: "PodiGuard home screen with sample data" },
+      { src: "/projects/podiguard-2.svg", alt: "PodiGuard progress chart with sample data" },
+    ],
     presentation: {
       title: "PodiGuard Demo Presentation",
       embed: "https://docs.google.com/presentation/d/1pRRO5czqYNnn3SQlb4WPfBWsfF_fimONkC6FBTZNoKY/embed?start=false&loop=false&delayms=3000",
@@ -165,7 +165,7 @@ export const earlier: Project[] = [
     ],
     motif: "shield",
     why: "I built PodiGuard in Abu Dhabi during the two week Khalifa University and MIT Healthcare Innovation Program over IAP. Diabetic foot ulcers need steady photo records. At home, patients do not have a clinician framing each shot.",
-    hardest: "I had to help a patient take a usable wound photo. Position, distance, and light all matter. I used real time detection in the browser. It works in English and Arabic. The photos become a progress timeline a clinician can trust.",
+    hardest: "I had to help a patient take a usable wound photo. Position, distance, and light all matter. I used real time detection in the browser. It works in English and Arabic. The photos become a progress timeline a clinician can review.",
     next: "A clinician should review the wound analysis before any real patient uses it.",
   },
   {
@@ -184,7 +184,7 @@ export const earlier: Project[] = [
     slug: "leftover-love",
     name: "Leftover Love",
     description: "A food-sharing app that helps people give extra food to each other instead of throwing it out.",
-    badge: "Class project",
+    badge: "Software Design 6.1040",
     tags: ["Vue.js", "Express", "MongoDB"],
     motif: "leaf",
   },
@@ -205,9 +205,9 @@ export const earlier: Project[] = [
   {
     slug: "decaf-compiler",
     name: "Decaf Compiler",
-    description: "Compiler for the Decaf programming language.",
+    description: "A compiler I built in TypeScript for MIT's compilers class. It translates programs written in Decaf, a small teaching language.",
     tags: ["TypeScript", "Compiler Design"],
-    motif: "invoice",
+    motif: "code",
   },
   {
     slug: "triangle-completion",
@@ -229,6 +229,100 @@ export const earlier: Project[] = [
     links: [{ label: "Devpost", href: "https://devpost.com/software/schill-the-sound-of-high-school" }],
     shots: [{ src: "https://opengraph.githubassets.com/1/sabpdo/Schill-The-Sound-of-High-School", alt: "Schill on GitHub" }],
     motif: "book",
+  },
+  {
+    slug: "plume",
+    name: "Plume",
+    description: "HackMIT's platform for project submission, exposition scheduling, judging, and rank aggregation. I built the control page.",
+    badge: "HackMIT",
+    tags: ["React", "Flask", "TypeScript"],
+    github: "https://github.com/techx/plume",
+    links: [{ label: "My PR: Control Page", href: "https://github.com/techx/plume/pull/38" }],
+    motif: "frame",
+  },
+  {
+    slug: "qstack",
+    name: "QStack",
+    description: "HackMIT's mentor and help queue. I worked on the admin and tickets pages, auth, sounds, mentor notes, and response-time stats across eight merged PRs.",
+    badge: "HackMIT",
+    tags: ["React", "Flask", "TypeScript"],
+    github: "https://github.com/techx/qstack",
+    links: [{ label: "My PRs", href: "https://github.com/techx/qstack/pulls?q=is%3Apr+author%3Asabpdo" }],
+    motif: "frame",
+  },
+  {
+    slug: "pigeon",
+    name: "Pigeon",
+    description: "HackMIT's RAG email assistant, plus a Chrome extension that drafts replies in Gmail and Outlook. I added unread-email handling, Outlook support, and UI work.",
+    badge: "HackMIT",
+    tags: ["React", "Flask", "RAG", "Chrome Extension"],
+    github: "https://github.com/techx/pigeon",
+    links: [
+      { label: "Extension repo", href: "https://github.com/techx/pigeon-extension" },
+      { label: "My PRs", href: "https://github.com/search?q=author%3Asabpdo+org%3Atechx+pigeon&type=pullrequests" },
+    ],
+    motif: "frame",
+  },
+  {
+    slug: "feather",
+    name: "Feather",
+    description: "Registration, application, check-in, and team formation for HackMIT and Blueprint. I fixed the admin users view.",
+    badge: "HackMIT",
+    tags: ["React", "Flask", "PostgreSQL"],
+    github: "https://github.com/techx/feather",
+    links: [{ label: "My PR", href: "https://github.com/techx/feather/pull/135" }],
+    motif: "frame",
+  },
+  {
+    slug: "hackmit-dayof",
+    name: "HackMIT DayOf",
+    description: "The day-of guide hackers use for schedule, prizes, speakers, and maps. I built the FAQ section for HackMIT 2024 and the schedule for Blueprint 2025.",
+    badge: "HackMIT",
+    tags: ["React", "Vite"],
+    github: "https://github.com/techx/hackmit-2024-dayof",
+    links: [
+      { label: "HackMIT 2024 PR", href: "https://github.com/techx/hackmit-2024-dayof/pull/9" },
+      { label: "Blueprint 2025 PR", href: "https://github.com/techx/blueprint-dayof-2025/pull/1" },
+    ],
+    motif: "frame",
+  },
+  {
+    slug: "blueprint-splash",
+    name: "Blueprint Website",
+    description: "MIT Blueprint's site. I built the About page and fixed and extended the navigation bar.",
+    badge: "HackMIT",
+    tags: ["React"],
+    github: "https://github.com/techx/blueprint-2024-splash",
+    links: [{ label: "My PRs", href: "https://github.com/techx/blueprint-2024-splash/pulls?q=is%3Apr+author%3Asabpdo" }],
+    motif: "frame",
+  },
+  {
+    slug: "women-in-eecs-website",
+    name: "Women in EECS Website",
+    description: "MIT Women in EECS's primary website. I updated the events.",
+    badge: "MIT Women in EECS",
+    tags: ["HTML", "CSS", "JavaScript"],
+    github: "https://github.com/womenineecs/womenineecs.github.io",
+    links: [{ label: "My PR", href: "https://github.com/womenineecs/womenineecs.github.io/pull/5" }],
+    motif: "book",
+  },
+  {
+    slug: "palimpzest",
+    name: "Palimpzest",
+    description: "A system for AI-powered analytics with declarative query processing. I worked on the UI and stratified sampling.",
+    badge: "MIT Database Group",
+    tags: ["Python", "Databases", "LLMs"],
+    github: "https://github.com/mitdbg/palimpzest",
+    links: [{ label: "My PR", href: "https://github.com/mitdbg/palimpzest/pull/302" }],
+    motif: "frame",
+  },
+  {
+    slug: "godb",
+    name: "GoDB",
+    description: "A database system built in Go for MIT's 6.5830 database systems labs.",
+    badge: "MIT 6.5830",
+    tags: ["Go", "Databases"],
+    motif: "frame",
   },
   {
     slug: "3d-portfolio",

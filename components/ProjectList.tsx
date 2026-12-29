@@ -1,7 +1,22 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { stripPhotos, type Project } from "@/lib/content";
-import { Motif } from "@/components/Drawings";
+import { CodeSample, Motif } from "@/components/Drawings";
+
+// Cursor-preview constants — tune here; they apply to every project row,
+// grid cards and the smaller "more" text rows alike.
+const PREVIEW_MAX_WIDTH_PX = 760; // preview width cap
+const PREVIEW_WIDTH_VW = 54; // preview width as % of viewport, under the cap
+const PREVIEW_ASPECT_RATIO = "16 / 10";
+const PREVIEW_OFFSET_X_PX = 40; // preview center sits this far right of the cursor
+const PREVIEW_OFFSET_Y_PX = -30; // preview center sits this far above the cursor
+const PREVIEW_EDGE_MARGIN_PX = 12; // keep preview this far inside the viewport sides
+const PREVIEW_VERTICAL_CLAMP_PX = 200; // keep preview center this far from top/bottom
+const PREVIEW_SMOOTHING_TAU_MS = 95; // follow lag: larger = floatier
+const PREVIEW_TILT_MAX_DEG = 2.5; // velocity tilt cap
+const PREVIEW_TILT_PER_PX = 0.02; // tilt degrees per px of horizontal lag
+const PREVIEW_TILT_TAU_MS = 140; // tilt smoothing lag
+const OPEN_PILL_LABEL = "Open"; // rendered uppercase by CSS
 
 // Preview art: a strong editorial tile on every row — real photograph for
 // Photography, deep color + typography + motif otherwise — so the floating
@@ -60,7 +75,7 @@ function PreviewArt({ p, i, playing = false }: { p: Project; i: number; playing?
         <span className="preview-top">
           <span>{p.tags.slice(0, 2).join(" · ")}</span>
         </span>
-        <Motif name={p.motif} className="preview-motif" />
+        {p.slug === "decaf-compiler" ? <CodeSample /> : <Motif name={p.motif} className="preview-motif" />}
         <span>
           <span className="preview-name" style={{ display: "block" }}>{p.name}</span>
         </span>
@@ -91,18 +106,18 @@ export default function ProjectList({ projects, startIndex = 0, variant = "grid"
       const dt = Math.min(50, now - last);
       last = now;
       // Same feel at 60Hz and 120Hz: exponential approach by elapsed time.
-      const k = reduced ? 1 : 1 - Math.exp(-dt / 95);
+      const k = reduced ? 1 : 1 - Math.exp(-dt / PREVIEW_SMOOTHING_TAU_MS);
       const dx = s.tx - s.x;
       s.x += dx * k;
       s.y += (s.ty - s.y) * k;
-      const rotGoal = Math.max(-2.5, Math.min(2.5, dx * 0.02));
-      s.rot += (rotGoal - s.rot) * (reduced ? 1 : 1 - Math.exp(-dt / 140));
+      const rotGoal = Math.max(-PREVIEW_TILT_MAX_DEG, Math.min(PREVIEW_TILT_MAX_DEG, dx * PREVIEW_TILT_PER_PX));
+      s.rot += (rotGoal - s.rot) * (reduced ? 1 : 1 - Math.exp(-dt / PREVIEW_TILT_TAU_MS));
       const rot = s.rot;
       if (previewRef.current) {
         // Keep the preview on-screen when hovering rows near an edge.
-        const halfW = Math.min(760, window.innerWidth * 0.54) / 2 + 12;
-        const cx = Math.max(halfW, Math.min(window.innerWidth - halfW, s.x + 40));
-        const cy = Math.max(200, Math.min(window.innerHeight - 200, s.y - 30));
+        const halfW = Math.min(PREVIEW_MAX_WIDTH_PX, window.innerWidth * (PREVIEW_WIDTH_VW / 100)) / 2 + PREVIEW_EDGE_MARGIN_PX;
+        const cx = Math.max(halfW, Math.min(window.innerWidth - halfW, s.x + PREVIEW_OFFSET_X_PX));
+        const cy = Math.max(PREVIEW_VERTICAL_CLAMP_PX, Math.min(window.innerHeight - PREVIEW_VERTICAL_CLAMP_PX, s.y + PREVIEW_OFFSET_Y_PX));
         previewRef.current.style.transform =
           `translate3d(${cx}px, ${cy}px, 0) translate(-50%, -54%) rotate(${rot}deg)`;
         if (openRef.current) {
@@ -203,13 +218,14 @@ export default function ProjectList({ projects, startIndex = 0, variant = "grid"
       <div
         ref={previewRef}
         className={`cursor-preview${hover !== null ? " is-visible" : ""}`}
+        style={{ width: `min(${PREVIEW_MAX_WIDTH_PX}px, ${PREVIEW_WIDTH_VW}vw)`, aspectRatio: PREVIEW_ASPECT_RATIO }}
         aria-hidden="true"
       >
         {(hover ?? lastHover) !== null && (
           <PreviewArt p={projects[(hover ?? lastHover) as number]} i={startIndex + ((hover ?? lastHover) as number)} playing />
         )}
       </div>
-      <div ref={openRef} className={`open-pill${hover !== null ? " is-visible" : ""}`} aria-hidden="true">Open</div>
+      <div ref={openRef} className={`open-pill${hover !== null ? " is-visible" : ""}`} aria-hidden="true">{OPEN_PILL_LABEL}</div>
     </div>
   );
 }

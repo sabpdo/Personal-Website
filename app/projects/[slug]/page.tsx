@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { allProjects, projectBySlug, stripPhotos } from "@/lib/content";
-import { Arrow, Motif } from "@/components/Drawings";
+import { Arrow, CodeSample, Motif } from "@/components/Drawings";
 import SiteNav, { SiteFooter } from "@/components/SiteNav";
 
 export function generateStaticParams() {
@@ -89,7 +89,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         ) : null}
 
         {p.shots?.length ? (
-          <div className="project-page-shots">
+          <div className={`project-page-shots${p.shots.length === 1 ? " is-single" : ""}`}>
             {p.shots.map((shot) => (
               <figure key={shot.src} className="project-page-shot">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -112,7 +112,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           </div>
         ) : (
           <div className={`project-page-tile tile-${idx % 4}`} aria-hidden="true">
-            <Motif name={p.motif} />
+            {p.slug === "decaf-compiler" ? <CodeSample /> : <Motif name={p.motif} />}
           </div>
         )}
 

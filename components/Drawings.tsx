@@ -63,7 +63,36 @@ const motifs: Record<string, React.ReactNode> = {
       <path d="M7 34 l11 -9 l8 6 l6 -4 l9 7" />
     </>
   ),
+  code: (
+    <>
+      <path d="M16 13 L7 24 l9 11" />
+      <path d="M32 13 l9 11 l-9 11" />
+      <path d="M27 9 l-6 30" />
+    </>
+  ),
 };
+
+// Typographic code tile for the Decaf compiler — a generic sample snippet,
+// labeled as such, in place of an icon.
+export function CodeSample({ className = "" }: { className?: string }) {
+  return (
+    <span className={`code-sample ${className}`}>
+      <span className="code-sample-head">
+        <span>sample.decaf</span>
+        <span>Sample</span>
+      </span>
+      <code>
+        <span><i>void</i> main() {"{"}</span>
+        <span>{"  "}<i>int</i> total = 0;</span>
+        <span>{"  "}<i>for</i> (i = 0; i &lt; 10; i++) {"{"}</span>
+        <span>{"    "}total += i;</span>
+        <span>{"  }"}</span>
+        <span>{"  "}print(total);</span>
+        <span>{"}"}</span>
+      </code>
+    </span>
+  );
+}
 
 export function Motif({ name, className = "" }: { name: string; className?: string }) {
   return (
