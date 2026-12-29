@@ -510,11 +510,6 @@ a:hover .arrow, .btn:hover .arrow { transform: translateX(4px); }
 }
 .darkroom-enter:hover:not(:disabled) { background: #e0654a; border-color: #e0654a; color: #fff7ea; }
 .darkroom-enter:disabled { opacity: 0.55; cursor: wait; }
-.darkroom-sound-toggle {
-  min-height: 54px; padding: 0 22px; background: transparent; color: #f3ead9;
-  border: 1px solid rgba(232,220,194,0.45); font: inherit; font-size: 0.95rem; cursor: pointer;
-}
-.darkroom-sound-toggle:hover, .darkroom-sound-toggle.is-on { background: rgba(232,220,194,0.16); }
 .darkroom-tip {
   position: fixed; z-index: 9; pointer-events: none; transform: translate(-50%, -160%);
   background: rgba(16,12,9,0.88); color: #f3ead9; border: 1px solid rgba(224,101,74,0.65);
@@ -606,7 +601,6 @@ a:hover .arrow, .btn:hover .arrow { transform: translateX(4px); }
 @media (max-width: 700px) {
   .darkroom-bar { gap: 6px; padding: 10px 8px; }
   .darkroom-bar button { padding: 0 8px; font-size: 0.85rem; }
-  .darkroom-sound { flex: none; }
   .darkroom-views { min-width: 0; }
 }
 

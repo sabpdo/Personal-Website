@@ -84,7 +84,6 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
   cbRef.current = { onContact, onFail };
   const mountRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<View>("room");
-  const audioRef = useRef<{ ctx: AudioContext; gain: GainNode; timer: number } | null>(null);
   const flyRef = useRef<((pos: [number, number, number], tgt: [number, number, number]) => void) | null>(null);
   const detailScreenRef = useRef<((p: Project | null, at?: THREE.Vector3) => void) | null>(null);
   const panRef = useRef<((dx: number, dz: number) => void) | null>(null);
@@ -94,7 +93,6 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
   const [entered, setEntered] = useState(false);
   const [detail, setDetail] = useState<Detail | null>(null);
   const [panel, setPanel] = useState<null | "about" | "resume">(null);
-  const [sound, setSound] = useState(false);
   const [tip, setTip] = useState<{ label: string; x: number; y: number } | null>(null);
 
   useEffect(() => { viewRef.current = view; }, [view]);
@@ -1085,36 +1083,6 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const toggleSound = () => {
-    if (!audioRef.current) {
-      const ctx = new AudioContext();
-      const gain = ctx.createGain(); gain.gain.value = 0;
-      const buf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
-      const d = buf.getChannelData(0); let last = 0;
-      for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; d[i] = last * 3; }
-      const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
-      const filter = ctx.createBiquadFilter(); filter.type = "lowpass"; filter.frequency.value = 320;
-      src.connect(filter).connect(gain).connect(ctx.destination); src.start();
-      audioRef.current = { ctx, gain, timer: 0 };
-    }
-    const a = audioRef.current;
-    void a.ctx.resume();
-    const next = !sound;
-    a.gain.gain.linearRampToValueAtTime(next ? 0.032 : 0, a.ctx.currentTime + 0.6);
-    window.clearInterval(a.timer);
-    if (next) {
-      // soft timer tick, once a second
-      a.timer = window.setInterval(() => {
-        const o = a.ctx.createOscillator(); const g = a.ctx.createGain();
-        o.type = "sine"; o.frequency.value = 1900;
-        g.gain.setValueAtTime(0.012, a.ctx.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.0001, a.ctx.currentTime + 0.045);
-        o.connect(g).connect(a.ctx.destination); o.start(); o.stop(a.ctx.currentTime + 0.05);
-      }, 1000);
-    }
-    setSound(next);
-  };
-
   const enter = () => {
     sessionStorage.setItem("darkroom-entered", "1");
     setEntered(true);
@@ -1142,9 +1110,6 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
             <div className="darkroom-start-actions">
               <button type="button" className="darkroom-enter" onClick={enter} disabled={!ready}>
                 {ready ? "Enter" : "Loading"}
-              </button>
-              <button type="button" className={`darkroom-sound-toggle${sound ? " is-on" : ""}`} onClick={toggleSound} aria-pressed={sound}>
-                Sound {sound ? "on" : "off"}
               </button>
             </div>
           </div>
@@ -1216,9 +1181,6 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
             ))}
           </div>
           <span className="darkroom-hint" aria-hidden="true">Outlined objects are clickable · Drag · X reset</span>
-          <button type="button" className={`darkroom-sound${sound ? " is-on" : ""}`} onClick={toggleSound} aria-pressed={sound}>
-            Sound {sound ? "on" : "off"}
-          </button>
         </div>
       )}
     </div>
