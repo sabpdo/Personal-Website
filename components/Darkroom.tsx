@@ -15,7 +15,7 @@ const VIEWS: Record<View, { pos: [number, number, number]; tgt: [number, number,
   running: { pos: [2.45, 2.25, 0.55], tgt: [5.08, 2.2, 0.55], label: "Running" },
 };
 
-type Detail = { title: string; desc: string; live?: string; github?: string; note?: string; img?: string };
+type Detail = { title: string; desc: string; live?: string; github?: string; note?: string; img?: string; lists?: { heading: string; items: string[] }[] };
 
 function canvasTex(w: number, h: number, draw: (x: CanvasRenderingContext2D) => void) {
   // Supersample 2x so paper/resume text stays sharp at phone pixel ratios.
@@ -659,22 +659,27 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       x.fillText("easy miles, goal pace, long run Sundays", 58, 282);
       // previous / upcoming race lists
       const raceList = (lx: number, heading: string, races: string[]) => {
-        x.fillStyle = "#ffe2bd"; x.textAlign = "left";
-        x.font = "700 31px Arial"; x.fillText(heading, lx, 356);
-        x.fillStyle = "#f3ead9"; x.font = "500 30px Arial";
-        races.forEach((race, i) => x.fillText(`- ${race}`, lx, 404 + i * 44));
+        x.fillStyle = "rgba(243,234,217,.94)";
+        x.beginPath(); x.roundRect(lx - 18, 316, 452, 218, 14); x.fill();
+        x.fillStyle = "#8a3b26"; x.textAlign = "left";
+        x.font = "700 29px Arial"; x.fillText(heading.toUpperCase(), lx, 358);
+        x.strokeStyle = "rgba(49,81,63,.35)"; x.lineWidth = 2;
+        x.beginPath(); x.moveTo(lx, 374); x.lineTo(lx + 416, 374); x.stroke();
+        x.fillStyle = "#1d2b22"; x.font = "500 29px Arial";
+        races.forEach((race, i) => {
+          x.fillStyle = "#31513f"; x.beginPath(); x.arc(lx + 8, 404 + i * 42, 6, 0, Math.PI * 2); x.fill();
+          x.fillStyle = "#1d2b22"; x.fillText(race, lx + 28, 414 + i * 42);
+        });
       };
       raceList(58, "Previous races", [
         "Boston 10K for Women",
         "Cambridge Half Marathon",
         "Boston Run to Remember",
       ]);
-      raceList(592, "Upcoming races", [
+      raceList(572, "Upcoming races", [
         "Fred Lebow",
         "United Half · Mar 2027",
       ]);
-      x.strokeStyle = "rgba(243,234,217,.35)"; x.lineWidth = 3;
-      x.beginPath(); x.moveTo(560, 326); x.lineTo(560, 512); x.stroke();
       // race bibs
       const bib = (bx: number, by: number, num: string, col: string, rot: number) => {
         x.save(); x.translate(bx, by); x.rotate(rot);
@@ -910,7 +915,11 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
         detailScreenRef.current?.(null);
         setDetail({
           title: "Running",
-          desc: "Half marathon chip time: 1:54:47. Previous races: Boston 10K for Women, Cambridge Half Marathon, Boston Run to Remember. Upcoming: Fred Lebow and United Half in March 2027.",
+          desc: "Half marathon chip time 1:54:47.",
+          lists: [
+            { heading: "Previous races", items: ["Boston 10K for Women", "Cambridge Half Marathon", "Boston Run to Remember"] },
+            { heading: "Upcoming races", items: ["Fred Lebow", "United Half · Mar 2027"] },
+          ],
         });
       } else if (d.action === "prints") {
         detailScreenRef.current?.(null);
@@ -1248,6 +1257,16 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
           <div className="darkroom-detail-text">
             <h2>{detail.title}</h2>
             <p>{detail.desc}</p>
+            {detail.lists && (
+              <div className="detail-lists">
+                {detail.lists.map((list) => (
+                  <section key={list.heading}>
+                    <h3>{list.heading}</h3>
+                    <ul>{list.items.map((item) => <li key={item}>{item}</li>)}</ul>
+                  </section>
+                ))}
+              </div>
+            )}
           </div>
           <div className="darkroom-detail-actions">
             {detail.live && <a className="btn btn-solid btn-small" href={detail.live} target="_blank" rel="noreferrer">Visit <Arrow /></a>}

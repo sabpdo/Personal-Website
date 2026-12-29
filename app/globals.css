@@ -958,3 +958,10 @@ a:hover .arrow, .btn:hover .arrow { transform: translateX(4px); }
 .open-pill.is-visible { opacity: 1; }
 @media (hover: none) { .open-pill { display: none; } .project-card { cursor: pointer; } }
 .cursor-preview .preview-photo img { image-rendering: auto; }
+
+.detail-lists { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 18px; text-align: left; }
+.detail-lists h3 { font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: #ffe2bd; margin-bottom: 8px; }
+.detail-lists ul { list-style: none; display: grid; gap: 6px; }
+.detail-lists li { color: rgba(243,234,217,0.88); padding-left: 16px; position: relative; }
+.detail-lists li::before { content: ""; position: absolute; left: 0; top: 0.55em; width: 6px; height: 6px; border-radius: 50%; background: #ffe2bd; }
+@media (max-width: 560px) { .detail-lists { grid-template-columns: 1fr; gap: 14px; } }
