@@ -31,7 +31,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         <p><Link href="/projects" className="home-more">All projects</Link></p>
         <header className="project-page-head">
           <h1>{p.name}</h1>
-          <p className="project-page-desc">{p.description}</p>
+          <p className="project-page-desc">{p.longDescription ?? p.description}</p>
           <p className="project-page-tags">{p.tags.join(" · ")}</p>
           <div className="detail-links">
             {p.live && (
@@ -78,7 +78,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               {p.videos.map((video) => (
                 <figure key={video.embed} className="project-video">
                   <div className="project-embed">
-                    <iframe src={video.embed} title={`${p.name} — ${video.title}`} loading="lazy" allow="autoplay; fullscreen" allowFullScreen />
+                    <iframe src={video.embed} title={`${p.name} — ${video.title}`} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
                   </div>
                   <figcaption>{video.title}</figcaption>
                 </figure>

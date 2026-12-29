@@ -17,6 +17,7 @@ export type Project = {
   slug: string;
   name: string;
   description: string;
+  longDescription?: string;
   tags: string[];
   live?: string;
   github?: string;
@@ -38,7 +39,9 @@ export const featured: Project[] = [
     gif: "/projects/scroll-baking.svg",
     name: "Baking Hub",
     description:
-      "Saves recipes from Instagram and the web in one place, and checks them against my pantry.",
+      "Turns recipes from Reels and the web into clear steps you can bake from.",
+    longDescription:
+      "Ever find a great recipe on Reels, then have to keep pausing the video to follow it? I built Baking Hub to fix that. It turns recipes from Instagram and the web into clear ingredients and steps, all in one place. You can save favorites, make a cookbook, and bake step by step with built-in timers.",
     tags: ["Next.js", "TypeScript", "Neon"],
     live: "https://baking-inspiration-board.vercel.app",
     github: "https://github.com/sabpdo/baking-inspiration-board",
@@ -55,7 +58,7 @@ export const featured: Project[] = [
     gif: "/projects/scroll-photography.svg",
     name: "Photography Portfolio",
     description:
-      "My travel, landscape and portrait photos.",
+      "My travel, landscape and portrait photos, on a site I built to replace my Wix template.",
     tags: ["Next.js", "TypeScript", "Neon", "Blob"],
     live: "https://sabrina-photography.vercel.app",
     github: "https://github.com/sabpdo/sabrina-photography",
@@ -69,7 +72,7 @@ export const featured: Project[] = [
     gif: "/projects/scroll-darkroom.svg",
     name: "Darkroom",
     description:
-      "Edit and cull photos in the browser.",
+      "A photo editor that runs in your browser. I use it to sort, edit and publish photos straight to my photography site.",
     tags: ["Next.js", "TypeScript", "Canvas", "Neon"],
     live: "https://sabrina-lightroom.vercel.app",
     github: "https://github.com/sabpdo/photo-editor",
@@ -90,7 +93,7 @@ export const earlier: Project[] = [
     slug: "fitz",
     gif: "/projects/scroll-fitz.svg",
     name: "Fitz",
-    description: "AI fashion social platform, built at TreeHacks.",
+    description: "Post your outfit, get AI style ideas from your own closet, and see what your friends are wearing. Built at TreeHacks.",
     tags: ["Hackathon", "AI"],
     live: "https://fitzz-ai.vercel.app",
     github: "https://github.com/sabpdo/Treehacks-Fitz",
@@ -104,7 +107,7 @@ export const earlier: Project[] = [
     gif: "/projects/scroll-golden.svg",
     name: "Golden Book",
     description:
-      "Social media for older adults, built to fight isolation. It has messaging, a community board, habit tracking, and privacy controls. It has an app and an official site.",
+      "Most social apps assume you grew up with them. Golden Book is made for older adults, with messaging, a community board, and privacy settings that are easy to understand.",
     tags: ["Vue.js", "Express", "MongoDB"],
     live: "https://golden-book-sabrina-dos-projects.vercel.app",
     github: "https://github.com/sabpdo/GoldenBook",
@@ -126,7 +129,7 @@ export const earlier: Project[] = [
     slug: "glasses-inventory",
     gif: "/projects/scroll-glasses.svg",
     name: "Glasses Inventory",
-    description: "Inventory tracker for glasses.",
+    description: "An inventory app I built for my dad's office. Staff scan glasses to keep track of what's in stock.",
     tags: ["Next.js", "TypeScript", "Prisma", "Neon", "Tailwind CSS"],
     live: "https://md-glasses-inventory.vercel.app",
     github: "https://github.com/sabpdo/GlassesInventory",
@@ -137,7 +140,7 @@ export const earlier: Project[] = [
     slug: "podiguard",
     gif: "/projects/scroll-podiguard.svg",
     name: "PodiGuard",
-    description: "Tracks foot ulcer healing with photos.",
+    description: "Helps people with diabetic foot ulcers track healing from home. It guides them to take a clear photo, in English or Arabic, and shows their progress over time.",
     tags: ["Next.js", "TypeScript", "Supabase", "TensorFlow.js", "Tailwind CSS"],
     live: "https://podiguard.vercel.app",
     github: "https://github.com/sabpdo/Podiguard",
@@ -165,7 +168,7 @@ export const earlier: Project[] = [
     slug: "wi-eecs-invoice",
     gif: "/projects/scroll-wieecs.svg",
     name: "WiEECS Invoice",
-    description: "Invoice tool built for Women in EECS.",
+    description: "Creates sponsor invoices for MIT Women in EECS. Pick a tier and it fills in the price and benefits.",
     tags: ["HTML", "CSS", "JavaScript"],
     live: "https://wieecs-invoice.vercel.app",
     github: "https://github.com/sabpdo/wieecs-invoice",
@@ -175,17 +178,20 @@ export const earlier: Project[] = [
   {
     slug: "leftover-love",
     name: "Leftover Love",
-    description: "Food waste reduction platform; hackathon winner.",
+    description: "A food-sharing app that helps people give extra food to each other instead of throwing it out. Built for a class.",
     tags: ["Vue.js", "Express", "MongoDB"],
     motif: "leaf",
   },
   {
     slug: "eco-calc",
     name: "Eco-Calc",
-    description: "Carbon and water-use calculators for sustainable living. Best website made with Qoom at HackTable.",
+    description: "Estimates your carbon footprint and water use. Won Best Web App with Qoom at HackTable.",
     tags: ["HTML", "CSS", "JavaScript"],
     github: "https://github.com/sabpdo/Eco-Calc",
     links: [{ label: "Devpost", href: "https://devpost.com/software/eco-calc" }],
+    videos: [
+      { title: "Demo", embed: "https://www.youtube.com/embed/bdru0v1pXVs" },
+    ],
     shots: [{ src: "https://opengraph.githubassets.com/1/sabpdo/Eco-Calc", alt: "Eco-Calc on GitHub" }],
     motif: "leaf",
   },
@@ -199,7 +205,7 @@ export const earlier: Project[] = [
   {
     slug: "triangle-completion",
     name: "Triangle Completion",
-    description: "VR homing task for spatial navigation research, recoded in Unity with Blender objects.",
+    description: "A VR task for studying how people find their way back to where they started. Built in Unity for spatial navigation research.",
     tags: ["Unity", "C#", "VR"],
     github: "https://github.com/sabpdo/Unity-Triangle_Completion",
     shots: [{ src: "https://opengraph.githubassets.com/1/sabpdo/Unity-Triangle_Completion", alt: "Triangle Completion on GitHub" }],
@@ -208,7 +214,7 @@ export const earlier: Project[] = [
   {
     slug: "schill",
     name: "Schill: The Sound of High School",
-    description: "Lo-fi school ambience, Pomodoro timer, and sticky notes for studying. Honorable mention at HACKVH.",
+    description: "A study site with lo-fi school sounds, a Pomodoro timer and sticky notes. Honorable mention at HACKVH.",
     tags: ["HTML", "CSS", "JavaScript"],
     github: "https://github.com/sabpdo/Schill-The-Sound-of-High-School",
     links: [{ label: "Devpost", href: "https://devpost.com/software/schill-the-sound-of-high-school" }],
@@ -219,7 +225,7 @@ export const earlier: Project[] = [
     slug: "3d-portfolio",
     gif: "/projects/scroll-room3d.svg",
     name: "3D Portfolio",
-    description: "3D personal website.",
+    description: "My first portfolio: a 3D bedroom you can click around to learn about me.",
     tags: ["Three.js", "WebGL", "JavaScript"],
     live: "https://sabpdo.github.io",
     github: "https://github.com/sabpdo/sabpdo.github.io",
