@@ -241,35 +241,38 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
     safeGlow.position.y = -0.04; safeGroup.add(safeGlow);
 
     // ---- hotspot registry with glow ----
-    type Hot = { obj: THREE.Object3D; mats: THREE.MeshStandardMaterial[]; outline: THREE.LineBasicMaterial | null; phase: number; baseScale: number };
+    type Hot = { obj: THREE.Object3D; mats: { m: THREE.MeshStandardMaterial; base: number }[]; outlines: { mat: THREE.LineBasicMaterial; base: number }[]; phase: number; baseScale: number };
     const hotspots: THREE.Object3D[] = [];
     const hots: Hot[] = [];
     const tag = (o: THREE.Object3D, data: Record<string, unknown>, glowMats: THREE.MeshStandardMaterial[] = []) => {
       o.userData = { ...o.userData, ...data };
       hotspots.push(o);
       const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
-      const mats = glowMats.length ? glowMats : m && "emissive" in m ? [m] : [];
-      mats.forEach((mm) => {
-        // Glow through the object's own texture where it has one, so the
-        // paper/photo itself brightens instead of washing orange.
-        if (mm.map && !mm.emissiveMap) { mm.emissiveMap = mm.map; mm.emissive.setHex(0xffffff); }
-        else if (mm.emissive.getHex() === 0) mm.emissive.setHex(0xff5a38);
-      });
-      // The object itself glows: emissive pulse + a bright outline tracing
-      // its own edges (no floating marker dots).
-      let outline: THREE.LineBasicMaterial | null = null;
+      // Objects themselves stay normal: remember each material's own
+      // emissive level (a lit window, the enlarger easel) and never raise
+      // it. Clickable reads from the outline alone.
+      const rawMats = glowMats.length ? glowMats : m && "emissive" in m ? [m] : [];
+      const mats = rawMats.map((mm) => ({ m: mm, base: mm.emissiveIntensity }));
+      // Outline glow only: a bright edge line hugging the object plus a
+      // softer, slightly larger halo line around it (no marker dots, no
+      // emissive wash over the surface).
+      const outlines: { mat: THREE.LineBasicMaterial; base: number }[] = [];
       const mesh = o as THREE.Mesh;
       if (mesh.isMesh && mesh.geometry) {
-        outline = new THREE.LineBasicMaterial({
-          color: 0xffc38a, transparent: true, opacity: 0.95,
-          depthTest: false, blending: THREE.AdditiveBlending,
-        });
-        const edges = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 12), outline);
-        edges.scale.setScalar(1.06); edges.renderOrder = 6;
-        edges.raycast = () => undefined;
-        o.add(edges);
+        const edgeGeo = new THREE.EdgesGeometry(mesh.geometry, 12);
+        for (const [scale, opacity] of [[1.025, 1], [1.09, 0.55]] as const) {
+          const outline = new THREE.LineBasicMaterial({
+            color: 0xffc38a, transparent: true, opacity,
+            depthTest: false, blending: THREE.AdditiveBlending,
+          });
+          const edges = new THREE.LineSegments(edgeGeo, outline);
+          edges.scale.setScalar(scale); edges.renderOrder = 6;
+          edges.raycast = () => undefined;
+          o.add(edges);
+          outlines.push({ mat: outline, base: opacity });
+        }
       }
-      hots.push({ obj: o, mats, outline, phase: Math.random() * Math.PI * 2, baseScale: o.scale.x || 1 });
+      hots.push({ obj: o, mats, outlines, phase: Math.random() * Math.PI * 2, baseScale: o.scale.x || 1 });
     };
 
     // texture loading progress
@@ -857,17 +860,16 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       clampCam(camera.position); clampTgt(target);
       camera.lookAt(target);
 
-      // glow pulse / hover / tap flash
+      // outline pulse / hover / tap flash — surfaces never brighten
       const now = performance.now();
       for (const h of hots) {
         const isHover = hovered === h.obj;
         const isFlash = flashObj === h.obj && now < flashUntil;
-        const pulse = reduced ? 1.1 : 0.98 + 0.5 * (0.5 + 0.5 * Math.sin(t * 2.3 + h.phase));
-        const goal = isHover || isFlash ? 2.4 : pulse;
-        for (const m of h.mats) m.emissiveIntensity += (goal - m.emissiveIntensity) * 0.18;
-        if (h.outline) {
-          const oGoal = isHover || isFlash ? 1 : reduced ? 0.95 : 0.8 + 0.2 * (0.5 + 0.5 * Math.sin(t * 2.3 + h.phase));
-          h.outline.opacity += (oGoal - h.outline.opacity) * 0.18;
+        for (const { m, base } of h.mats) m.emissiveIntensity = base;
+        const breathe = reduced ? 1 : 0.82 + 0.18 * (0.5 + 0.5 * Math.sin(t * 2.3 + h.phase));
+        for (const o of h.outlines) {
+          const oGoal = Math.min(1, o.base * (isHover || isFlash ? 1.35 : breathe));
+          o.mat.opacity += (oGoal - o.mat.opacity) * 0.18;
         }
         const sGoal = h.baseScale * (isHover && !reduced ? 1.025 : 1);
         const s = h.obj.scale.x + (sGoal - h.obj.scale.x) * 0.16;
@@ -971,7 +973,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
   return (
     <div className="darkroom">
       <div ref={mountRef} className="darkroom-canvas" role="img"
-        aria-label="3D darkroom. The resume hangs center wall with project prints around it, photographs dry on a line to the left, and a door on the right opens contact. Drag to look around, click glowing objects to move closer." />
+        aria-label="3D darkroom. The resume hangs center wall with project prints around it, photographs dry on a line to the left, and a door on the right opens contact. Drag to look around, click outlined objects to move closer." />
       {tip && entered && (
         <div className="darkroom-tip" style={{ left: tip.x, top: tip.y }} aria-hidden="true">{tip.label}</div>
       )}
@@ -982,7 +984,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
             <h2>Sabrina Do</h2>
             <p className="darkroom-start-sub">Software Engineer at Meta · MIT · New York</p>
             <p className="darkroom-start-intro">
-              {profile.intro} Glowing objects in the room are clickable.
+              {profile.intro} Outlined objects in the room are clickable.
             </p>
             <div className="darkroom-progress" role="progressbar" aria-valuenow={ready ? Math.max(progress, 100) : progress} aria-valuemin={0} aria-valuemax={100} aria-label="Loading the darkroom">
               <i style={{ width: `${ready ? 100 : progress}%` }} />
@@ -1064,7 +1066,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
               </button>
             ))}
           </div>
-          <span className="darkroom-hint" aria-hidden="true">Glowing objects are clickable · Drag · X reset</span>
+          <span className="darkroom-hint" aria-hidden="true">Outlined objects are clickable · Drag · X reset</span>
           <button type="button" className={`darkroom-sound${sound ? " is-on" : ""}`} onClick={toggleSound} aria-pressed={sound}>
             Sound {sound ? "on" : "off"}
           </button>
