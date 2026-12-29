@@ -190,6 +190,7 @@ export default function ProjectList({ projects, startIndex = 0, variant = "grid"
             )}
             <span className="project-card-name">{p.name}</span>
             <span className="project-card-desc">{p.description}</span>
+            {p.badge && <span className="project-badge">{p.badge}</span>}
             <span className="project-card-tags">
               {p.note && <span className="row-note">{p.note}</span>}
               {p.tags.join(" · ")}

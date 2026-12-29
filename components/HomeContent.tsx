@@ -62,6 +62,7 @@ export default function HomeContent({ roomFallback = false }: { roomFallback?: b
                   </span>
                   <span className="home-project-name">{p.name}</span>
                   <span className="home-project-desc">{p.description}</span>
+                  {p.badge && <span className="project-badge">{p.badge}</span>}
                   <span className="home-project-tags">{p.tags.join(" · ")}</span>
                 </Link>
               );

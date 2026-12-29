@@ -31,6 +31,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         <p><Link href="/projects" className="home-more">All projects</Link></p>
         <header className="project-page-head">
           <h1>{p.name}</h1>
+          {p.badge && <p><span className="project-badge">{p.badge}</span></p>}
           <p className="project-page-desc">{p.longDescription ?? p.description}</p>
           <p className="project-page-tags">{p.tags.join(" · ")}</p>
           <div className="detail-links">

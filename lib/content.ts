@@ -18,6 +18,7 @@ export type Project = {
   name: string;
   description: string;
   longDescription?: string;
+  badge?: string;
   tags: string[];
   live?: string;
   github?: string;
@@ -93,7 +94,8 @@ export const earlier: Project[] = [
     slug: "fitz",
     gif: "/projects/scroll-fitz.svg",
     name: "Fitz",
-    description: "Post your outfit, get AI style ideas from your own closet, and see what your friends are wearing. Built at TreeHacks.",
+    description: "Post your outfit, get AI style ideas from your own closet, and see what your friends are wearing.",
+    badge: "TreeHacks",
     tags: ["Hackathon", "AI"],
     live: "https://fitzz-ai.vercel.app",
     github: "https://github.com/sabpdo/Treehacks-Fitz",
@@ -129,7 +131,8 @@ export const earlier: Project[] = [
     slug: "glasses-inventory",
     gif: "/projects/scroll-glasses.svg",
     name: "Glasses Inventory",
-    description: "An inventory app I built for my dad's office. Staff scan glasses to keep track of what's in stock.",
+    description: "Staff scan glasses to keep track of what's in stock.",
+    badge: "Built for my dad's office",
     tags: ["Next.js", "TypeScript", "Prisma", "Neon", "Tailwind CSS"],
     live: "https://md-glasses-inventory.vercel.app",
     github: "https://github.com/sabpdo/GlassesInventory",
@@ -141,6 +144,7 @@ export const earlier: Project[] = [
     gif: "/projects/scroll-podiguard.svg",
     name: "PodiGuard",
     description: "Helps people with diabetic foot ulcers track healing from home. It guides them to take a clear photo, in English or Arabic, and shows their progress over time.",
+    badge: "Khalifa–MIT · IAP Abu Dhabi",
     tags: ["Next.js", "TypeScript", "Supabase", "TensorFlow.js", "Tailwind CSS"],
     live: "https://podiguard.vercel.app",
     github: "https://github.com/sabpdo/Podiguard",
@@ -168,7 +172,8 @@ export const earlier: Project[] = [
     slug: "wi-eecs-invoice",
     gif: "/projects/scroll-wieecs.svg",
     name: "WiEECS Invoice",
-    description: "Creates sponsor invoices for MIT Women in EECS. Pick a tier and it fills in the price and benefits.",
+    description: "Creates sponsor invoices. Pick a tier and it fills in the price and benefits.",
+    badge: "MIT Women in EECS",
     tags: ["HTML", "CSS", "JavaScript"],
     live: "https://wieecs-invoice.vercel.app",
     github: "https://github.com/sabpdo/wieecs-invoice",
@@ -178,14 +183,16 @@ export const earlier: Project[] = [
   {
     slug: "leftover-love",
     name: "Leftover Love",
-    description: "A food-sharing app that helps people give extra food to each other instead of throwing it out. Built for a class.",
+    description: "A food-sharing app that helps people give extra food to each other instead of throwing it out.",
+    badge: "Class project",
     tags: ["Vue.js", "Express", "MongoDB"],
     motif: "leaf",
   },
   {
     slug: "eco-calc",
     name: "Eco-Calc",
-    description: "Estimates your carbon footprint and water use. Won Best Web App with Qoom at HackTable.",
+    description: "Estimates your carbon footprint and water use.",
+    badge: "HackTable · Best Web App with Qoom",
     tags: ["HTML", "CSS", "JavaScript"],
     github: "https://github.com/sabpdo/Eco-Calc",
     links: [{ label: "Devpost", href: "https://devpost.com/software/eco-calc" }],
@@ -205,7 +212,8 @@ export const earlier: Project[] = [
   {
     slug: "triangle-completion",
     name: "Triangle Completion",
-    description: "A VR task for studying how people find their way back to where they started. Built in Unity for spatial navigation research.",
+    description: "A VR task for studying how people find their way back to where they started. Built in Unity.",
+    badge: "Spatial navigation research",
     tags: ["Unity", "C#", "VR"],
     github: "https://github.com/sabpdo/Unity-Triangle_Completion",
     shots: [{ src: "https://opengraph.githubassets.com/1/sabpdo/Unity-Triangle_Completion", alt: "Triangle Completion on GitHub" }],
@@ -214,7 +222,8 @@ export const earlier: Project[] = [
   {
     slug: "schill",
     name: "Schill: The Sound of High School",
-    description: "A study site with lo-fi school sounds, a Pomodoro timer and sticky notes. Honorable mention at HACKVH.",
+    description: "A study site with lo-fi school sounds, a Pomodoro timer and sticky notes.",
+    badge: "HACKVH · Honorable mention",
     tags: ["HTML", "CSS", "JavaScript"],
     github: "https://github.com/sabpdo/Schill-The-Sound-of-High-School",
     links: [{ label: "Devpost", href: "https://devpost.com/software/schill-the-sound-of-high-school" }],
@@ -225,7 +234,8 @@ export const earlier: Project[] = [
     slug: "3d-portfolio",
     gif: "/projects/scroll-room3d.svg",
     name: "3D Portfolio",
-    description: "My first portfolio: a 3D bedroom you can click around to learn about me.",
+    description: "A 3D bedroom you can click around to learn about me.",
+    badge: "First portfolio",
     tags: ["Three.js", "WebGL", "JavaScript"],
     live: "https://sabpdo.github.io",
     github: "https://github.com/sabpdo/sabpdo.github.io",

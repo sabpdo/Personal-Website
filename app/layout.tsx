@@ -8,18 +8,31 @@ const sans = Inter({ subsets: ["latin"], variable: "--font-sans", weight: ["400"
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://sabrina-do.vercel.app"),
-  icons: { icon: "/favicon.svg" },
-  title: "Sabrina Do — Personal Website",
+  icons: {
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon-32.png", sizes: "32x32", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  title: "Sabrina Do",
   description:
-    "Sabrina Do's personal website: portfolio, photos, and resume. Based in New York, MIT computer science graduate.",
+    "I'm a software engineer at Instagram (Meta) in New York. I grew up in SoCal and studied computer science at MIT.",
   openGraph: {
-    title: "Sabrina Do — Personal Website",
-    description: "Sabrina Do's personal website: portfolio, photos, and resume.",
+    title: "Sabrina Do",
+    description:
+      "I'm a software engineer at Instagram (Meta) in New York. I grew up in SoCal and studied computer science at MIT.",
+    url: "https://sabrina-do.vercel.app",
     siteName: "Sabrina Do",
     type: "website",
-    images: [
-      "https://static.wixstatic.com/media/5add34_83399790f6c84879a36eddf142c579d6~mv2.jpg/v1/fit/w_1200,h_1200,q_88,enc_avif,quality_auto/5add34_83399790f6c84879a36eddf142c579d6~mv2.jpg",
-    ],
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Sabrina Do" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Sabrina Do",
+    description:
+      "I'm a software engineer at Instagram (Meta) in New York. I grew up in SoCal and studied computer science at MIT.",
+    images: ["/opengraph-image"],
   },
 };
 
