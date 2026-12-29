@@ -36,7 +36,7 @@ export const featured: Project[] = [
     gif: "/projects/scroll-baking.svg",
     name: "Baking Hub",
     description:
-      "Saves recipes from Instagram and the web in one place.",
+      "Saves recipes from Instagram and the web in one place, and checks them against my pantry.",
     tags: ["Next.js", "TypeScript", "Neon"],
     live: "https://baking-inspiration-board.vercel.app",
     github: "https://github.com/sabpdo/baking-inspiration-board",
@@ -45,9 +45,8 @@ export const featured: Project[] = [
       { src: "/projects/baking-2.svg", alt: "Baking Hub recipe with grocery list and reviews" },
     ],
     motif: "whisk",
-    why: "I save recipes from Instagram and the web. They were scattered across saved posts, screenshots, and tabs. I wanted one place I could actually cook from.",
+    why: "I save recipes from Instagram and the web. They were scattered across saved posts, screenshots, and tabs. I wanted one place I could actually cook from. It also checks each recipe against my pantry, so I can see what I can make now and what I still need to buy.",
     hardest: "Imported recipes are messy. Ingredients come out of order. Steps say ‘the sugar’ when a recipe has three sugars. I match each step to the right part of the recipe. Mochi sugar, dough sugar, and dusting cornstarch stay separate.",
-    next: "Next I want pantry matching. It would tell me what I can bake with what I already have.",
   },
   {
     slug: "photography",
