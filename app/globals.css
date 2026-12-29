@@ -134,15 +134,15 @@ a:hover .arrow, .btn:hover .arrow { transform: translateX(4px); }
    container scales in and the tile content zooms inside the frame. */
 .cursor-preview {
   position: fixed; left: 0; top: 0; z-index: 80;
-  width: min(600px, 46vw); aspect-ratio: 16 / 10;
-  pointer-events: none; opacity: 0; scale: 0.94;
+  width: min(760px, 54vw); aspect-ratio: 16 / 10;
+  pointer-events: none; opacity: 0;
   will-change: transform, opacity; contain: layout paint;
-  transition: opacity 0.24s ease-out, scale 0.34s var(--ease);
+  transition: opacity 0.24s ease-out;
   box-shadow: 0 36px 90px rgba(20, 32, 22, 0.5), 0 0 0 6px rgba(243, 234, 217, 0.9);
   border: 1px solid rgba(29, 58, 38, 0.45);
   overflow: hidden; background: var(--green-deep);
 }
-.cursor-preview.is-visible { opacity: 1; scale: 1; }
+.cursor-preview.is-visible { opacity: 1; }
 .preview-art { display: block; width: 100%; height: 100%; overflow: hidden; position: relative; }
 .preview-inner {
   display: flex; flex-direction: column; justify-content: space-between;
@@ -951,3 +951,10 @@ a:hover .arrow, .btn:hover .arrow { transform: translateX(4px); }
 .project-video { margin: 0; }
 .project-video figcaption { padding: 10px 2px 0; color: var(--ink-soft); }
 @media (max-width: 760px) { .project-videos { grid-template-columns: 1fr; } }
+
+/* Stanley-style OPEN cursor pill + crisp preview (no scale resampling) */
+.project-card { cursor: none; }
+.open-pill { position: fixed; left: 0; top: 0; z-index: 81; pointer-events: none; opacity: 0; transition: opacity 0.18s ease-out; background: var(--cream); color: var(--green-deep); border: 1px solid rgba(29,58,38,0.45); border-radius: 999px; padding: 10px 22px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; box-shadow: 0 12px 32px rgba(20,32,22,0.35); will-change: transform, opacity; }
+.open-pill.is-visible { opacity: 1; }
+@media (hover: none) { .open-pill { display: none; } .project-card { cursor: pointer; } }
+.cursor-preview .preview-photo img { image-rendering: auto; }

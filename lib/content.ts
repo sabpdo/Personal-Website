@@ -112,9 +112,9 @@ export const earlier: Project[] = [
       { label: "Official site", href: "https://goldenbookofficial-sabrina-dos-projects.vercel.app" },
     ],
     shots: [
-      { src: "/projects/golden-1.svg", alt: "Golden Book welcome screen" },
       { src: "https://github.com/user-attachments/assets/f40c381b-b190-4850-b627-549ab7527bbf", alt: "Golden Book messaging" },
       { src: "https://github.com/user-attachments/assets/1192e2b4-5f53-450f-8c8f-1639c8b8a70f", alt: "Golden Book community board" },
+      { src: "/projects/golden-1.svg", alt: "Golden Book welcome screen" },
       { src: "/projects/goldenofficial-1.svg", alt: "Golden Book official site" },
     ],
     motif: "book",

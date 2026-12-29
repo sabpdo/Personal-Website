@@ -7,7 +7,7 @@ import { Motif } from "@/components/Drawings";
 // Photography, deep color + typography + motif otherwise — so the floating
 // preview clearly reads while it follows the cursor and zooms.
 function PreviewArt({ p, i, playing = false }: { p: Project; i: number; playing?: boolean }) {
-  if (p.gif && playing) {
+  if (p.gif && playing && !p.shots?.length) {
     return (
       <span className="preview-art preview-photo preview-shot">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -75,6 +75,7 @@ export default function ProjectList({ projects, startIndex = 0, variant = "grid"
   const [lastHover, setLastHover] = useState<number | null>(null);
   const [center, setCenter] = useState<number | null>(null);
   const previewRef = useRef<HTMLDivElement>(null);
+  const openRef = useRef<HTMLDivElement>(null);
   const pos = useRef({ x: 0, y: 0, tx: 0, ty: 0, rot: 0 });
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -99,11 +100,14 @@ export default function ProjectList({ projects, startIndex = 0, variant = "grid"
       const rot = s.rot;
       if (previewRef.current) {
         // Keep the preview on-screen when hovering rows near an edge.
-        const halfW = Math.min(600, window.innerWidth * 0.46) / 2 + 12;
+        const halfW = Math.min(760, window.innerWidth * 0.54) / 2 + 12;
         const cx = Math.max(halfW, Math.min(window.innerWidth - halfW, s.x + 40));
         const cy = Math.max(200, Math.min(window.innerHeight - 200, s.y - 30));
         previewRef.current.style.transform =
           `translate3d(${cx}px, ${cy}px, 0) translate(-50%, -54%) rotate(${rot}deg)`;
+        if (openRef.current) {
+          openRef.current.style.transform = `translate3d(${s.tx}px, ${s.ty}px, 0) translate(-50%, -50%)`;
+        }
       }
       raf = requestAnimationFrame(tick);
     };
@@ -204,6 +208,7 @@ export default function ProjectList({ projects, startIndex = 0, variant = "grid"
           <PreviewArt p={projects[(hover ?? lastHover) as number]} i={startIndex + ((hover ?? lastHover) as number)} playing />
         )}
       </div>
+      <div ref={openRef} className={`open-pill${hover !== null ? " is-visible" : ""}`} aria-hidden="true">Open</div>
     </div>
   );
 }
