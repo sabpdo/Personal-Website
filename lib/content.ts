@@ -258,7 +258,7 @@ export const earlier: Project[] = [
     tags: ["Godot 4.5", "GDScript"],
     live: "https://kbrought.itch.io/echo-of-the-dead",
     github: "https://github.com/sabpdo/Echo-of-the-Dead",
-    shots: [{ src: "/projects/echo-1.svg", alt: "Echo of the Dead on itch.io" }],
+    shots: [{ src: "/projects/echo-1.svg", alt: "Echo of the Dead gameplay: zombies lit by echolocation in a dark room" }],
     detail: [
       {
         heading: "How it plays",
