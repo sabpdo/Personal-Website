@@ -92,7 +92,7 @@ export const featured: Project[] = [
       "A browser photo editor I use to sort, edit and publish photos to my photography site.",
     longDescription: "Darkroom is a photo editor that runs entirely in the browser, and it is the tool I actually use for my own photography. I sort through a shoot, make my edits, and publish the finished photos straight to my photography site, all without opening a desktop app in between. Segmentation masks and Canon CR2 support are in now too, so more of my real workflow happens here.",
     tags: ["Next.js", "TypeScript", "Canvas", "Neon"],
-    live: "https://sabrina-lightroom.vercel.app",
+    live: "https://photo-darkroom.vercel.app",
     github: "https://github.com/sabpdo/photo-editor",
     shots: [
       { src: "/projects/lightroom-1.svg", alt: "Darkroom photo editor with Weathering the Storm, a Hawaii photograph by Sabrina Do" },
