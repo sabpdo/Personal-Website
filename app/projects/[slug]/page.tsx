@@ -23,10 +23,6 @@ const PODIGUARD_FEATURES = [
     body: "Each home photo joins a progress timeline, so healing can be followed over time instead of judged from a single snapshot.",
   },
   {
-    title: "Education",
-    body: "Education sits alongside photo upload and progress tracking in the demo, so patients can learn about their care in the same place.",
-  },
-  {
     title: "English and Arabic",
     body: "The photo guidance works in both English and Arabic, so patients can follow it in the language they are comfortable with.",
   },
@@ -55,6 +51,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const prev = allProjects[(idx - 1 + allProjects.length) % allProjects.length];
   const next = allProjects[(idx + 1) % allProjects.length];
   const isPodiGuard = p.slug === "podiguard";
+  const isDarkroom = p.slug === "darkroom";
 
   const facts = (p.highlights?.length || p.complexity) ? (
     <div className={`project-page-facts${p.complexity ? "" : " is-single"}`}>
@@ -93,14 +90,23 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     </div>
   ) : null;
 
+  // PodiGuard slides are link-only: the Google embed did not reliably
+  // start on the title slide. Other presentations keep their embed.
   const presentation = p.presentation ? (
-    <section className="project-embed-block">
-      <h2>Presentation</h2>
-      <div className="project-embed">
-        <iframe src={p.presentation.embed} title={p.presentation.title} loading="lazy" allowFullScreen />
-      </div>
-      <p><a href={p.presentation.href} target="_blank" rel="noreferrer">Open presentation</a></p>
-    </section>
+    isPodiGuard ? (
+      <section className="project-embed-block">
+        <h2>Presentation</h2>
+        <p><a href={p.presentation.href} target="_blank" rel="noreferrer">Open presentation</a></p>
+      </section>
+    ) : (
+      <section className="project-embed-block">
+        <h2>Presentation</h2>
+        <div className="project-embed">
+          <iframe src={p.presentation.embed} title={p.presentation.title} loading="lazy" allowFullScreen />
+        </div>
+        <p><a href={p.presentation.href} target="_blank" rel="noreferrer">Open presentation</a></p>
+      </section>
+    )
   ) : null;
 
   const videos = p.videos?.length ? (
@@ -171,16 +177,16 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           <p className="project-page-desc">{p.longDescription ?? p.description}</p>
           <p className="project-page-tags">{p.tags.join(" · ")}</p>
           <div className="detail-links">
+            {isPodiGuard && (
+              <a className="btn btn-solid btn-small" href="#demo">Watch the demo</a>
+            )}
             {p.live && (
-              <a className="btn btn-solid btn-small" href={p.live} target="_blank" rel="noreferrer">
+              <a className={`btn ${isPodiGuard ? "btn-line" : "btn-solid"} btn-small`} href={p.live} target="_blank" rel="noreferrer">
                 Visit site <Arrow />
               </a>
             )}
             {isPodiGuard && (
-              <>
-                <a className="btn btn-line btn-small" href="#demo">Watch the demo</a>
-                <a className="btn btn-line btn-small" href="#features">Features</a>
-              </>
+              <a className="btn btn-line btn-small" href="#features">Features</a>
             )}
             {p.github && (
               <a className="btn btn-line btn-small" href={p.github} target="_blank" rel="noreferrer">
@@ -194,7 +200,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             ))}
             {p.note && <span className="row-note">{p.note}</span>}
           </div>
-          {!isPodiGuard && facts}
+          {!isPodiGuard && !isDarkroom && facts}
         </header>
 
         {isPodiGuard ? (
@@ -206,6 +212,15 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             {notes}
             {detail}
             {shots}
+          </>
+        ) : isDarkroom ? (
+          <>
+            {shots}
+            {facts}
+            {notes}
+            {detail}
+            {presentation}
+            {videos}
           </>
         ) : (
           <>

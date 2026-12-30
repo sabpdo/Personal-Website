@@ -214,7 +214,6 @@ export default function ProjectList({ projects, startIndex = 0, variant = "grid"
                   <PreviewImage p={p} />
                 </span>
               )}
-              {highlighted && <span className="highlighted-eyebrow">Highlighted</span>}
               <span className="project-card-name">{p.name}{!highlighted && markSlugs.includes(p.slug) && <span className="highlighted-mark">Highlighted</span>}</span>
               <span className="project-card-desc">{p.description}</span>
               {p.badge && <span className="project-badge">{p.badge}</span>}
