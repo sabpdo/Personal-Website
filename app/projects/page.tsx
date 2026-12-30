@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { allProjects, profile } from "@/lib/content";
-import ProjectList from "@/components/ProjectList";
+import ProjectsExplorer from "@/components/ProjectsExplorer";
 import SiteNav, { SiteFooter } from "@/components/SiteNav";
 
 export const metadata: Metadata = {
@@ -24,17 +24,7 @@ export default function Projects() {
         <header className="page-head">
           <h1>Projects</h1>
         </header>
-        <section className="section highlighted-section" aria-label="Highlighted projects">
-          <h2 className="section-label">Highlighted</h2>
-          <ProjectList projects={highlighted} highlighted />
-        </section>
-        <section className="section">
-          <ProjectList projects={best} />
-        </section>
-        <section className="section">
-          <h2 className="section-label">More</h2>
-          <ProjectList projects={rest} startIndex={best.length} variant="text" />
-        </section>
+        <ProjectsExplorer highlighted={highlighted} best={best} rest={rest} all={allProjects} />
         <p className="panel-foot">
           <a href={profile.devpost} target="_blank" rel="noreferrer">Devpost</a>
         </p>

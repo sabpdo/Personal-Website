@@ -8,7 +8,7 @@ export default function NotFound() {
       <div className="wrap page">
         <h1>Page not found</h1>
         <p className="page-sub">
-          <Link href="/" className="inline-link">Home</Link>
+          <Link href="/home" className="inline-link">Home</Link>
           {" · "}
           <Link href="/projects" className="inline-link">Projects</Link>
           {" · "}

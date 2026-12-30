@@ -2,6 +2,7 @@ import Link from "next/link";
 import { homeProjects, profile, resume, stripPhotos, type Project } from "@/lib/content";
 import { Arrow } from "@/components/Drawings";
 import SiteNav, { SiteFooter } from "@/components/SiteNav";
+import CopyEmail from "@/components/CopyEmail";
 
 function preview(p: Project): { src: string; alt: string } {
   if (p.shots?.length) return p.shots[0];
@@ -31,9 +32,10 @@ export default function HomeContent({ roomFallback = false }: { roomFallback?: b
               I&apos;m a software engineer at Instagram (Meta) in New York. I grew up in SoCal and studied computer science at MIT.
             </p>
             <p className="home-hero-links">
-              <Link href="/projects">Projects <Arrow /></Link>
-              <Link href="/resume">Resume <Arrow /></Link>
-              <Link href="/">3D room <Arrow /></Link>
+              <Link href="/projects" className="btn btn-solid">See my projects <Arrow /></Link>
+              <Link href="/resume" className="btn btn-line">Resume</Link>
+              <a href={`mailto:${profile.email}`} className="home-hero-quiet">Email me</a>
+              <Link href="/" className="home-hero-quiet">3D room</Link>
             </p>
           </div>
           <figure className="headshot">
@@ -58,7 +60,6 @@ export default function HomeContent({ roomFallback = false }: { roomFallback?: b
                       <img key={s2.src} src={s2.src} alt={si === 0 ? s2.alt : ""} loading="lazy"
                         className="tour-frame" style={{ animationDelay: `${si * 2.4}s` }} />
                     ))}
-                    <span className="tour-caption">{p.description}</span>
                   </span>
                   <span className="home-project-name">{p.name}</span>
                   <span className="home-project-desc">{p.description}</span>
@@ -116,6 +117,7 @@ export default function HomeContent({ roomFallback = false }: { roomFallback?: b
             {" · "}
             <a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
           </p>
+          <CopyEmail email={profile.email} />
         </section>
       </div>
       <SiteFooter />

@@ -92,6 +92,10 @@ export default function ResumeContent() {
           ))}
         </p>
       </section>
+      <p className="resume-foot no-print">
+        <a className="btn btn-solid" href={profile.resumePdf} target="_blank" rel="noreferrer">Download PDF <Arrow /></a>
+        <a className="btn btn-line" href={`mailto:${profile.email}`}>Email me</a>
+      </p>
     </div>
   );
 }
