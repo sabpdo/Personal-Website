@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import HomeContent from "@/components/HomeContent";
 
 export const metadata: Metadata = {
-  title: "Sabrina Do personal website",
-  description: "Sabrina Do, software engineer at Meta in New York. Projects, experience, photos and contact.",
+  title: "Sabrina Do",
+  description:
+    "I'm a software engineer at Instagram (Meta) in New York. I grew up in SoCal and studied computer science at MIT.",
 };
 
 export default function RegularHome() {
