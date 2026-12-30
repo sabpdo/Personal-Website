@@ -100,8 +100,8 @@ Motion respects `prefers-reduced-motion` throughout.
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/sabpdo/sabrina-do.git
-cd sabrina-do
+git clone https://github.com/sabpdo/Personal-Website.git
+cd Personal-Website
 ```
 
 ### 2. Install Dependencies
@@ -135,7 +135,7 @@ No phone number is published anywhere on the site.
 ## Project Structure
 
 ```
-sabrina-do/
+Personal-Website/
 ├── app/
 │   ├── page.tsx              # 3D darkroom home
 │   ├── home/                 # Readable home page
@@ -173,7 +173,7 @@ npm run typecheck  # TypeScript check
 
 ## Deployment
 
-Deployed on Vercel (project `sabrina-do`) from this repo (`sabpdo/sabrina-do`). Pushes to `main` auto-deploy once the Vercel Git connection is enabled. There are no environment variables to configure.
+Deployed on Vercel (project `sabrina-do`) from this repo (`sabpdo/Personal-Website`). Pushes to `main` auto-deploy once the Vercel Git connection is enabled. There are no environment variables to configure.
 
 ---
 
