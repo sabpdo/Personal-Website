@@ -109,15 +109,59 @@ export default function HomeContent({ roomFallback = false }: { roomFallback?: b
         </section>
 
         <section className="home-section home-contact" id="contact" aria-labelledby="home-contact">
-          <h2 id="home-contact">Contact</h2>
-          <p>
-            <a href={`mailto:${profile.email}`}>{profile.email}</a>
-            {" · "}
-            <a href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
-            {" · "}
-            <a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
-          </p>
-          <CopyEmail email={profile.email} />
+          <div className="contact-panel">
+            <div className="contact-intro">
+              <span className="contact-mark" aria-hidden="true">
+                <svg viewBox="0 0 48 48">
+                  <rect x="6" y="11" width="36" height="26" rx="2" />
+                  <path d="m7 13 17 14L41 13" />
+                </svg>
+              </span>
+              <h2 id="home-contact">Say hello</h2>
+              <p>
+                Email is the best way to reach me. You can also see what I am building on
+                GitHub or connect with me on LinkedIn.
+              </p>
+              <p className="contact-place">{profile.location} · {profile.role}</p>
+            </div>
+
+            <div className="contact-actions">
+              <a className="contact-email" href={`mailto:${profile.email}`}>
+                <span>
+                  <span className="contact-action-label">Email me</span>
+                  <span className="contact-email-address">{profile.email}</span>
+                </span>
+                <Arrow />
+              </a>
+
+              <div className="contact-quick-actions">
+                <CopyEmail email={profile.email} />
+                <Link href="/resume" className="contact-resume">View resume</Link>
+              </div>
+
+              <div className="contact-socials">
+                <a href={profile.github} target="_blank" rel="noreferrer">
+                  <span className="contact-social-name">
+                    <svg viewBox="0 0 48 48" aria-hidden="true">
+                      <path d="m17 14-9 10 9 10M31 14l9 10-9 10" />
+                    </svg>
+                    GitHub
+                  </span>
+                  <span className="contact-social-handle">sabpdo <Arrow /></span>
+                </a>
+                <a href={profile.linkedin} target="_blank" rel="noreferrer">
+                  <span className="contact-social-name">
+                    <svg viewBox="0 0 48 48" aria-hidden="true">
+                      <circle cx="15" cy="14" r="3" />
+                      <path d="M15 22v15M25 37V22m0 7c2-4 5-6 8-6 4 0 6 3 6 8v6" />
+                    </svg>
+                    LinkedIn
+                  </span>
+                  <span className="contact-social-handle">Sabrina Do <Arrow /></span>
+                </a>
+              </div>
+            </div>
+          </div>
         </section>
       </div>
       <SiteFooter />
