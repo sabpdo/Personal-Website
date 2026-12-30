@@ -12,27 +12,27 @@ import SiteNav, { SiteFooter } from "@/components/SiteNav";
 const PODIGUARD_FEATURES = [
   {
     title: "Photo upload",
-    body: "Guides people with diabetic foot ulcers to take a clear photo from home.",
+    body: "Patients are guided through taking a clear photo of their wound from home, without needing a clinician there to frame the shot.",
   },
   {
     title: "In-browser framing",
-    body: "Real-time detection in the browser helps frame a usable wound photo: position, distance and light.",
+    body: "Real-time detection in the browser helps them frame a usable wound photo, covering position, distance, and light as they take it.",
   },
   {
     title: "Progress tracking",
-    body: "Home photos become a progress timeline that shows their progress over time.",
+    body: "Each home photo joins a progress timeline, so healing can be followed over time instead of judged from a single snapshot.",
   },
   {
     title: "Education",
-    body: "Education is part of the demo, alongside photo upload and progress tracking.",
+    body: "Education sits alongside photo upload and progress tracking in the demo, so patients can learn about their care in the same place.",
   },
   {
     title: "English and Arabic",
-    body: "Photo guidance works in English and Arabic.",
+    body: "The photo guidance works in both English and Arabic, so patients can follow it in the language they are comfortable with.",
   },
   {
     title: "Clinician review",
-    body: "The progress timeline is one a clinician can review. A clinician should review the wound analysis before any real patient uses it.",
+    body: "The progress timeline is built for a clinician to review, and a clinician should review the wound analysis before any real patient uses it.",
   },
 ];
 
@@ -57,7 +57,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const isPodiGuard = p.slug === "podiguard";
 
   const facts = (p.highlights?.length || p.complexity) ? (
-    <div className="project-page-facts">
+    <div className={`project-page-facts${p.complexity ? "" : " is-single"}`}>
       {p.highlights?.length ? (
         <section>
           <h2>Highlights</h2>
