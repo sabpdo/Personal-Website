@@ -32,7 +32,7 @@ function shotFor(p: Project): { src: string; alt: string } | null {
   if (p.shots?.length) return p.shots[0];
   if (p.slug === "photography") {
     const photo = stripPhotos[1];
-    return { src: photo.src, alt: `${photo.caption} — ${photo.location}` };
+    return { src: photo.src.replace("w=1200", "w=640"), alt: `${photo.caption} — ${photo.location}` };
   }
   if (p.gif) return { src: p.gif, alt: `${p.name} preview` };
   return null;

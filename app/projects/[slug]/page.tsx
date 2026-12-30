@@ -158,7 +158,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         return (
           <figure key={photo.caption} className="project-page-shot project-page-photo">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={photo.src} alt={`${photo.caption} — ${photo.location}`} loading="lazy" />
+            <img src={photo.src.replace("w=1200", "w=1000")} alt={`${photo.caption} — ${photo.location}`} loading="lazy" decoding="async" />
             <figcaption>{photo.caption} · {photo.location}</figcaption>
           </figure>
         );

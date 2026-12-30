@@ -23,7 +23,7 @@ function canvasTex(w: number, h: number, draw: (x: CanvasRenderingContext2D) => 
   const ctx = c.getContext("2d")!; ctx.scale(2, 2);
   draw(ctx);
   const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16;
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   return t;
 }
 
@@ -309,9 +309,13 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
     // texture loading progress
     let texTotal = 0, texDone = 0;
     const loader = new THREE.TextureLoader(); loader.setCrossOrigin("anonymous");
+    // Room prints are small on screen; the strip URLs default to
+    // w=1200 (about 2.9MB across all textures). Ask the photo proxy
+    // for the width each frame actually shows instead.
+    const texSrc = (src: string, w: number) => src.replace(/([?&]w=)\d+/, `$1${w}`);
     const loadTex = (src: string, apply: (t: THREE.Texture) => void) => {
       texTotal++;
-      loader.load(src, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; apply(t); texDone++; setProgress(Math.round(texDone / texTotal * 100)); },
+      loader.load(src, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; apply(t); texDone++; setProgress(Math.round(texDone / texTotal * 100)); },
         undefined, () => { texDone++; setProgress(Math.round(texDone / texTotal * 100)); });
     };
 
@@ -348,7 +352,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       card.position.set(x, y, -2.335); scene.add(card);
       const shot = p.shots?.[0];
       const src = shot ? shot.src : p.slug === "photography"
-        ? stripPhotos[1].src.replace("w_1200,h_1200", "w_1200,h_1200").replace(",enc_avif,quality_auto", "") : null;
+        ? texSrc(stripPhotos[1].src, 800) : null;
       if (src) loadTex(src, (t) => { cardM.map = t; cardM.emissiveMap = t; cardM.needsUpdate = true; });
       projectCardMats.set(p.name, cardM);
       tag(card, {
@@ -368,7 +372,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       });
       const print = new THREE.Mesh(new THREE.PlaneGeometry(1.38, 0.98), printM);
       print.position.set(x, y, -2.335); scene.add(print);
-      loadTex(stripPhotos[0].src.replace("w_1200,h_1200", "w_1200,h_1200").replace(",enc_avif,quality_auto", ""),
+      loadTex(texSrc(stripPhotos[0].src, 800),
         (t) => { printM.map = t; printM.emissiveMap = t; printM.needsUpdate = true; });
       tag(print, {
         action: "prints", label: stripPhotos[0].caption, href: stripPhotos[0].href,
@@ -391,7 +395,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       });
       const paper = new THREE.Mesh(new THREE.PlaneGeometry(0.48, 0.6), paperM);
       paper.position.y = -0.34; paper.castShadow = true; g.add(paper);
-      loadTex(p.src.replace("w_1200,h_1200", "w_900,h_900").replace(",enc_avif,quality_auto", ""), (t) => {
+      loadTex(texSrc(p.src, 640), (t) => {
         paperM.map = t; paperM.emissiveMap = t; paperM.needsUpdate = true;
       });
       for (const dx of [-0.17, 0.17]) box(0.03, 0.09, 0.03, mat(0xb08d57, 0.7), dx, -0.02, 0, g);
@@ -609,7 +613,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       sheet.position.set(2.35 + i * 0.05, 1.14, 0.85 - i * 0.02);
       sheet.rotation.x = -0.28; sheet.rotation.y = 0.15;
       scene.add(sheet);
-      loadTex(p.src.replace("w_1200,h_1200", "w_800,h_800").replace(",enc_avif,quality_auto", ""), (t) => { m.map = t; m.emissiveMap = t; m.needsUpdate = true; });
+      loadTex(texSrc(p.src, 560), (t) => { m.map = t; m.emissiveMap = t; m.needsUpdate = true; });
       tag(sheet, { action: "prints", label: p.caption, href: p.href, flyPos: [2.2, 1.7, 2.6], flyTgt: [2.5, 1.1, 0.7] }, [m]);
     }
 
@@ -623,7 +627,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       const s = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.46), m);
       s.rotation.x = -Math.PI / 2; s.rotation.z = -0.18 + i * 0.16;
       s.position.set(-0.45 + i * 0.45, 0.82 + i * 0.004, 1.62 + (i % 2) * 0.1); scene.add(s);
-      loadTex(p.src.replace("w_1200,h_1200", "w_800,h_800").replace(",enc_avif,quality_auto", ""), (t) => { m.map = t; m.emissiveMap = t; m.needsUpdate = true; });
+      loadTex(texSrc(p.src, 560), (t) => { m.map = t; m.emissiveMap = t; m.needsUpdate = true; });
       tag(s, { action: "prints", label: p.caption, href: p.href, flyPos: [0, 2.0, 3.6], flyTgt: [0, 0.85, 1.6] }, [m]);
     });
     // loupe + film strips on light table
@@ -742,7 +746,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       const m = new THREE.MeshStandardMaterial({ map: paperTexture(p.caption, p.location), roughness: 0.92, emissive: 0xff5a38, emissiveIntensity: 0 });
       const art = new THREE.Mesh(new THREE.PlaneGeometry(0.68, 0.9), m);
       art.position.z = 0.028; g.add(art); scene.add(g);
-      loadTex(p.src.replace("w_1200,h_1200", "w_900,h_900").replace(",enc_avif,quality_auto", ""), (t) => { m.map = t; m.emissiveMap = t; m.needsUpdate = true; });
+      loadTex(texSrc(p.src, 640), (t) => { m.map = t; m.emissiveMap = t; m.needsUpdate = true; });
       tag(art, { action: "prints", label: p.caption, href: p.href, flyPos: [-3.2, 2.05, 2.4 + i * 0.9], flyTgt: [-5.0, 2.05, 1.9 + i * 0.95] }, [m]);
     });
     for (const [cx, cy, cz, s] of [[4.7, 0.26, -0.9, 0.52], [4.66, 0.76, -0.92, 0.46], [-4.75, 0.24, -1.5, 0.48]] as const) {
@@ -802,13 +806,13 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       x.fillText(p.description, 36, 132);
       plateTex.needsUpdate = true;
       const src = p.shots?.[0]?.src ?? (p.slug === "photography"
-        ? stripPhotos[1].src.replace("w_1200,h_1200", "w_1200,h_1200").replace(",enc_avif,quality_auto", "") : null);
+        ? texSrc(stripPhotos[1].src, 1000) : null);
       const cardTex = projectCardMats.get(p.name)?.map;
       if (cardTex) {
         screenM.map = cardTex; screenM.emissiveMap = cardTex; screenM.color.setHex(0xffffff); screenM.needsUpdate = true;
       } else if (src) {
         new THREE.TextureLoader().load(src, (t) => {
-          t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16;
+          t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
           screenM.map = t; screenM.emissiveMap = t; screenM.color.setHex(0xffffff); screenM.needsUpdate = true;
         });
       }

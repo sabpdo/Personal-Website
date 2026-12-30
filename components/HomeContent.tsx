@@ -38,7 +38,7 @@ export default function HomeContent({ roomFallback = false }: { roomFallback?: b
           </div>
           <figure className="headshot">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/headshot.svg" alt="Sabrina Do" width={800} height={800} />
+            <img src="/headshot.svg" alt="Sabrina Do" width={800} height={800} fetchPriority="high" decoding="async" />
           </figure>
         </section>
 
@@ -100,7 +100,7 @@ export default function HomeContent({ roomFallback = false }: { roomFallback?: b
             {[stripPhotos[0], stripPhotos[3], stripPhotos[5]].map((photo) => (
               <a key={photo.caption} href={photo.href} className="home-photo">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={photo.src} alt={`${photo.caption} — ${photo.location}`} loading="lazy" />
+                <img src={photo.src.replace("w=1200", "w=800")} alt={`${photo.caption} — ${photo.location}`} loading="lazy" decoding="async" />
                 <span>{photo.caption} · {photo.location}</span>
               </a>
             ))}
