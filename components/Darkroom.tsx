@@ -95,6 +95,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
   const [detail, setDetail] = useState<Detail | null>(null);
   const [panel, setPanel] = useState<null | "about" | "resume">(null);
   const [tip, setTip] = useState<{ label: string; x: number; y: number } | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   // The canvas handlers live in a mount-only effect, so they read the
   // open modal/detail through refs instead of stale state closures.
   const detailRef = useRef<Detail | null>(null);
@@ -1344,7 +1345,15 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
         </div>
       )}
       {entered && (
-        <div className="darkroom-bar">
+        <div className={menuOpen ? "darkroom-bar is-menu-open" : "darkroom-bar"}>
+          <div className="darkroom-mobile-bar">
+            <a className="darkroom-regular" href="/home" onClick={() => track("room_regular_site")}>Regular site</a>
+            <button type="button" className="darkroom-menu-button" aria-expanded={menuOpen} aria-controls="room-menu" onClick={() => setMenuOpen((open) => !open)}>
+              {menuOpen ? "Close" : "Menu"}
+            </button>
+          </div>
+          <div className="darkroom-menu" id="room-menu" onClickCapture={(e) => { if ((e.target as HTMLElement).closest("button, a")) setMenuOpen(false); }}>
+          <span className="darkroom-menu-label" aria-hidden="true">Views</span>
           <div className="darkroom-views" role="group" aria-label="Camera views">
             {(Object.keys(VIEWS) as View[]).map((v) => (
               <button key={v} type="button" className={view === v && !detail ? "is-on" : ""}
@@ -1353,6 +1362,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
               </button>
             ))}
           </div>
+          <span className="darkroom-menu-label" aria-hidden="true">Go to</span>
           <nav className="darkroom-destinations" aria-label="Room destinations">
             <button type="button" onClick={() => { track("room_destination", { destination: "about" }); setPanel("about"); }}>About</button>
             <button type="button" onClick={() => { track("room_destination", { destination: "resume" }); setPanel("resume"); }}>Resume</button>
@@ -1362,6 +1372,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
             <button type="button" onClick={() => setDetail({ title: "Running", desc: "Half marathon chip time 1:54:47.", lists: [{ heading: "Previous races", items: ["Boston 10K for Women", "Cambridge Half Marathon", "Boston Run to Remember"] }, { heading: "Upcoming races", items: ["Fred Lebow", "United Half · Mar 2027"] }] })}>Running</button>
             <button type="button" onClick={() => { track("room_destination", { destination: "contact" }); cbRef.current.onContact(); }}>Contact</button>
           </nav>
+          </div>
           <span className="darkroom-hint" aria-hidden="true">Outlined objects are clickable · Drag · X reset</span>
         </div>
       )}

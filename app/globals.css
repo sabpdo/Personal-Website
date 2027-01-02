@@ -548,3 +548,46 @@ html { scroll-padding-top: 84px; }.home-hero-links a.btn-solid { color: var(--cr
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Mobile room: one bottom bar, everything else behind Menu.
+   Desktop keeps views + destinations inline; the duplicate
+   PortfolioRoom controls never render on phones. */
+.darkroom-mobile-bar, .darkroom-menu-label { display: none; }
+.darkroom-menu { display: flex; align-items: center; gap: 14px; flex: 1; justify-content: space-between; }
+@media (max-width: 700px) {
+  .room-controls { display: none !important; }
+  .darkroom-bar {
+    flex-direction: column; align-items: stretch; justify-content: flex-end;
+    gap: 0; padding: 0 10px calc(10px + env(safe-area-inset-bottom));
+    background: linear-gradient(transparent, rgba(10,7,5,.88) 38%);
+  }
+  .darkroom-mobile-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    pointer-events: auto;
+  }
+  .darkroom-mobile-bar .darkroom-regular, .darkroom-mobile-bar .darkroom-menu-button {
+    min-height: 48px; padding: 0 18px; display: inline-flex; align-items: center; justify-content: center;
+    color: #f3ead9; background: rgba(20,16,13,.78); border: 1px solid rgba(232,220,194,.4);
+    font: inherit; font-size: .95rem; font-weight: 600; cursor: pointer; backdrop-filter: blur(8px);
+  }
+  .darkroom-mobile-bar .darkroom-menu-button { min-width: 104px; }
+  .darkroom-menu { display: none; flex: none; }
+  .darkroom-bar.is-menu-open .darkroom-menu {
+    display: flex; flex-direction: column; align-items: stretch; gap: 8px;
+    order: -1; margin-bottom: 10px; padding: 14px;
+    background: rgba(16,12,9,.94); border: 1px solid rgba(232,220,194,.3);
+    max-height: calc(100dvh - 190px); overflow-y: auto; pointer-events: auto;
+  }
+  .darkroom-menu-label {
+    display: block; font-size: .72rem; font-weight: 700;
+    letter-spacing: .14em; text-transform: uppercase; color: #c8b48a;
+  }
+  .darkroom-views, .darkroom-destinations {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; justify-content: stretch;
+  }
+  .darkroom-views button, .darkroom-destinations button, .darkroom-destinations a {
+    min-height: 48px; padding: 0 6px; justify-content: center; text-align: center;
+    font-size: .85rem; letter-spacing: .04em;
+  }
+  .darkroom-detail-panel { bottom: calc(74px + env(safe-area-inset-bottom)); }
+}
