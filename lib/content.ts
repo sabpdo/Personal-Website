@@ -136,8 +136,8 @@ export const earlier: Project[] = [
       { label: "Official site", href: "https://goldenbookofficial-sabrina-dos-projects.vercel.app" },
     ],
     shots: [
-      { src: "https://github.com/user-attachments/assets/f40c381b-b190-4850-b627-549ab7527bbf", alt: "Golden Book messaging" },
-      { src: "https://github.com/user-attachments/assets/1192e2b4-5f53-450f-8c8f-1639c8b8a70f", alt: "Golden Book community board" },
+      { src: "/projects/golden-2.svg", alt: "Golden Book messaging" },
+      { src: "/projects/golden-3.svg", alt: "Golden Book community board" },
       { src: "/projects/golden-1.svg", alt: "Golden Book welcome screen" },
       { src: "/projects/goldenofficial-1.svg", alt: "Golden Book official site" },
     ],
@@ -217,9 +217,8 @@ export const earlier: Project[] = [
     badge: "Software Design 6.1040",
     tags: ["Vue.js", "Express", "MongoDB"],
     live: "https://leftover-love.vercel.app/welcome",
-    github: "https://github.com/emilymchen/leftover-love",
     shots: [
-      { src: "https://raw.githubusercontent.com/sabpdo/portfolio-sabpdo/main/docs/assets/images/Assignments/P5/available_food.png", alt: "Leftover Love available food donations, sample data" },
+      { src: "/projects/leftover-1.svg", alt: "Leftover Love available food donations, sample data" },
     ],
     motif: "leaf",
   },
@@ -303,7 +302,6 @@ export const earlier: Project[] = [
     badge: "HackMIT",
     tags: ["React", "TypeScript", "Flask", "Redis", "PostgreSQL", "AWS", "RAG"],
     live: "https://pigeon.hackmit.org",
-    github: "https://github.com/techx/pigeon",
     shots: [{ src: "/projects/pigeon-1.svg", alt: "Pigeon, HackMIT's AI-powered email assistant" }],
     motif: "frame",
   },
@@ -316,7 +314,6 @@ export const earlier: Project[] = [
     badge: "HackMIT",
     tags: ["React", "TypeScript", "Flask"],
     live: "https://help.hackmit.org",
-    github: "https://github.com/techx/qstack",
     shots: [
       { src: "/projects/qstack-1.svg", alt: "QStack mentor queue with a claimable help ticket" },
       { src: "/projects/qstack-2.svg", alt: "QStack home page" },
@@ -382,7 +379,6 @@ export const earlier: Project[] = [
     badge: "MIT Women in EECS",
     tags: ["HTML", "Sass", "JavaScript", "Google Sheets"],
     live: "https://womenineecs.mit.edu",
-    github: "https://github.com/womenineecs/womenineecs.github.io",
     shots: [{ src: "/projects/women-in-eecs.svg", alt: "Women in EECS at MIT home page" }],
     motif: "book",
   },
@@ -396,7 +392,6 @@ export const earlier: Project[] = [
     badge: "MIT Data Systems Group",
     tags: ["Python", "LLMs", "Query optimization"],
     live: "https://palimpzest.org",
-    github: "https://github.com/mitdbg/palimpzest",
     links: [
       { label: "Slides", href: "https://docs.google.com/presentation/d/1_BK_OU9Pt2JVL1wcQdGvTBfjyl8y-LtXxKr5_ylyndU/edit?usp=sharing" },
     ],

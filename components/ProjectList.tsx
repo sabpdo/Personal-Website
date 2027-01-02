@@ -45,7 +45,7 @@ function PreviewImage({ p }: { p: Project }) {
   return (
     <span className="preview-art" style={blur ? { backgroundImage: `url(${blur})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={shot.src} alt={shot.alt} loading="lazy" decoding="async" className="preview-img" />
+      <img src={shot.src} srcSet={shot.src.startsWith("/projects/") && !shot.src.includes("scroll-") ? `${shot.src.replace(".svg", "-640.svg")} 640w, ${shot.src} 960w` : undefined} sizes="340px" alt={shot.alt} loading="lazy" decoding="async" className="preview-img" />
     </span>
   );
 }

@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { featured, profile, stripPhotos, type Project } from "@/lib/content";
 import ResumeContent from "@/components/ResumeContent";
 import { Arrow } from "@/components/Drawings";
+import { track } from "@vercel/analytics";
 
 type View = "room" | "prints" | "projects" | "resume" | "about" | "running";
 const VIEWS: Record<View, { pos: [number, number, number]; tgt: [number, number, number]; label: string }> = {
@@ -97,6 +98,8 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
   // The canvas handlers live in a mount-only effect, so they read the
   // open modal/detail through refs instead of stale state closures.
   const detailRef = useRef<Detail | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const lastFocusRef = useRef<HTMLElement | null>(null);
   const panelRef = useRef<null | "about" | "resume">(null);
   // A fly-to that will open About/Resume/Contact (or a touch tap still
   // in its glow delay) is a pending action: clicking out cancels it
@@ -116,12 +119,30 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
     }, delay);
   }, [cancelPendingAction]);
 
+  useEffect(() => {
+    if (!panel) { lastFocusRef.current?.focus?.(); return; }
+    lastFocusRef.current = document.activeElement as HTMLElement;
+    const el = dialogRef.current;
+    const focusables = () => Array.from(el?.querySelectorAll<HTMLElement>('a[href],button:not([disabled])') ?? []);
+    focusables()[0]?.focus();
+    const onTab = (e: KeyboardEvent) => {
+      if (e.key !== "Tab") return;
+      const f = focusables(); if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
+    document.addEventListener("keydown", onTab);
+    return () => document.removeEventListener("keydown", onTab);
+  }, [panel]);
   useEffect(() => { viewRef.current = view; }, [view]);
   useEffect(() => { detailRef.current = detail; }, [detail]);
   useEffect(() => { panelRef.current = panel; }, [panel]);
   useEffect(() => cancelPendingAction, [cancelPendingAction]);
   useEffect(() => {
-    if (sessionStorage.getItem("darkroom-entered") === "1" || window.location.hash) setEntered(true);
+    try { if (sessionStorage.getItem("darkroom-entered") === "1" || window.location.hash) setEntered(true); } catch { if (window.location.hash) setEntered(true); }
+    const t = window.setTimeout(() => setReady(true), 8000);
+    return () => window.clearTimeout(t);
   }, []);
 
   const returnToRoom = useCallback(() => {
@@ -139,6 +160,8 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+      const inRoom = !!(t && t.closest && t.closest(".darkroom-canvas"));
+      if (["arrowleft","arrowright","arrowup","arrowdown","a","d","w","s"].includes(e.key.toLowerCase()) && !inRoom) return;
       if (document.querySelector(".room-panel, .detail-modal, .room-contact-backdrop")) return;
       const k = e.key.toLowerCase();
       if (panel && k !== "escape") return;
@@ -315,8 +338,8 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
     const texSrc = (src: string, w: number) => src.replace(/([?&]w=)\d+/, `$1${w}`);
     const loadTex = (src: string, apply: (t: THREE.Texture) => void) => {
       texTotal++;
-      loader.load(src, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; apply(t); texDone++; setProgress(Math.round(texDone / texTotal * 100)); },
-        undefined, () => { texDone++; setProgress(Math.round(texDone / texTotal * 100)); });
+      const done = () => { texDone++; setProgress(Math.round(texDone / texTotal * 100)); if (texDone >= texTotal) setReady(true); };
+      loader.load(src, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; apply(t); done(); }, undefined, done);
     };
 
     const wood = mat(0x4a3421, 0.85), woodDark = mat(0x38261a, 0.88), darkMetal = mat(0x1a1a1c, 0.45, 0.65);
@@ -1198,7 +1221,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
         if (screenTarget === 0 && next < 0.02) screenGroup.visible = false;
       }
       renderer.render(scene, camera);
-      if (firstFrame) { firstFrame = false; setReady(true); setProgress((p) => Math.max(p, 35)); }
+      if (firstFrame) { firstFrame = false; if (texTotal === 0) setReady(true); }
     };
     tick();
     return () => {
@@ -1221,13 +1244,14 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
   }, []);
 
   const enter = () => {
-    sessionStorage.setItem("darkroom-entered", "1");
+    try { sessionStorage.setItem("darkroom-entered", "1"); } catch { /* private mode */ }
+    track("room_enter");
     setEntered(true);
   };
 
   return (
     <div className="darkroom">
-      <div ref={mountRef} className="darkroom-canvas" role="img"
+      <div ref={mountRef} className="darkroom-canvas" role="img" tabIndex={0}
         aria-label="3D darkroom. The resume hangs center wall with project prints around it, photographs dry on a line to the left, and a door on the right opens contact. Drag to look around, click outlined objects to move closer." />
       {tip && entered && (
         <div className="darkroom-tip" style={{ left: tip.x, top: tip.y }} aria-hidden="true">{tip.label}</div>
@@ -1241,8 +1265,8 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
             <p className="darkroom-start-intro">
               {profile.intro} Outlined objects in the room are clickable.
             </p>
-            <div className="darkroom-progress" role="progressbar" aria-valuenow={ready ? Math.max(progress, 100) : progress} aria-valuemin={0} aria-valuemax={100} aria-label="Loading the darkroom">
-              <i style={{ width: `${ready ? 100 : progress}%` }} />
+            <div className="darkroom-progress" role="progressbar" aria-valuenow={ready ? 100 : progress} aria-valuemin={0} aria-valuemax={100} aria-label="Loading the darkroom">
+              <i style={{ width: `${progress}%` }} />
             </div>
             <div className="darkroom-start-actions">
               <button type="button" className="darkroom-enter" onClick={enter} disabled={!ready}>
@@ -1284,7 +1308,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       {entered && panel === "about" && (
         <div className="room-sheet-backdrop"
           onPointerDown={(e) => { if (e.target === e.currentTarget) returnToRoom(); }}>
-          <div className="about-card" role="dialog" aria-modal="true" aria-label="About Sabrina Do">
+          <div ref={dialogRef} className="about-card" role="dialog" aria-modal="true" aria-label="About Sabrina Do">
             <button type="button" className="room-sheet-close" onClick={returnToRoom} aria-label="Close about">×</button>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/headshot.svg" alt="Sabrina Do" width={800} height={800} />
@@ -1308,7 +1332,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       {entered && panel === "resume" && (
         <div className="room-sheet-backdrop"
           onPointerDown={(e) => { if (e.target === e.currentTarget) returnToRoom(); }}>
-          <div className="resume-sheet" role="dialog" aria-modal="true" aria-label="Resume">
+          <div ref={dialogRef} className="resume-sheet" role="dialog" aria-modal="true" aria-label="Resume">
             <div className="resume-sheet-bar">
               <a href="/resume">Open full resume page <Arrow /></a>
               <button type="button" className="room-sheet-close" onClick={returnToRoom} aria-label="Close resume">×</button>
@@ -1329,6 +1353,15 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
               </button>
             ))}
           </div>
+          <nav className="darkroom-destinations" aria-label="Room destinations">
+            <button type="button" onClick={() => { track("room_destination", { destination: "about" }); setPanel("about"); }}>About</button>
+            <button type="button" onClick={() => { track("room_destination", { destination: "resume" }); setPanel("resume"); }}>Resume</button>
+            <a href="/projects" onClick={() => track("room_destination", { destination: "projects" })}>Projects</a>
+            <a href="https://sabrina-photography.vercel.app" onClick={() => track("room_destination", { destination: "photos" })}>Photos</a>
+            <button type="button" onClick={() => setDetail({ title: "my eats/baking", desc: "What I bake and eat, on Instagram.", live: "https://www.instagram.com/3405eats/", note: "@3405eats" })}>Food</button>
+            <button type="button" onClick={() => setDetail({ title: "Running", desc: "Half marathon chip time 1:54:47.", lists: [{ heading: "Previous races", items: ["Boston 10K for Women", "Cambridge Half Marathon", "Boston Run to Remember"] }, { heading: "Upcoming races", items: ["Fred Lebow", "United Half · Mar 2027"] }] })}>Running</button>
+            <button type="button" onClick={() => { track("room_destination", { destination: "contact" }); cbRef.current.onContact(); }}>Contact</button>
+          </nav>
           <span className="darkroom-hint" aria-hidden="true">Outlined objects are clickable · Drag · X reset</span>
         </div>
       )}

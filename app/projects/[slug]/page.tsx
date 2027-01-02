@@ -40,14 +40,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const p = projectBySlug(slug);
   if (!p) return { title: "Project — Sabrina Do" };
-  return { title: `${p.name} — Sabrina Do`, description: p.description };
+  return { title: `${p.name} — Sabrina Do`, description: p.description, alternates: { canonical: `/projects/${p.slug}` }, openGraph: { title: `${p.name} — Sabrina Do`, description: p.description, url: `/projects/${p.slug}`, type: "website", images: p.shots?.[0] ? [{ url: p.shots[0].src, alt: p.shots[0].alt }] : undefined }, twitter: { card: "summary_large_image", title: `${p.name} — Sabrina Do`, description: p.description, images: p.shots?.[0] ? [p.shots[0].src] : undefined } };
 }
 
 export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const p = projectBySlug(slug);
   if (!p) notFound();
-  const idx = allProjects.findIndex((x) => x.slug === slug);
+  const idx = allProjects.findIndex((x) => x.slug === p.slug);
   const prev = allProjects[(idx - 1 + allProjects.length) % allProjects.length];
   const next = allProjects[(idx + 1) % allProjects.length];
   const isPodiGuard = p.slug === "podiguard";
@@ -102,7 +102,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
       <section className="project-embed-block">
         <h2>Presentation</h2>
         <div className="project-embed">
-          <iframe src={p.presentation.embed} title={p.presentation.title} loading="lazy" allowFullScreen />
+          <iframe src={p.presentation.embed} title={p.presentation.title} loading="lazy" sandbox="allow-scripts allow-same-origin allow-presentation allow-popups" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
         </div>
         <p><a href={p.presentation.href} target="_blank" rel="noreferrer">Open presentation</a></p>
       </section>
@@ -116,7 +116,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         {p.videos.map((video) => (
           <figure key={video.embed} className="project-video">
             <div className="project-embed">
-              <iframe src={video.embed} title={`${p.name} — ${video.title}`} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
+              <iframe src={video.embed} title={`${p.name} — ${video.title}`} loading="lazy" sandbox="allow-scripts allow-same-origin allow-presentation allow-popups" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
             </div>
             <figcaption>{video.title}</figcaption>
           </figure>
@@ -144,7 +144,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
       {p.shots.map((shot) => (
         <figure key={shot.src} className="project-page-shot">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={shot.src} alt={shot.alt} loading="lazy" />
+          <img src={shot.src} srcSet={shot.src.startsWith("/projects/") ? `${shot.src.replace(".svg", "-640.svg")} 640w, ${shot.src} 960w` : undefined} sizes="(max-width: 700px) 92vw, 900px" alt={shot.alt} loading="lazy" decoding="async" />
           {shot.alt.toLowerCase().includes("sample data") && (
             <figcaption className="sample-data-label">Sample data</figcaption>
           )}
@@ -233,8 +233,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         )}
 
         <nav className="project-page-nav" aria-label="More projects">
-          <Link href={`/projects/${prev.slug}`}>← {prev.name}</Link>
-          <Link href={`/projects/${next.slug}`}>{next.name} →</Link>
+          <Link href={`/projects/${prev.slug}`}><span className="arrow-flip-wrap"><Arrow /></span> {prev.name}</Link>
+          <Link href={`/projects/${next.slug}`}>{next.name} <Arrow /></Link>
         </nav>
       </div>
       <SiteFooter />

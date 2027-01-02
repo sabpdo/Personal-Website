@@ -1,14 +1,29 @@
 import type { NextConfig } from "next";
-// Public screenshots/headshot are unhashed files that change rarely;
-// without this they revalidate (max-age=0) on every visit/hover, so
-// repeat views pay a round-trip per image. A day of freshness plus a
-// week of stale-while-revalidate keeps repeat loads instant while an
-// updated screenshot still propagates within a day.
 const imageCache = "public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800";
+const csp = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https:",
+  "font-src 'self' data:",
+  "connect-src 'self' https://va.vercel-scripts.com https://vitals.vercel-insights.com https://sabrina-photography.vercel.app",
+  "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://docs.google.com https://drive.google.com",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join("; ");
+const security = [
+  { key: "Content-Security-Policy", value: csp },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+];
 const c: NextConfig = {
   poweredByHeader: false,
   async headers() {
     return [
+      { source: "/:path*", headers: security },
       { source: "/projects/:path*", headers: [{ key: "Cache-Control", value: imageCache }] },
       { source: "/headshot.svg", headers: [{ key: "Cache-Control", value: imageCache }] },
       { source: "/favicon.svg", headers: [{ key: "Cache-Control", value: imageCache }] },

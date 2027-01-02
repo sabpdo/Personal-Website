@@ -33,7 +33,7 @@ export default function ResumeContent() {
     <div className="resume-content">
       <header className="resume-head">
         <p className="resume-kicker">Resume</p>
-        <h2 className="resume-name">Sabrina Do</h2>
+        <h1 className="resume-name">Sabrina Do</h1>
         <p className="resume-role">Software Engineer at Instagram (Meta)</p>
         <p className="resume-contact">
           <span>New York</span>
@@ -51,12 +51,12 @@ export default function ResumeContent() {
       </header>
 
       <section className="section">
-        <h3 className="section-label">Experience</h3>
+        <h2 className="section-label">Experience</h2>
         <Jobs list={experience} />
       </section>
 
       <section className="section">
-        <h3 className="section-label">Education</h3>
+        <h2 className="section-label">Education</h2>
         <article className="job">
           <div className="job-head">
             <h3>{ed.school}</h3>
@@ -70,22 +70,22 @@ export default function ResumeContent() {
       </section>
 
       <section className="section">
-        <h3 className="section-label">Research</h3>
+        <h2 className="section-label">Research</h2>
         <Jobs list={research} />
       </section>
 
       <section className="section">
-        <h3 className="section-label">Fellowships &amp; Programs</h3>
+        <h2 className="section-label">Fellowships &amp; Programs</h2>
         <Jobs list={fellowships} />
       </section>
 
       <section className="section">
-        <h3 className="section-label">Leadership &amp; Service</h3>
+        <h2 className="section-label">Leadership &amp; Service</h2>
         <Jobs list={leadership} />
       </section>
 
       <section className="section">
-        <h3 className="section-label">Skills</h3>
+        <h2 className="section-label">Skills</h2>
         <p className="skills">
           {skills.map((s) => (
             <span className="skill" key={s}>{s}</span>

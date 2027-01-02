@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { Fraunces, Inter } from "next/font/google";
-import Reveal from "@/components/Reveal";
 import "./globals.css";
+import { Analytics } from "@vercel/analytics/next";
 
 const serif = Fraunces({ subsets: ["latin"], variable: "--font-serif", weight: ["400", "500"] });
 const sans = Inter({ subsets: ["latin"], variable: "--font-sans", weight: ["400", "500", "600"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://sabrina-do.vercel.app"),
+  alternates: { canonical: "/" },
   icons: {
     icon: [
       { url: "/favicon.svg", type: "image/svg+xml" },
@@ -41,8 +42,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${serif.variable} ${sans.variable}`}>
       <body>
         <a className="skip-link" href="#main">Skip to content</a>
-        <main id="main">{children}</main>
-        <Reveal />
+        <main id="main"><span id="top" />{children}</main>
+        <Analytics />
       </body>
     </html>
   );

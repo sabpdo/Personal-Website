@@ -3,6 +3,7 @@ import { homeProjects, profile, resume, stripPhotos, type Project } from "@/lib/
 import { Arrow } from "@/components/Drawings";
 import SiteNav, { SiteFooter } from "@/components/SiteNav";
 import CopyEmail from "@/components/CopyEmail";
+import HomeProjectCard from "@/components/HomeProjectCard";
 
 function preview(p: Project): { src: string; alt: string } {
   if (p.shots?.length) return p.shots[0];
@@ -44,30 +45,20 @@ export default function HomeContent({ roomFallback = false }: { roomFallback?: b
           </figure>
         </section>
 
+        <section className="home-section recruiter-path" aria-labelledby="recruiter-path">
+          <div className="home-section-head"><h2 id="recruiter-path">For recruiters</h2></div>
+          <p>Software Engineer at Instagram (Meta), MIT computer science. Strongest work: <Link href="/projects/darkroom">Darkroom</Link>, <Link href="/projects/podiguard">PodiGuard</Link>, <Link href="/projects/palimpzest">Palimpzest</Link>.</p>
+          <p className="recruiter-links"><a href={profile.resumePdf}>Resume PDF</a><a href={profile.github} target="_blank" rel="noreferrer">GitHub</a><a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a><a href={`mailto:${profile.email}`}>Email</a></p>
+          <p className="now-line"><strong>Now:</strong> building at Instagram, training for a January half marathon, and shooting landscape and wildlife photos.</p>
+        </section>
+
         <section className="home-section" aria-labelledby="home-projects">
           <div className="home-section-head">
             <h2 id="home-projects">Projects</h2>
             <Link href="/projects" className="home-more">All projects <Arrow /></Link>
           </div>
           <div className="home-project-grid">
-            {homeProjects.map((p) => {
-              const shot = preview(p);
-              return (
-                <Link key={p.slug} href={`/projects/${p.slug}`} className="home-project-card">
-                  <span className="home-project-shot">
-                    {(p.shots?.length ? p.shots : [shot]).map((s2, si) => (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img key={s2.src} src={s2.src} alt={si === 0 ? s2.alt : ""} loading="lazy"
-                        className="tour-frame" style={{ animationDelay: `${si * 2.4}s` }} />
-                    ))}
-                  </span>
-                  <span className="home-project-name">{p.name}</span>
-                  <span className="home-project-desc">{p.description}</span>
-                  {p.badge && <span className="project-badge">{p.badge}</span>}
-                  <span className="home-project-tags">{p.tags.join(" · ")}</span>
-                </Link>
-              );
-            })}
+            {homeProjects.map((p) => <HomeProjectCard key={p.slug} p={p} fallback={preview(p)} />)}
           </div>
         </section>
 

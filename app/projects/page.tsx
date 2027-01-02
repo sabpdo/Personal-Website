@@ -4,6 +4,7 @@ import ProjectsExplorer from "@/components/ProjectsExplorer";
 import SiteNav, { SiteFooter } from "@/components/SiteNav";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/projects" },
   title: "Projects — Sabrina Do",
   description: "Projects by Sabrina Do: Baking Hub, Darkroom, Photography Portfolio, and earlier work.",
 };
