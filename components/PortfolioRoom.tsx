@@ -30,8 +30,30 @@ export default function PortfolioRoom() {
 
       <div className="room-intro">
         <h1>Sabrina Do</h1>
-        <p>Software Engineer at Instagram (Meta) · MIT · New York</p>
+        <p>I&apos;m a software engineer at Instagram (Meta) in New York. I grew up in SoCal and studied computer science at MIT.</p>
       </div>
+
+      {/* No-JS / crawler fallback: the room needs JavaScript and WebGL,
+          so the plain facts and links are server-rendered here too.
+          With JS on, <noscript> never renders and the room is unchanged. */}
+      <noscript>
+        <section className="room-noscript" aria-label="About Sabrina Do">
+          <h2>Sabrina Do</h2>
+          <p>I&apos;m a software engineer at Instagram (Meta) in New York. I grew up in SoCal and studied computer science at MIT.</p>
+          <p>
+            Highlighted projects: <a href="/projects/darkroom">Darkroom</a>,{" "}
+            <a href="/projects/podiguard">PodiGuard</a>, and{" "}
+            <a href="/projects/palimpzest">Palimpzest</a>.
+          </p>
+          <nav aria-label="Site">
+            <a href="/home">Regular site</a>
+            <a href="/projects">Projects</a>
+            <a href="/resume">Resume</a>
+            <a href="/home#contact">Contact</a>
+            <a href="mailto:sabpdo@gmail.com">sabpdo@gmail.com</a>
+          </nav>
+        </section>
+      </noscript>
 
       <nav className="room-controls" aria-label="Site">
         <Link href="/home" onClick={() => track("room_regular_site")}>Regular site</Link>

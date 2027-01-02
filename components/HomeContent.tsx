@@ -92,7 +92,7 @@ export default function HomeContent({ roomFallback = false }: { roomFallback?: b
             {[stripPhotos[0], stripPhotos[3], stripPhotos[5]].map((photo) => (
               <a key={photo.caption} href={photo.href} className="home-photo">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={photo.src.replace("w=1200", "w=800")} alt={`${photo.caption} — ${photo.location}`} loading="lazy" decoding="async" />
+                <img src={photo.src.replace("w=1200", "w=800")} alt={`${photo.caption} — ${photo.location}`} width={800} height={600} loading="lazy" decoding="async" />
                 <span>{photo.caption} · {photo.location}</span>
               </a>
             ))}

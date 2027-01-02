@@ -96,6 +96,8 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
   const [panel, setPanel] = useState<null | "about" | "resume">(null);
   const [tip, setTip] = useState<{ label: string; x: number; y: number } | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
   // The canvas handlers live in a mount-only effect, so they read the
   // open modal/detail through refs instead of stale state closures.
   const detailRef = useRef<Detail | null>(null);
@@ -136,6 +138,25 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
     document.addEventListener("keydown", onTab);
     return () => document.removeEventListener("keydown", onTab);
   }, [panel]);
+  // Phone menu: keep Tab inside the bottom bar while it is open, so
+  // keyboard focus never lands on the canvas behind it. Escape and
+  // focus return live in the key handler / menu button below.
+  useEffect(() => {
+    if (!menuOpen || !window.matchMedia("(max-width: 700px)").matches) return;
+    const onTab = (e: KeyboardEvent) => {
+      if (e.key !== "Tab") return;
+      const items = Array.from(
+        barRef.current?.querySelectorAll<HTMLElement>('a[href],button:not([disabled])') ?? [],
+      ).filter((el) => el.offsetParent !== null);
+      if (!items.length) return;
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      else if (!items.includes(document.activeElement as HTMLElement)) { e.preventDefault(); first.focus(); }
+    };
+    document.addEventListener("keydown", onTab);
+    return () => document.removeEventListener("keydown", onTab);
+  }, [menuOpen]);
   useEffect(() => { viewRef.current = view; }, [view]);
   useEffect(() => { detailRef.current = detail; }, [detail]);
   useEffect(() => { panelRef.current = panel; }, [panel]);
@@ -165,6 +186,14 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
       if (["arrowleft","arrowright","arrowup","arrowdown","a","d","w","s"].includes(e.key.toLowerCase()) && !inRoom) return;
       if (document.querySelector(".room-panel, .detail-modal, .room-contact-backdrop")) return;
       const k = e.key.toLowerCase();
+      if (k === "escape" && menuOpen) {
+        // Menu is the topmost layer: close it and hand focus back to
+        // the Menu button instead of also resetting the room.
+        e.preventDefault();
+        setMenuOpen(false);
+        menuButtonRef.current?.focus();
+        return;
+      }
       if (panel && k !== "escape") return;
       if (k === "x") { e.preventDefault(); returnToRoom(); }
       else if (k === "escape") {
@@ -180,7 +209,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [detail, panel, returnToRoom]);
+  }, [detail, panel, menuOpen, returnToRoom]);
 
   useEffect(() => {
     const mount = mountRef.current; if (!mount) return;
@@ -1273,6 +1302,9 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
               <button type="button" className="darkroom-enter" onClick={enter} disabled={!ready}>
                 {ready ? "Enter" : "Loading"}
               </button>
+              <a className="darkroom-start-regular" href="/home" onClick={() => track("room_regular_site")}>
+                Regular site
+              </a>
             </div>
           </div>
         </div>
@@ -1281,7 +1313,7 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
         <div className="darkroom-detail-panel" role="dialog" aria-label={detail.title}>
           {detail.img && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img className="darkroom-detail-img" src={detail.img} alt={detail.title} />
+            <img className="darkroom-detail-img" src={detail.img} alt={detail.title} width={1200} height={900} />
           )}
           <div className="darkroom-detail-text">
             <h2>{detail.title}</h2>
@@ -1345,14 +1377,25 @@ export default function Darkroom({ onContact, onFail }: { onContact: () => void;
         </div>
       )}
       {entered && (
-        <div className={menuOpen ? "darkroom-bar is-menu-open" : "darkroom-bar"}>
+        <div ref={barRef} className={menuOpen ? "darkroom-bar is-menu-open" : "darkroom-bar"}>
           <div className="darkroom-mobile-bar">
             <a className="darkroom-regular" href="/home" onClick={() => track("room_regular_site")}>Regular site</a>
-            <button type="button" className="darkroom-menu-button" aria-expanded={menuOpen} aria-controls="room-menu" onClick={() => setMenuOpen((open) => !open)}>
+            <button ref={menuButtonRef} type="button" className="darkroom-menu-button" aria-expanded={menuOpen} aria-controls="room-menu" onClick={() => setMenuOpen((open) => !open)}>
               {menuOpen ? "Close" : "Menu"}
             </button>
           </div>
-          <div className="darkroom-menu" id="room-menu" onClickCapture={(e) => { if ((e.target as HTMLElement).closest("button, a")) setMenuOpen(false); }}>
+          <div className="darkroom-menu" id="room-menu" onClickCapture={(e) => {
+            if (!(e.target as HTMLElement).closest("button, a")) return;
+            setMenuOpen(false);
+            // The clicked item is about to be display:none on phones;
+            // park focus on the Menu button unless a panel is taking
+            // focus itself (About/Resume set panel right after this).
+            if (window.matchMedia("(max-width: 700px)").matches) {
+              window.setTimeout(() => {
+                if (!panelRef.current) menuButtonRef.current?.focus();
+              }, 0);
+            }
+          }}>
           <span className="darkroom-menu-label" aria-hidden="true">Views</span>
           <div className="darkroom-views" role="group" aria-label="Camera views">
             {(Object.keys(VIEWS) as View[]).map((v) => (

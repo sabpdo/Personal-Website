@@ -10,7 +10,7 @@ export default function HomeProjectCard({ p, fallback }: { p: Project; fallback:
       <span className="home-project-shot">
         {(active ? shots : shots.slice(0, 1)).map((s, i) => (
           // eslint-disable-next-line @next/next/no-img-element
-          <img key={s.src} src={s.src} srcSet={s.src.startsWith("/projects/") ? `${s.src.replace(".svg", "-640.svg")} 640w, ${s.src} 960w` : undefined} sizes="(max-width: 700px) 92vw, 380px" alt={i === 0 ? s.alt : ""} loading="lazy" decoding="async" className="tour-frame" style={{ animationDelay: `${i * 2.4}s` }} />
+          <img key={s.src} src={s.src} srcSet={s.src.startsWith("/projects/") ? `${s.src.replace(".svg", "-640.svg")} 640w, ${s.src} 960w` : undefined} sizes="(max-width: 700px) 92vw, 380px" alt={i === 0 ? s.alt : ""} width={960} height={600} loading="lazy" decoding="async" className="tour-frame" style={{ animationDelay: `${i * 2.4}s` }} />
         ))}
       </span>
       <span className="home-project-name">{p.name}</span>

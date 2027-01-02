@@ -38,14 +38,14 @@ function shotFor(p: Project): { src: string; alt: string } | null {
   return null;
 }
 
-function PreviewImage({ p }: { p: Project }) {
+function PreviewImage({ p, decorative = false }: { p: Project; decorative?: boolean }) {
   const shot = shotFor(p);
   if (!shot) return null;
   const blur = p.slug === "photography" ? stripPhotos[1].blur : undefined;
   return (
     <span className="preview-art" style={blur ? { backgroundImage: `url(${blur})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={shot.src} srcSet={shot.src.startsWith("/projects/") && !shot.src.includes("scroll-") ? `${shot.src.replace(".svg", "-640.svg")} 640w, ${shot.src} 960w` : undefined} sizes="340px" alt={shot.alt} loading="lazy" decoding="async" className="preview-img" />
+      <img src={shot.src} srcSet={shot.src.startsWith("/projects/") && !shot.src.includes("scroll-") ? `${shot.src.replace(".svg", "-640.svg")} 640w, ${shot.src} 960w` : undefined} sizes="340px" alt={decorative ? "" : shot.alt} width={960} height={600} loading="lazy" decoding="async" className="preview-img" />
     </span>
   );
 }
@@ -53,17 +53,8 @@ function PreviewImage({ p }: { p: Project }) {
 export default function ProjectList({ projects, startIndex = 0, variant = "grid", highlighted = false, markSlugs = [] }: { projects: Project[]; startIndex?: number; variant?: "grid" | "text"; highlighted?: boolean; markSlugs?: string[] }) {
   const isText = variant === "text";
   const [hover, setHover] = useState<number | null>(null);
-  // Touch preview: index of the More row whose screenshot is open
-  // inline, and whether this device has no hover (phone/tablet).
+  // Touch preview: index of the More row whose screenshot is open inline.
   const [tapped, setTapped] = useState<number | null>(null);
-  const [touchMode, setTouchMode] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(hover: none)");
-    const update = () => setTouchMode(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
   const [leaving, setLeaving] = useState<number | null>(null);
   const previewRef = useRef<HTMLDivElement>(null);
   const pos = useRef({ x: 0, y: 0, tx: 0, ty: 0 });
@@ -197,9 +188,7 @@ export default function ProjectList({ projects, startIndex = 0, variant = "grid"
             <a
               href={`/projects/${p.slug}`}
               data-row={i}
-              className={`project-card${isText && hover === i ? " is-hover" : ""}${isText && tapped === i ? " is-tapped" : ""}${highlighted || markSlugs.includes(p.slug) ? " is-highlighted-card" : ""}`}
-              aria-expanded={isText && touchMode && shotFor(p) ? tapped === i : undefined}
-              aria-controls={isText && touchMode && shotFor(p) ? `more-preview-${p.slug}` : undefined}
+              className={`project-card${isText && shotFor(p) ? " has-preview" : ""}${isText && hover === i ? " is-hover" : ""}${isText && tapped === i ? " is-tapped" : ""}${highlighted || markSlugs.includes(p.slug) ? " is-highlighted-card" : ""}`}
               onClick={(e) => onRowClick(e, i, p)}
               onPointerEnter={(e) => { if (e.pointerType === "mouse") enter(i, e.clientX, e.clientY); }}
               onFocus={(e) => {
@@ -255,12 +244,12 @@ export default function ProjectList({ projects, startIndex = 0, variant = "grid"
           <span className="preview-stage">
             {leaving !== null && (
               <span key={`out-${leaving}`} className="preview-slide is-leaving">
-                <PreviewImage p={projects[leaving]} />
+                <PreviewImage p={projects[leaving]} decorative />
               </span>
             )}
             {previewIndex !== null && (
               <span key={`in-${previewIndex}`} className={`preview-slide${leaving !== null ? " is-entering" : ""}`}>
-                <PreviewImage p={projects[previewIndex]} />
+                <PreviewImage p={projects[previewIndex]} decorative />
               </span>
             )}
           </span>

@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -31,6 +33,18 @@ const PODIGUARD_FEATURES = [
     body: "The progress timeline is built for a clinician to review, and a clinician should review the wound analysis before any real patient uses it.",
   },
 ];
+
+// Intrinsic size of a /projects/*.svg shot, read from its header at
+// build time so the <img> reserves the right box (no CLS, item 9).
+// Shots are not all 16:10, so a fixed ratio would distort the reserve.
+function shotSize(src: string): { width: number; height: number } {
+  try {
+    const head = readFileSync(join(process.cwd(), "public", src), "utf8").slice(0, 512);
+    const m = head.match(/width="(\d+)" height="(\d+)"/);
+    if (m) return { width: Number(m[1]), height: Number(m[2]) };
+  } catch { /* fall through to the common size */ }
+  return { width: 960, height: 600 };
+}
 
 export function generateStaticParams() {
   return [...allProjects.map((p) => ({ slug: p.slug })), { slug: "golden-book-official" }];
@@ -144,7 +158,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
       {p.shots.map((shot) => (
         <figure key={shot.src} className="project-page-shot">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={shot.src} srcSet={shot.src.startsWith("/projects/") ? `${shot.src.replace(".svg", "-640.svg")} 640w, ${shot.src} 960w` : undefined} sizes="(max-width: 700px) 92vw, 900px" alt={shot.alt} loading="lazy" decoding="async" />
+          <img src={shot.src} srcSet={shot.src.startsWith("/projects/") ? `${shot.src.replace(".svg", "-640.svg")} 640w, ${shot.src} 960w` : undefined} sizes="(max-width: 700px) 92vw, 900px" alt={shot.alt} {...shotSize(shot.src)} loading="lazy" decoding="async" />
           {shot.alt.toLowerCase().includes("sample data") && (
             <figcaption className="sample-data-label">Sample data</figcaption>
           )}
@@ -158,7 +172,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         return (
           <figure key={photo.caption} className="project-page-shot project-page-photo">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={photo.src.replace("w=1200", "w=1000")} alt={`${photo.caption} — ${photo.location}`} loading="lazy" decoding="async" />
+            <img src={photo.src.replace("w=1200", "w=1000")} alt={`${photo.caption} — ${photo.location}`} width={1200} height={900} loading="lazy" decoding="async" />
             <figcaption>{photo.caption} · {photo.location}</figcaption>
           </figure>
         );
