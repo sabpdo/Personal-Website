@@ -15,20 +15,34 @@ const Darkroom = dynamic(() => import("@/components/Darkroom"), {
 export default function PortfolioRoom() {
   const router = useRouter();
   const [webglFailed, setWebglFailed] = useState(false);
-  const [reduced, setReduced] = useState(false);
-  useEffect(() => { setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches); }, []);
+  // null until checked: the 3D room (and its textures) must not mount
+  // at all for reduced-motion visitors, not mount then swap out.
+  const [reduced, setReduced] = useState<boolean | null>(null);
+  const [entered, setEntered] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReduced(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   // WebGL missing or failed: show the normal site, never an error page.
   if (webglFailed || reduced) return <HomeContent roomFallback={webglFailed} />;
 
   return (
     <div className="site-room">
-      <Darkroom
-        onContact={() => router.push("/home#contact")}
-        onFail={() => setWebglFailed(true)}
-      />
+      {reduced === false && (
+        <Darkroom
+          onContact={() => router.push("/home#contact")}
+          onFail={() => setWebglFailed(true)}
+          onGateChange={setEntered}
+        />
+      )}
 
-      <div className="room-intro">
+      {/* Behind the Enter gate these are invisible, so they are also
+          removed from assistive tech and the tab order until entry. */}
+      <div className="room-intro" aria-hidden={!entered} inert={!entered}>
         <h1>Sabrina Do</h1>
         <p>I&apos;m a software engineer at Instagram (Meta) in New York. I grew up in SoCal and studied computer science at MIT.</p>
       </div>
@@ -37,6 +51,7 @@ export default function PortfolioRoom() {
           so the plain facts and links are server-rendered here too.
           With JS on, <noscript> never renders and the room is unchanged. */}
       <noscript>
+        <style>{`.darkroom-loading { display: none; }`}</style>
         <section className="room-noscript" aria-label="About Sabrina Do">
           <h2>Sabrina Do</h2>
           <p>I&apos;m a software engineer at Instagram (Meta) in New York. I grew up in SoCal and studied computer science at MIT.</p>
@@ -55,7 +70,7 @@ export default function PortfolioRoom() {
         </section>
       </noscript>
 
-      <nav className="room-controls" aria-label="Site">
+      <nav className="room-controls" aria-label="Site" aria-hidden={!entered} inert={!entered}>
         <Link href="/home" onClick={() => track("room_regular_site")}>Regular site</Link>
         <Link href="/projects" onClick={() => track("room_destination", { destination: "projects" })}>Projects</Link>
         <Link href="/resume" onClick={() => track("room_destination", { destination: "resume" })}>Resume</Link>

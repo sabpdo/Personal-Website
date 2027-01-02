@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
@@ -11,10 +11,10 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
   icons: {
     icon: [
-      { url: "/favicon.svg", type: "image/svg+xml" },
-      { url: "/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon.svg?v=2", type: "image/svg+xml" },
+      { url: "/favicon-32.png?v=2", sizes: "32x32", type: "image/png" },
     ],
-    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+    apple: [{ url: "/apple-touch-icon.png?v=2", sizes: "180x180", type: "image/png" }],
   },
   title: "Sabrina Do",
   description:
@@ -26,15 +26,30 @@ export const metadata: Metadata = {
     url: "https://sabrina-do.vercel.app",
     siteName: "Sabrina Do",
     type: "website",
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Sabrina Do" }],
+    images: [{ url: "/opengraph-image?v=2", width: 1200, height: 630, alt: "Sabrina Do, software engineer at Instagram (Meta) in New York" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Sabrina Do",
     description:
       "I'm a software engineer at Instagram (Meta) in New York. I grew up in SoCal and studied computer science at MIT.",
-    images: ["/opengraph-image"],
+    images: ["/opengraph-image?v=2"],
   },
+};
+
+export const viewport: Viewport = { themeColor: "#1d3a26" };
+
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Sabrina Do",
+  url: "https://sabrina-do.vercel.app",
+  jobTitle: "Software Engineer",
+  worksFor: { "@type": "Organization", name: "Instagram (Meta)" },
+  alumniOf: { "@type": "CollegeOrUniversity", name: "Massachusetts Institute of Technology" },
+  homeLocation: { "@type": "City", name: "New York" },
+  email: "mailto:sabpdo@gmail.com",
+  sameAs: ["https://github.com/sabpdo", "https://www.linkedin.com/in/sabrina-phuonglan-do"],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -42,7 +57,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${serif.variable} ${sans.variable}`}>
       <body>
         <a className="skip-link" href="#main">Skip to content</a>
-        <main id="main"><span id="top" />{children}</main>
+        <main id="main" tabIndex={-1}><span id="top" />{children}</main>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
         <Analytics />
       </body>
     </html>

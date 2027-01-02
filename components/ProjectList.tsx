@@ -53,6 +53,9 @@ function PreviewImage({ p, decorative = false }: { p: Project; decorative?: bool
 export default function ProjectList({ projects, startIndex = 0, variant = "grid", highlighted = false, markSlugs = [] }: { projects: Project[]; startIndex?: number; variant?: "grid" | "text"; highlighted?: boolean; markSlugs?: string[] }) {
   const isText = variant === "text";
   const [hover, setHover] = useState<number | null>(null);
+  // Keyboard focus also raises the preview, but the cursor must stay
+  // visible then; only a real mouse hover hides it (Open badge rides it).
+  const [mouseHover, setMouseHover] = useState(false);
   // Touch preview: index of the More row whose screenshot is open inline.
   const [tapped, setTapped] = useState<number | null>(null);
   const [leaving, setLeaving] = useState<number | null>(null);
@@ -63,7 +66,20 @@ export default function ProjectList({ projects, startIndex = 0, variant = "grid"
   const hoverRef = useRef<number | null>(null);
   const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const previewIndex = hover !== null && shotFor(projects[hover]) ? hover : null;
+  const previewIndex = hover !== null && projects[hover] && shotFor(projects[hover]) ? hover : null;
+
+  // Filtering/search swaps the list under a stale hover/tap index:
+  // reset both so the preview never points at the wrong row (or past
+  // the end of a shorter list).
+  useEffect(() => {
+    hoverRef.current = null;
+    setHover(null);
+    setTapped(null);
+    setLeaving(null);
+    setMouseHover(false);
+    if (leaveTimer.current) clearTimeout(leaveTimer.current);
+  }, [projects]);
+  useEffect(() => () => { if (leaveTimer.current) clearTimeout(leaveTimer.current); }, []);
 
   const setHoverRow = (i: number | null) => {
     const prev = hoverRef.current;
@@ -161,8 +177,9 @@ export default function ProjectList({ projects, startIndex = 0, variant = "grid"
     setTapped((prev) => (prev === i ? null : i));
   };
 
-  const enter = (i: number, x: number, y: number) => {
+  const enter = (i: number, x: number, y: number, viaMouse = false) => {
     if (!isText) return;
+    setMouseHover(viaMouse);
     cursor.current.x = x;
     cursor.current.y = y;
     retarget();
@@ -180,7 +197,7 @@ export default function ProjectList({ projects, startIndex = 0, variant = "grid"
       data-variant={variant}
       className={`project-list-wrap${isText && hover !== null ? " has-hover" : ""}${highlighted ? " is-highlighted" : ""}`}
       onPointerMove={onMove}
-      onPointerLeave={() => { if (isText) setHoverRow(null); }}
+      onPointerLeave={() => { if (isText) { setHoverRow(null); setMouseHover(false); } }}
     >
       <div className={isText ? "project-text-list" : "project-grid"}>
         {projects.map((p, i) => {
@@ -188,15 +205,15 @@ export default function ProjectList({ projects, startIndex = 0, variant = "grid"
             <a
               href={`/projects/${p.slug}`}
               data-row={i}
-              className={`project-card${isText && shotFor(p) ? " has-preview" : ""}${isText && hover === i ? " is-hover" : ""}${isText && tapped === i ? " is-tapped" : ""}${highlighted || markSlugs.includes(p.slug) ? " is-highlighted-card" : ""}`}
+              className={`project-card${isText && shotFor(p) ? " has-preview" : ""}${isText && hover === i ? " is-hover" : ""}${isText && hover === i && mouseHover ? " is-mouse-hover" : ""}${isText && tapped === i ? " is-tapped" : ""}${highlighted || markSlugs.includes(p.slug) ? " is-highlighted-card" : ""}`}
               onClick={(e) => onRowClick(e, i, p)}
-              onPointerEnter={(e) => { if (e.pointerType === "mouse") enter(i, e.clientX, e.clientY); }}
+              onPointerEnter={(e) => { if (e.pointerType === "mouse") enter(i, e.clientX, e.clientY, true); }}
               onFocus={(e) => {
                 if (!isText) return;
                 const r = e.currentTarget.getBoundingClientRect();
                 enter(i, r.left + r.width / 2, r.top + r.height / 2);
               }}
-              onBlur={() => { if (isText) setHoverRow(null); }}
+              onBlur={() => { if (isText) { setHoverRow(null); setMouseHover(false); } }}
             >
               {!isText && shotFor(p) && (
                 <span className="project-card-preview">

@@ -49,7 +49,7 @@ export default function HomeContent({ roomFallback = false }: { roomFallback?: b
           <div className="home-section-head"><h2 id="recruiter-path">For recruiters</h2></div>
           <p>Software Engineer at Instagram (Meta), MIT computer science. Strongest work: <Link href="/projects/darkroom">Darkroom</Link>, <Link href="/projects/podiguard">PodiGuard</Link>, <Link href="/projects/palimpzest">Palimpzest</Link>.</p>
           <p className="recruiter-links"><a href={profile.resumePdf}>Resume PDF</a><a href={profile.github} target="_blank" rel="noreferrer">GitHub</a><a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a><a href={`mailto:${profile.email}`}>Email</a></p>
-          <p className="now-line"><strong>Now:</strong> building at Instagram, training for a January half marathon, and shooting landscape and wildlife photos.</p>
+          <p className="now-line"><strong>Now:</strong> building at Instagram, training for the Fred Lebow Half in January and the United Half in March, and shooting landscape and wildlife photos.</p>
         </section>
 
         <section className="home-section" aria-labelledby="home-projects">
@@ -88,15 +88,16 @@ export default function HomeContent({ roomFallback = false }: { roomFallback?: b
             <h2 id="home-photos">Photos</h2>
             <a href="https://sabrina-photography.vercel.app" className="home-more">Photography site <Arrow /></a>
           </div>
-          <div className="home-photo-row">
+          <div className="home-photo-row" role="region" aria-label="Photographs, scroll sideways for more" tabIndex={0}>
             {[stripPhotos[0], stripPhotos[3], stripPhotos[5]].map((photo) => (
               <a key={photo.caption} href={photo.href} className="home-photo">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={photo.src.replace("w=1200", "w=800")} alt={`${photo.caption} — ${photo.location}`} width={800} height={600} loading="lazy" decoding="async" />
+                <img src={photo.src.replace("w=1200", "w=640")} srcSet={`${photo.src.replace("w=1200", "w=400")} 400w, ${photo.src.replace("w=1200", "w=640")} 640w, ${photo.src.replace("w=1200", "w=960")} 960w`} sizes="(max-width: 640px) 78vw, 380px" alt={`${photo.caption} — ${photo.location}`} width={photo.w} height={photo.h} loading="lazy" decoding="async" />
                 <span>{photo.caption} · {photo.location}</span>
               </a>
             ))}
           </div>
+          <p className="home-photo-hint" aria-hidden="true">Scroll for more photos <Arrow /></p>
         </section>
 
         <section className="home-section home-contact" id="contact" aria-labelledby="home-contact">

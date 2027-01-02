@@ -172,7 +172,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         return (
           <figure key={photo.caption} className="project-page-shot project-page-photo">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={photo.src.replace("w=1200", "w=1000")} alt={`${photo.caption} — ${photo.location}`} width={1200} height={900} loading="lazy" decoding="async" />
+            <img src={photo.src.replace("w=1200", "w=800")} srcSet={`${photo.src.replace("w=1200", "w=480")} 480w, ${photo.src.replace("w=1200", "w=800")} 800w, ${photo.src} 1200w`} sizes="(max-width: 700px) 92vw, 900px" alt={`${photo.caption} — ${photo.location}`} width={photo.w} height={photo.h} loading="lazy" decoding="async" />
             <figcaption>{photo.caption} · {photo.location}</figcaption>
           </figure>
         );
@@ -247,8 +247,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         )}
 
         <nav className="project-page-nav" aria-label="More projects">
-          <Link href={`/projects/${prev.slug}`}><span className="arrow-flip-wrap"><Arrow /></span> {prev.name}</Link>
-          <Link href={`/projects/${next.slug}`}>{next.name} <Arrow /></Link>
+          <Link href={`/projects/${prev.slug}`} aria-label={`Previous project: ${prev.name}`}><span className="arrow-flip-wrap"><Arrow /></span> {prev.name}</Link>
+          <Link href={`/projects/${next.slug}`} aria-label={`Next project: ${next.name}`}>{next.name} <Arrow /></Link>
         </nav>
       </div>
       <SiteFooter />

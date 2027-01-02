@@ -6,7 +6,11 @@ export default function HomeProjectCard({ p, fallback }: { p: Project; fallback:
   const [active, setActive] = useState(false);
   const shots = p.shots?.length ? p.shots : [fallback];
   return (
-    <Link href={`/projects/${p.slug}`} className="home-project-card" onPointerEnter={() => setActive(true)} onFocus={() => setActive(true)}>
+    <Link href={`/projects/${p.slug}`} className="home-project-card"
+      onPointerEnter={(e) => { if (e.pointerType === "mouse" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) setActive(true); }}
+      onPointerLeave={() => setActive(false)}
+      onFocus={() => { if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) setActive(true); }}
+      onBlur={() => setActive(false)}>
       <span className="home-project-shot">
         {(active ? shots : shots.slice(0, 1)).map((s, i) => (
           // eslint-disable-next-line @next/next/no-img-element
