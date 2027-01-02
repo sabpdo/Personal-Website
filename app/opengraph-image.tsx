@@ -1,4 +1,4 @@
-import { OG_IMAGE_PNG_BASE64 } from "@/lib/brand-assets";
+import { OG_IMAGE_PNG_BASE64 } from "@/lib/brand-og";
 
 export const alt = "Link preview";
 export const size = { width: 1200, height: 630 };

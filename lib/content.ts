@@ -41,16 +41,13 @@ export type Project = {
   next?: string;
   note?: string;
   shots?: { src: string; alt: string }[];
-  gif?: string;
   presentation?: { title: string; embed: string; href: string };
   videos?: { title: string; embed: string }[];
-  motif: "whisk" | "camera" | "sliders" | "leaf" | "book" | "glasses" | "shield" | "invoice" | "frame" | "code";
 };
 
 export const featured: Project[] = [
   {
     slug: "baking-hub",
-    gif: "/projects/scroll-baking.svg",
     name: "Baking Hub",
     highlights: ["Recipes from Instagram and the web in one place", "Save favorites and make a cookbook", "Step-by-step baking with built-in timers", "Checks each recipe against my pantry"],
     description:
@@ -62,13 +59,11 @@ export const featured: Project[] = [
     shots: [
       { src: "/projects/baking-1.svg", alt: "Baking Hub recipe grid" },
     ],
-    motif: "whisk",
     why: "My saved recipes used to live everywhere at once: Instagram saves, screenshots, and a pile of open tabs. None of that is much help when you are standing in the kitchen trying to cook. I wanted one place that held the recipes I love in a form I could follow without scrubbing through a video, and I wanted it to know what was in my pantry so deciding what to bake did not start with a guessing game about ingredients.",
     hardest: "The tricky part is that imported recipes are messy in ways a human reader quietly fixes without noticing. Ingredients arrive out of order, and a step might just say 'the sugar' in a recipe that uses three different sugars in three different places. Getting that wrong means the recipe falls apart, so I spent a lot of effort making sure each step points at the right part of the recipe.",
   },
   {
     slug: "photography",
-    gif: "/projects/scroll-photography.svg",
     name: "Photography Portfolio",
     highlights: ["Chapters that open full screen", "Travel, landscape and portrait photos", "An admin I control"],
     description:
@@ -77,14 +72,12 @@ export const featured: Project[] = [
     tags: ["Next.js", "TypeScript", "Neon", "Blob"],
     live: "https://sabrina-photography.vercel.app",
     github: "https://github.com/sabpdo/Photography-Portfolio",
-    motif: "camera",
     why: "My photos were on Wix, and no matter how I arranged them, the site always felt like a template. I wanted chapters that open full screen and an admin that I control, so the site could feel like my photography instead of a stock theme.",
     hardest: "Speed was the hard part. My first version asked the database for every photo and sent large images to phones, which made the site feel slow exactly where it should feel effortless. I moved to server rendering with a short cache and responsive image sizes, so pages load quickly while my edits still show up live.",
     next: "Next I want to add titles and locations to more of the photos, and then just keep shooting.",
   },
   {
     slug: "darkroom",
-    gif: "/projects/scroll-darkroom.svg",
     name: "Darkroom",
     highlights: ["Cull, edit and publish in one place", "The editor I use for my own photos", "Masks and Canon RAW files in the browser"],
     complexity: "The interesting engineering is keeping one edit consistent everywhere it shows up. A single render path drives the grid, the filmstrip, print, and export, so the photo cannot quietly look different depending on where you are standing. Undo is built the same way: one slider change is one step, and a virtual copy cannot undo past the settings it was copied with. On top of that, segmentation masks and Canon CR2 decoding run in the browser, which meant fitting real image processing into a web page without making editing feel slow. It is built with Next.js, TypeScript, and Canvas, with Neon behind it.",
@@ -97,7 +90,6 @@ export const featured: Project[] = [
     shots: [
       { src: "/projects/lightroom-1.svg", alt: "Darkroom photo editor with Weathering the Storm, a Hawaii photograph by Sabrina Do" },
     ],
-    motif: "sliders",
     why: "I take a lot of photos, and the gap between shooting and publishing is where most of them used to die. Culling in one tool, editing in another, then uploading to my site by hand meant finished photos sat around waiting on me. I wanted that whole path in one place I control, shaped around how I actually work instead of how a desktop app assumes I do.",
     hardest: "The hardest part was making it feel trustworthy. When you are deep in an edit, undo has to do exactly what you expect, every view has to show the same photo, and the export has to match what you saw on screen. Getting masks and RAW decoding to run in the browser without the editor feeling heavy was the other half of that. If any of it feels unpredictable, you stop using the tool, and I built this to use it.",
     next: "I keep editing my own photos in it, which is the best test I have. Whatever slows me down on a real shoot is what I fix next.",
@@ -107,7 +99,6 @@ export const featured: Project[] = [
 export const earlier: Project[] = [
   {
     slug: "fitz",
-    gif: "/projects/scroll-fitz.svg",
     name: "Fitz",
     highlights: ["AI style ideas from your own closet", "See what your friends are wearing", "Built at TreeHacks"],
     description: "Post your outfit, get AI style ideas from your own closet, and see what your friends are wearing.",
@@ -117,13 +108,11 @@ export const earlier: Project[] = [
     live: "https://fitzz-ai.vercel.app",
     github: "https://github.com/sabpdo/Treehacks-Fitz",
     shots: [{ src: "/projects/fitz-1.svg", alt: "Fitz home page" }],
-    motif: "leaf",
     why: "I built Fitz at TreeHacks because I wanted outfit feedback to feel social. Asking friends what they think of an outfit is fun; answering a questionnaire about your style is not. So the app starts from posting your outfit and seeing your friends, with AI style ideas from your own closet woven into that loop.",
     hardest: "At a hackathon, time is the real constraint. I had to get the main loop finished before judging: post an outfit, get AI feedback, and see what your friends are wearing. Anything that did not serve that loop got cut, however nice it would have been to have.",
   },
   {
     slug: "golden-book",
-    gif: "/projects/scroll-golden.svg",
     name: "Golden Book",
     highlights: ["Messaging and a community board", "Privacy settings that are easy to understand", "Made for older adults"],
     description:
@@ -141,14 +130,12 @@ export const earlier: Project[] = [
       { src: "/projects/golden-1.svg", alt: "Golden Book welcome screen" },
       { src: "/projects/goldenofficial-1.svg", alt: "Golden Book official site" },
     ],
-    motif: "book",
     why: "Most social media is designed for young users who are already comfortable with technology, and everyone else is expected to keep up. I designed Golden Book for older adults, putting community first and making the privacy controls something you can actually understand rather than tolerate.",
     hardest: "Permissions were the hard part. Messaging and a community board only work if an older user can confidently tell who can see what, and that understanding cannot live in a settings maze. I had to design the privacy controls so they could be reasoned about directly.",
     next: "I want to test it with older adults. That is the only honest way to know whether the privacy model is as clear as I think it is.",
   },
   {
     slug: "glasses-inventory",
-    gif: "/projects/scroll-glasses.svg",
     name: "Glasses Inventory",
     highlights: ["Scan glasses to track what is in stock", "Built for Pacific Eye Care"],
     description: "Staff scan glasses to keep track of what's in stock.",
@@ -158,11 +145,9 @@ export const earlier: Project[] = [
     live: "https://md-glasses-inventory.vercel.app",
     github: "https://github.com/sabpdo/Glasses-Inventory",
     shots: [{ src: "/projects/glasses-1.svg", alt: "Glasses Inventory stock list with sample frames" }],
-    motif: "glasses",
   },
   {
     slug: "podiguard",
-    gif: "/projects/scroll-podiguard.svg",
     name: "PodiGuard",
     highlights: ["Photo guidance in English and Arabic", "Progress over time from home photos", "Built in Abu Dhabi with Khalifa University and MIT"],
     complexity: "The technical core is ML guidance at the moment of capture. Real-time TensorFlow.js detection runs in the browser and helps the patient frame a usable wound photo, covering position, distance, and light, with guidance in English and Arabic. Those guided photos then become the progress timeline a clinician can review. I built it with Next.js and TypeScript, with Supabase behind it.",
@@ -189,14 +174,12 @@ export const earlier: Project[] = [
       { title: "Progress tracking", embed: "https://drive.google.com/file/d/1ey34iRzNVJtrEYarqXDGzXOOFW7vMnA1/preview" },
       { title: "Education", embed: "https://drive.google.com/file/d/1W5ShkdS0sDfJpbSMV-AgPzB2mc9IWjih/preview" },
     ],
-    motif: "shield",
     why: "Diabetic foot ulcers need steady photo records to track healing, but at home there is no clinician standing by to frame each shot. I built PodiGuard in Abu Dhabi during the two week Khalifa University and MIT Healthcare Innovation Program over IAP, to give patients that guidance themselves.",
     hardest: "The hard part is helping someone take a usable wound photo on their own. Position, distance, and light all matter, and a photo that misses on any of them is not much use for tracking healing. The guidance also had to work in both English and Arabic, and the photos had to add up to a progress timeline a clinician could review.",
     next: "Before any real patient uses it, a clinician should review the wound analysis. That review step matters more than any feature I could add next.",
   },
   {
     slug: "wi-eecs-invoice",
-    gif: "/projects/scroll-wieecs.svg",
     name: "WiEECS Invoice",
     highlights: ["Sponsor invoices for MIT Women in EECS", "Price and benefits filled in from the tier"],
     description: "Creates sponsor invoices: pick a tier and it fills in the price and benefits.",
@@ -206,7 +189,6 @@ export const earlier: Project[] = [
     live: "https://wieecs-invoice.vercel.app",
     github: "https://github.com/sabpdo/wieecs-invoice",
     shots: [{ src: "/projects/wieecs-1.svg", alt: "WiEECS invoice tool" }],
-    motif: "invoice",
   },
   {
     slug: "leftover-love",
@@ -220,7 +202,6 @@ export const earlier: Project[] = [
     shots: [
       { src: "/projects/leftover-1.svg", alt: "Leftover Love available food donations, sample data" },
     ],
-    motif: "leaf",
   },
   {
     slug: "eco-calc",
@@ -235,7 +216,6 @@ export const earlier: Project[] = [
     videos: [
       { title: "Demo", embed: "https://www.youtube.com/embed/bdru0v1pXVs" },
     ],
-    motif: "leaf",
   },
   {
     slug: "decaf-compiler",
@@ -245,7 +225,6 @@ export const earlier: Project[] = [
     description: "A TypeScript compiler for Decaf, a small teaching language, built for MIT's compilers class.",
     longDescription: "This is a compiler I built in TypeScript for MIT's compilers class. It translates programs written in Decaf, a small teaching language, and building it was my way of learning how a language actually gets turned into something a machine can run, end to end.",
     tags: ["TypeScript", "Compiler Design"],
-    motif: "code",
   },
   {
     slug: "echo-of-the-dead",
@@ -268,7 +247,6 @@ export const earlier: Project[] = [
         body: "Artwork by Es Lee. Music, sound effects, and some artwork (torches, fireball, door, gates) from opengameart.org under CC license.",
       },
     ],
-    motif: "frame",
   },
   {
     slug: "triangle-completion",
@@ -279,7 +257,6 @@ export const earlier: Project[] = [
     badge: "Spatial navigation research",
     tags: ["Unity", "C#", "VR"],
     github: "https://github.com/sabpdo/Unity-Triangle_Completion",
-    motif: "frame",
   },
   {
     slug: "schill",
@@ -291,7 +268,6 @@ export const earlier: Project[] = [
     tags: ["HTML", "CSS", "JavaScript"],
     github: "https://github.com/sabpdo/Schill-The-Sound-of-High-School",
     links: [{ label: "Devpost", href: "https://devpost.com/software/schill-the-sound-of-high-school" }],
-    motif: "book",
   },
   {
     slug: "pigeon",
@@ -303,7 +279,6 @@ export const earlier: Project[] = [
     tags: ["React", "TypeScript", "Flask", "Redis", "PostgreSQL", "AWS", "RAG"],
     live: "https://pigeon.hackmit.org",
     shots: [{ src: "/projects/pigeon-1.svg", alt: "Pigeon, HackMIT's AI-powered email assistant" }],
-    motif: "frame",
   },
   {
     slug: "qstack",
@@ -318,7 +293,6 @@ export const earlier: Project[] = [
       { src: "/projects/qstack-1.svg", alt: "QStack mentor queue with a claimable help ticket" },
       { src: "/projects/qstack-2.svg", alt: "QStack home page" },
     ],
-    motif: "frame",
   },
   {
     slug: "plume",
@@ -330,7 +304,6 @@ export const earlier: Project[] = [
     tags: ["React", "TypeScript", "Flask"],
     live: "https://plume.hackmit.org",
     shots: [{ src: "/projects/plume-1.svg", alt: "Plume, HackMIT's application and judging platform" }],
-    motif: "frame",
   },
   {
     slug: "feather",
@@ -341,7 +314,6 @@ export const earlier: Project[] = [
     hidden: true,
     badge: "HackMIT",
     tags: ["React", "Flask", "PostgreSQL"],
-    motif: "frame",
   },
   {
     slug: "hackmit-dayof",
@@ -356,7 +328,6 @@ export const earlier: Project[] = [
       { label: "Blueprint 2025", href: "https://bparchive.hackmit.org/2025/" },
     ],
     shots: [{ src: "/projects/hackmit-2024.svg", alt: "HackMIT 2024 site" }],
-    motif: "frame",
   },
   {
     slug: "blueprint-splash",
@@ -368,7 +339,6 @@ export const earlier: Project[] = [
     tags: ["React"],
     live: "https://bparchive.hackmit.org/2024/",
     shots: [{ src: "/projects/blueprint-2024.svg", alt: "Blueprint 2024 website" }],
-    motif: "frame",
   },
   {
     slug: "women-in-eecs-website",
@@ -380,7 +350,6 @@ export const earlier: Project[] = [
     tags: ["HTML", "Sass", "JavaScript", "Google Sheets"],
     live: "https://womenineecs.mit.edu",
     shots: [{ src: "/projects/women-in-eecs.svg", alt: "Women in EECS at MIT home page" }],
-    motif: "book",
   },
   {
     slug: "palimpzest",
@@ -427,11 +396,9 @@ export const earlier: Project[] = [
       { src: "/projects/palimpzest-2.svg", alt: "Feature-aware stratified sampling approach slide" },
       { src: "/projects/palimpzest-3.svg", alt: "Results slide: 60-65% optimization cost reduction" },
     ],
-    motif: "frame",
   },
   {
     slug: "3d-portfolio",
-    gif: "/projects/scroll-room3d.svg",
     name: "3D Portfolio",
     highlights: ["Click around to learn about me", "My first portfolio"],
     description: "A 3D bedroom you can click around to learn about me.",
@@ -441,7 +408,6 @@ export const earlier: Project[] = [
     live: "https://sabpdo.github.io",
     github: "https://github.com/sabpdo/sabpdo.github.io",
     shots: [{ src: "/projects/room3d-1.svg", alt: "3D room portfolio" }],
-    motif: "frame",
   },
 ];
 

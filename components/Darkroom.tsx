@@ -89,8 +89,6 @@ export default function Darkroom({ onContact, onFail, onGateChange }: { onContac
   const detailScreenRef = useRef<((p: Project | null, at?: THREE.Vector3) => void) | null>(null);
   const panRef = useRef<((dx: number, dz: number) => void) | null>(null);
   const [view, setView] = useState<View>("room");
-  const [ready, setReady] = useState(false);
-  const [progress, setProgress] = useState(0);
   const [entered, setEntered] = useState(false);
   const [detail, setDetail] = useState<Detail | null>(null);
   const [panel, setPanel] = useState<null | "about" | "resume">(null);
@@ -209,8 +207,6 @@ export default function Darkroom({ onContact, onFail, onGateChange }: { onContac
         enteredRef.current = true; setEntered(true); cbRef.current.onGateChange?.(true);
       }
     } catch { if (window.location.hash) { enteredRef.current = true; setEntered(true); cbRef.current.onGateChange?.(true); } }
-    const t = window.setTimeout(() => { setProgress(100); setReady(true); }, 8000);
-    return () => window.clearTimeout(t);
   }, []);
 
   const returnToRoom = useCallback(() => {
@@ -230,7 +226,7 @@ export default function Darkroom({ onContact, onFail, onGateChange }: { onContac
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
       const inRoom = !!(t && t.closest && t.closest(".darkroom-canvas"));
       if (["arrowleft","arrowright","arrowup","arrowdown","a","d","w","s"].includes(e.key.toLowerCase()) && !inRoom) return;
-      if (document.querySelector(".room-panel, .detail-modal, .room-contact-backdrop")) return;
+      if (document.querySelector(".room-sheet-backdrop")) return;
       const k = e.key.toLowerCase();
       if (k === "escape" && menuOpen) {
         // Menu is the topmost layer: close it and hand focus back to
@@ -409,12 +405,14 @@ export default function Darkroom({ onContact, onFail, onGateChange }: { onContac
       hots.push({ obj: o, mats, outlines, phase: Math.random() * Math.PI * 2, baseScale: o.scale.x || 1 });
     };
 
-    // Texture loading progress. Only the center-wall cards and the
-    // portrait load behind the Enter gate; the drying-line, table and
-    // side-wall photos (most of the bytes) wait until the visitor
-    // actually enters, so the homepage does not pull every texture
-    // upfront for someone who takes the Regular site exit.
-    let texTotal = 0, texDone = 0, disposed = false;
+    // Only the center-wall cards and the portrait load behind the
+    // Enter gate; the drying-line, table and side-wall photos (most
+    // of the bytes) wait until the visitor actually enters, so the
+    // homepage does not pull every texture upfront for someone who
+    // takes the Regular site exit. Nothing here blocks Enter: every
+    // frame starts on a paper placeholder and swaps its photo in
+    // when the texture arrives.
+    let disposed = false;
     const loader = new THREE.TextureLoader(); loader.setCrossOrigin("anonymous");
     const deferredTex: (() => void)[] = [];
     // Room prints are small on screen; the strip URLs default to
@@ -424,17 +422,10 @@ export default function Darkroom({ onContact, onFail, onGateChange }: { onContac
     const loadTex = (src: string, apply: (t: THREE.Texture) => void, critical = false) => {
       const start = () => {
         if (disposed) return;
-        if (critical) texTotal++;
-        const done = () => {
-          if (!critical) return;
-          texDone++;
-          setProgress(Math.min(100, Math.round(texDone / Math.max(1, texTotal) * 100)));
-          if (texDone >= texTotal) { setProgress(100); setReady(true); }
-        };
         loader.load(src, (t) => {
           if (disposed) { t.dispose(); return; }
-          t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; apply(t); done(); markDirty();
-        }, undefined, done);
+          t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; apply(t); markDirty();
+        }, undefined, () => { /* placeholder paper stays */ });
       };
       if (critical || enteredRef.current) start();
       else deferredTex.push(start);
@@ -473,8 +464,8 @@ export default function Darkroom({ onContact, onFail, onGateChange }: { onContac
       const card = new THREE.Mesh(new THREE.PlaneGeometry(1.38, 0.98), cardM);
       card.position.set(x, y, -2.335); scene.add(card);
       const shot = p.shots?.[0];
-      const src = shot ? shot.src : p.slug === "photography"
-        ? texSrc(stripPhotos[1].src, 800) : null;
+      const src = shot ? shot.src.replace(".svg", "-640.svg") : p.slug === "photography"
+        ? texSrc(stripPhotos[1].src, 640) : null;
       if (src) loadTex(src, (t) => { cardM.map = t; cardM.emissiveMap = t; cardM.needsUpdate = true; }, true);
       projectCardMats.set(p.name, cardM);
       tag(card, {
@@ -494,7 +485,7 @@ export default function Darkroom({ onContact, onFail, onGateChange }: { onContac
       });
       const print = new THREE.Mesh(new THREE.PlaneGeometry(1.38, 0.98), printM);
       print.position.set(x, y, -2.335); scene.add(print);
-      loadTex(texSrc(stripPhotos[0].src, 800),
+      loadTex(texSrc(stripPhotos[0].src, 640),
         (t) => { printM.map = t; printM.emissiveMap = t; printM.needsUpdate = true; }, true);
       tag(print, {
         action: "prints", label: stripPhotos[0].caption, href: stripPhotos[0].href,
@@ -803,8 +794,8 @@ export default function Darkroom({ onContact, onFail, onGateChange }: { onContac
         "Boston Run to Remember",
       ]);
       raceList(572, "Upcoming races", [
-        "Fred Lebow Half · Jan 2027",
-        "United Half · Mar 2027",
+        "Fred Lebow Half",
+        "United Half",
       ]);
       // race bibs
       const bib = (bx: number, by: number, num: string, col: string, rot: number) => {
@@ -1060,7 +1051,7 @@ export default function Darkroom({ onContact, onFail, onGateChange }: { onContac
           desc: "Training for a sub-1:55 half marathon.",
           lists: [
             { heading: "Previous races", items: ["Boston 10K for Women", "Cambridge Half Marathon", "Boston Run to Remember"] },
-            { heading: "Upcoming races", items: ["Fred Lebow Half · Jan 2027", "United Half · Mar 2027"] },
+            { heading: "Upcoming races", items: ["Fred Lebow Half", "United Half"] },
           ],
         });
       } else if (d.action === "prints") {
@@ -1209,7 +1200,7 @@ export default function Darkroom({ onContact, onFail, onGateChange }: { onContac
     };
     resize(); const ro = new ResizeObserver(resize); ro.observe(mount);
 
-    const start = performance.now(); let raf = 0, visible = true, firstFrame = true;
+    const start = performance.now(); let raf = 0, visible = true;
     let lastT = performance.now(), frameCount = 0, frameEma = 16;
     const tmpBase = new THREE.Vector3(), tmpDesired = new THREE.Vector3(), tmpOffset = new THREE.Vector3(), tmpSph = new THREE.Spherical();
     let loopRunning = false;
@@ -1358,7 +1349,6 @@ export default function Darkroom({ onContact, onFail, onGateChange }: { onContac
         if (screenTarget === 0 && next < 0.02) screenGroup.visible = false;
       }
       renderer.render(scene, camera);
-      if (firstFrame) { firstFrame = false; if (texTotal === 0) setReady(true); }
     };
     startLoop();
     return () => {
@@ -1419,17 +1409,14 @@ export default function Darkroom({ onContact, onFail, onGateChange }: { onContac
         <div className="darkroom-start">
           <div className="darkroom-start-inner">
             <p className="darkroom-start-kicker">Darkroom</p>
-            <h2>Sabrina Do</h2>
+            <p className="darkroom-start-title">Sabrina Do</p>
             <p className="darkroom-start-sub">Software Engineer at Instagram (Meta) · MIT · New York</p>
             <p className="darkroom-start-intro">
               {profile.intro} Outlined objects in the room are clickable.
             </p>
-            <div className="darkroom-progress" role="progressbar" aria-valuenow={ready ? 100 : progress} aria-valuemin={0} aria-valuemax={100} aria-label="Loading the darkroom" aria-valuetext={`${ready ? 100 : progress}% loaded`}>
-              <i style={{ width: `${ready ? 100 : progress}%` }} />
-            </div>
             <div className="darkroom-start-actions">
-              <button type="button" className="darkroom-enter" onClick={enter} disabled={!ready}>
-                {ready ? "Enter" : "Loading"}
+              <button type="button" className="darkroom-enter" onClick={enter}>
+                Enter
               </button>
               <a className="darkroom-start-regular" href="/home" onClick={() => track("room_regular_site")}>
                 Regular site
@@ -1500,7 +1487,7 @@ export default function Darkroom({ onContact, onFail, onGateChange }: { onContac
               <button type="button" className="room-sheet-close" onClick={returnToRoom} aria-label="Close resume">×</button>
             </div>
             <div className="resume-sheet-scroll">
-              <ResumeContent />
+              <ResumeContent headingLevel={2} />
             </div>
           </div>
         </div>
@@ -1542,9 +1529,9 @@ export default function Darkroom({ onContact, onFail, onGateChange }: { onContac
             <button type="button" onClick={() => { track("room_destination", { destination: "about" }); setPanel("about"); }}>About</button>
             <button type="button" onClick={() => { track("room_destination", { destination: "resume" }); setPanel("resume"); }}>Resume</button>
             <a href="/projects" onClick={() => track("room_destination", { destination: "projects" })}>Projects</a>
-            <a href="https://sabrina-photography.vercel.app" onClick={() => track("room_destination", { destination: "photos" })}>Photos</a>
+            <a href="https://sabrina-photography.vercel.app" target="_blank" rel="noreferrer" onClick={() => track("room_destination", { destination: "photos" })}>Photos</a>
             <button type="button" onClick={() => setDetail({ title: "my eats/baking", desc: "What I bake and eat, on Instagram.", live: "https://www.instagram.com/3405eats/", note: "@3405eats" })}>Food</button>
-            <button type="button" onClick={() => setDetail({ title: "Running", desc: "Training for a sub-1:55 half marathon.", lists: [{ heading: "Previous races", items: ["Boston 10K for Women", "Cambridge Half Marathon", "Boston Run to Remember"] }, { heading: "Upcoming races", items: ["Fred Lebow Half · Jan 2027", "United Half · Mar 2027"] }] })}>Running</button>
+            <button type="button" onClick={() => setDetail({ title: "Running", desc: "Training for a sub-1:55 half marathon.", lists: [{ heading: "Previous races", items: ["Boston 10K for Women", "Cambridge Half Marathon", "Boston Run to Remember"] }, { heading: "Upcoming races", items: ["Fred Lebow Half", "United Half"] }] })}>Running</button>
             <button type="button" onClick={() => { track("room_destination", { destination: "contact" }); cbRef.current.onContact(); }}>Contact</button>
           </nav>
           </div>

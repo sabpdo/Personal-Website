@@ -8,7 +8,7 @@ const sans = Inter({ subsets: ["latin"], variable: "--font-sans", weight: ["400"
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://sabrina-do.vercel.app"),
-  alternates: { canonical: "/" },
+  alternates: { canonical: "/home" },
   icons: {
     icon: [
       { url: "/favicon.svg?v=2", type: "image/svg+xml" },

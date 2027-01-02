@@ -34,7 +34,6 @@ function shotFor(p: Project): { src: string; alt: string } | null {
     const photo = stripPhotos[1];
     return { src: photo.src.replace("w=1200", "w=640"), alt: `${photo.caption} — ${photo.location}` };
   }
-  if (p.gif) return { src: p.gif, alt: `${p.name} preview` };
   return null;
 }
 
@@ -45,7 +44,7 @@ function PreviewImage({ p, decorative = false }: { p: Project; decorative?: bool
   return (
     <span className="preview-art" style={blur ? { backgroundImage: `url(${blur})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={shot.src} srcSet={shot.src.startsWith("/projects/") && !shot.src.includes("scroll-") ? `${shot.src.replace(".svg", "-640.svg")} 640w, ${shot.src} 960w` : undefined} sizes="340px" alt={decorative ? "" : shot.alt} width={960} height={600} loading="lazy" decoding="async" className="preview-img" />
+      <img src={shot.src} srcSet={shot.src.startsWith("/projects/") ? `${shot.src.replace(".svg", "-640.svg")} 640w, ${shot.src} 960w` : undefined} sizes="340px" alt={decorative ? "" : shot.alt} width={960} height={600} loading="lazy" decoding="async" className="preview-img" />
     </span>
   );
 }

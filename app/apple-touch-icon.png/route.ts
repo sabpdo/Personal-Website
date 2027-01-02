@@ -1,4 +1,4 @@
-import { APPLE_ICON_PNG_BASE64 } from "@/lib/brand-assets";
+import { APPLE_ICON_PNG_BASE64 } from "@/lib/brand-apple-icon";
 
 export function GET() {
   return new Response(Buffer.from(APPLE_ICON_PNG_BASE64, "base64"), {

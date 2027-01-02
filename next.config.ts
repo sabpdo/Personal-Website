@@ -24,7 +24,7 @@ const c: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: security },
-      { source: "/projects/:path*", headers: [{ key: "Cache-Control", value: imageCache }] },
+      { source: "/projects/:path(.*\\.svg)", headers: [{ key: "Cache-Control", value: imageCache }] },
       { source: "/headshot.svg", headers: [{ key: "Cache-Control", value: imageCache }] },
       { source: "/favicon.svg", headers: [{ key: "Cache-Control", value: imageCache }] },
     ];

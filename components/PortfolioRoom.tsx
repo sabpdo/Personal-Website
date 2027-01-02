@@ -40,9 +40,12 @@ export default function PortfolioRoom() {
         />
       )}
 
-      {/* Behind the Enter gate these are invisible, so they are also
-          removed from assistive tech and the tab order until entry. */}
-      <div className="room-intro" aria-hidden={!entered} inert={!entered}>
+      {/* The intro is the page's one h1 and its crawlable summary, so
+          it stays in the accessibility tree behind the gate (the gate
+          title is a styled paragraph, not a second heading). Only the
+          controls below are inert until entry: they are invisible
+          behind the gate and must not take keyboard focus. */}
+      <div className="room-intro">
         <h1>Sabrina Do</h1>
         <p>I&apos;m a software engineer at Instagram (Meta) in New York. I grew up in SoCal and studied computer science at MIT.</p>
       </div>
@@ -51,7 +54,7 @@ export default function PortfolioRoom() {
           so the plain facts and links are server-rendered here too.
           With JS on, <noscript> never renders and the room is unchanged. */}
       <noscript>
-        <style>{`.darkroom-loading { display: none; }`}</style>
+        <style>{`.darkroom-loading, .room-intro, .room-controls { display: none; }`}</style>
         <section className="room-noscript" aria-label="About Sabrina Do">
           <h2>Sabrina Do</h2>
           <p>I&apos;m a software engineer at Instagram (Meta) in New York. I grew up in SoCal and studied computer science at MIT.</p>
@@ -74,7 +77,7 @@ export default function PortfolioRoom() {
         <Link href="/home" onClick={() => track("room_regular_site")}>Regular site</Link>
         <Link href="/projects" onClick={() => track("room_destination", { destination: "projects" })}>Projects</Link>
         <Link href="/resume" onClick={() => track("room_destination", { destination: "resume" })}>Resume</Link>
-        <a href="https://sabrina-photography.vercel.app">Photos</a>
+        <a href="https://sabrina-photography.vercel.app" target="_blank" rel="noreferrer">Photos</a>
         <Link href="/home#contact" onClick={() => track("room_destination", { destination: "contact" })}>Contact</Link>
       </nav>
     </div>

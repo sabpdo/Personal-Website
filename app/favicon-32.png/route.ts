@@ -1,4 +1,4 @@
-import { FAVICON_32_PNG_BASE64 } from "@/lib/brand-assets";
+import { FAVICON_32_PNG_BASE64 } from "@/lib/brand-favicon";
 
 export function GET() {
   return new Response(Buffer.from(FAVICON_32_PNG_BASE64, "base64"), {

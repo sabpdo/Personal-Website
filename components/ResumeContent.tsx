@@ -27,13 +27,14 @@ function Jobs({ list }: { list: Job[] }) {
   );
 }
 
-export default function ResumeContent() {
+export default function ResumeContent({ headingLevel = 1 }: { headingLevel?: 1 | 2 }) {
+  const Name = headingLevel === 1 ? "h1" : "h2";
   const { education: ed, experience, skills, research, fellowships, leadership } = resume;
   return (
     <div className="resume-content">
       <header className="resume-head">
         <p className="resume-kicker">Resume</p>
-        <h1 className="resume-name">Sabrina Do</h1>
+        <Name className="resume-name">Sabrina Do</Name>
         <p className="resume-role">Software Engineer at Instagram (Meta)</p>
         <p className="resume-contact">
           <span>New York</span>
