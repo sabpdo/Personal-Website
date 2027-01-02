@@ -629,3 +629,89 @@ main:focus { outline: none; }
   .site-nav nav { padding-left: 16px; padding-right: 16px; }
   .site-nav nav a { min-height: 48px; min-width: 0; justify-content: flex-start; font-size: 1rem; }
 }
+
+/* ---- Jan 2027 audit pass: gate, landscape/320, dark, print ---- */
+/* Gate: logo mark above the title, room-intro hidden until entered
+   (still the h1 for assistive tech and crawlers). */
+.darkroom-start-mark { display: flex; justify-content: center; margin-bottom: 18px; }
+.darkroom-start-mark svg { border-radius: 17px; box-shadow: 0 14px 40px rgba(0,0,0,.45); }
+.room-intro.is-gated { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.room-intro { position: relative; z-index: 5; pointer-events: none; }
+.darkroom-enter:focus-visible, .darkroom-start-regular:focus-visible { outline: 3px solid #d9a05b; outline-offset: 3px; }
+.darkroom-start-regular { min-height: 54px; padding: 0 26px; display: inline-flex; align-items: center; border: 1px solid rgba(243,234,217,.55); color: #f3ead9; font-weight: 600; }
+/* 320px and short landscape gates: everything fits, nothing clipped */
+@media (max-width: 360px) {
+  .darkroom-start { padding: 14px; }
+  .darkroom-start-title { font-size: 2.6rem; }
+  .darkroom-start-mark svg { width: 56px; height: 56px; }
+  .darkroom-start-actions { flex-direction: column; align-items: stretch; }
+  .darkroom-enter, .darkroom-start-regular { justify-content: center; width: 100%; }
+  .wrap { padding-left: 18px; padding-right: 18px; }
+  .site-nav-name span { font-size: 1.15rem; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .darkroom-start { padding: 10px 18px; overflow-y: auto; }
+  .darkroom-start-mark { display: none; }
+  .darkroom-start-title { font-size: 2.2rem; margin-top: 6px; }
+  .darkroom-start-sub, .darkroom-start-intro { margin-top: 6px; font-size: .92rem; }
+  .darkroom-start-actions { margin-top: 12px; }
+  .darkroom-enter, .darkroom-start-regular { min-height: 46px; }
+  .room-intro h1 { font-size: 1.6rem; }
+  .room-intro p { display: none; }
+  .site-nav { padding-top: 6px; padding-bottom: 6px; }
+  .darkroom-bar { padding-top: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+}
+/* Nav at intermediate widths / 200% zoom: wrap instead of overlap */
+@media (max-width: 900px) {
+  .site-nav { flex-wrap: wrap; row-gap: 4px; }
+  .site-nav nav { gap: 2px 16px; }
+}
+@media (min-width: 701px) and (max-width: 1100px) {
+  .room-intro { max-width: 300px; }
+  .darkroom-bar { flex-wrap: wrap; justify-content: center; row-gap: 6px; }
+  .darkroom-hint { display: none; }
+}
+/* Contrast: moss tags were 3.76:1 at small sizes */
+:root { --moss: #4f6445; }
+/* Hover/cursor only where hover exists; visible focus everywhere */
+@media (hover: none) {
+  .btn-solid:hover { background: var(--green-deep); }
+  .project-card:hover .project-card-name { text-decoration: none; }
+}
+.darkroom-canvas:focus-visible { outline: 3px solid #d9a05b; outline-offset: -3px; }
+main:focus { outline: none; }
+/* Embed facade */
+.embed-facade { width: 100%; height: 100%; min-height: 180px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: #211a13; color: #f3ead9; border: 0; cursor: pointer; font: inherit; padding: 24px; text-align: center; }
+.embed-facade-play { width: 56px; height: 56px; border: 1px solid rgba(243,234,217,.5); border-radius: 50%; display: grid; place-items: center; }
+.embed-facade-play svg { width: 26px; height: 26px; fill: #d9a05b; }
+.embed-facade-note { font-size: .85rem; color: rgba(243,234,217,.72); }
+.embed-facade:hover .embed-facade-play { border-color: #d9a05b; }
+.embed-facade:focus-visible { outline: 3px solid #d9a05b; outline-offset: -3px; }
+/* Dark mode: deep-green ground, cream ink, same identity */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --cream: #14261a; --cream-2: #1a2f21; --paper: #1d3325;
+    --ink: #f0e8d5; --ink-soft: #c4bda6; --green: #9db98f;
+    --green-deep: #e8dcc2; --moss: #a9bfa0; --walnut: #d9a05b;
+    --walnut-dark: #e0b47c; --line: #33503c; --line-soft: #28422f;
+  }
+  body { background: var(--cream); color: var(--ink); }
+  .site-nav-shell { background: rgba(20,38,26,.94); }
+  .btn-solid { background: #e8dcc2; color: #14261a; border-color: #e8dcc2; }
+  .btn-solid:hover { background: #d9a05b; border-color: #d9a05b; color: #14261a; }
+  .project-search input, .project-filter { background: var(--paper); color: var(--ink); }
+  .project-filter:hover { background: #e8dcc2; color: #14261a; }
+  .project-filter.is-on { background: #e8dcc2; color: #14261a; border-color: #e8dcc2; }
+  .home-contact .contact-panel { background: #0f1e14; }
+  img { filter: none; }
+}
+/* Print: content only, no nav/room/buttons, links readable */
+@media print {
+  .site-nav-shell, .site-footer, .darkroom, .darkroom-start, .embed-facade,
+  .project-tools, .skip-link, .copy-email, .home-hero-links { display: none !important; }
+  body { background: #fff; color: #111; }
+  .wrap { max-width: none; padding: 0; }
+  a { color: #111; text-decoration: underline; }
+  .home-photo-row { overflow: visible; flex-wrap: wrap; }
+  section, .job, .project-feature { break-inside: avoid; }
+}

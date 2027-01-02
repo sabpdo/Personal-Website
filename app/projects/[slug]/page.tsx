@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { allProjects, projectBySlug, stripPhotos } from "@/lib/content";
 import { Arrow } from "@/components/Drawings";
 import SiteNav, { SiteFooter } from "@/components/SiteNav";
+import EmbedFacade from "@/components/EmbedFacade";
 
 // PodiGuard gets a demo/features landing treatment. Every feature below
 // is taken from PodiGuard's existing verified content in lib/content.ts
@@ -110,15 +111,15 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     isPodiGuard ? (
       <section className="project-embed-block">
         <h2>Presentation</h2>
-        <p><a href={p.presentation.href} target="_blank" rel="noreferrer">Open presentation</a></p>
+        <p><a href={p.presentation.href} target="_blank" rel="noreferrer">Open presentation<span className="sr-only"> (opens in new tab)</span></a></p>
       </section>
     ) : (
       <section className="project-embed-block">
         <h2>Presentation</h2>
         <div className="project-embed">
-          <iframe src={p.presentation.embed} title={p.presentation.title} loading="lazy" sandbox="allow-scripts allow-same-origin allow-presentation allow-popups" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
+          <EmbedFacade src={p.presentation.embed} title={p.presentation.title} />
         </div>
-        <p><a href={p.presentation.href} target="_blank" rel="noreferrer">Open presentation</a></p>
+        <p><a href={p.presentation.href} target="_blank" rel="noreferrer">Open presentation<span className="sr-only"> (opens in new tab)</span></a></p>
       </section>
     )
   ) : null;
@@ -130,7 +131,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         {p.videos.map((video) => (
           <figure key={video.embed} className="project-video">
             <div className="project-embed">
-              <iframe src={video.embed} title={`${p.name} — ${video.title}`} loading="lazy" sandbox="allow-scripts allow-same-origin allow-presentation allow-popups" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
+              <EmbedFacade src={video.embed} title={`${p.name} — ${video.title}`} />
             </div>
             <figcaption>{video.title}</figcaption>
           </figure>
@@ -196,7 +197,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             )}
             {p.live && (
               <a className={`btn ${isPodiGuard ? "btn-line" : "btn-solid"} btn-small`} href={p.live} target="_blank" rel="noreferrer">
-                Visit site <Arrow />
+                Visit site<span className="sr-only"> (opens in new tab)</span> <Arrow />
               </a>
             )}
             {isPodiGuard && (
@@ -204,12 +205,12 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             )}
             {p.github && (
               <a className="btn btn-line btn-small" href={p.github} target="_blank" rel="noreferrer">
-                GitHub
+                GitHub<span className="sr-only"> (opens in new tab)</span>
               </a>
             )}
             {p.links?.map((l) => (
               <a key={l.href} className="btn btn-line btn-small" href={l.href} target="_blank" rel="noreferrer">
-                {l.label}
+                {l.label}<span className="sr-only"> (opens in new tab)</span>
               </a>
             ))}
             {p.note && <span className="row-note">{p.note}</span>}
@@ -247,8 +248,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         )}
 
         <nav className="project-page-nav" aria-label="More projects">
-          <Link href={`/projects/${prev.slug}`} aria-label={`Previous project: ${prev.name}`}><span className="arrow-flip-wrap"><Arrow /></span> {prev.name}</Link>
-          <Link href={`/projects/${next.slug}`} aria-label={`Next project: ${next.name}`}>{next.name} <Arrow /></Link>
+          <Link href={`/projects/${prev.slug}`} aria-label={`${prev.name} (previous project)`}><span className="arrow-flip-wrap"><Arrow /></span> {prev.name}</Link>
+          <Link href={`/projects/${next.slug}`} aria-label={`${next.name} (next project)`}>{next.name} <Arrow /></Link>
         </nav>
       </div>
       <SiteFooter />

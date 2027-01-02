@@ -3,8 +3,8 @@ import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
 
-const serif = Fraunces({ subsets: ["latin"], variable: "--font-serif", weight: ["400", "500"] });
-const sans = Inter({ subsets: ["latin"], variable: "--font-sans", weight: ["400", "500", "600"] });
+const serif = Fraunces({ subsets: ["latin"], variable: "--font-serif", weight: ["400", "500"], display: "swap" });
+const sans = Inter({ subsets: ["latin"], variable: "--font-sans", weight: ["400", "500", "600"], display: "swap", preload: false });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://sabrina-do.vercel.app"),
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     title: "Sabrina Do",
     description:
       "I'm a software engineer at Instagram (Meta) in New York. I grew up in SoCal and studied computer science at MIT.",
-    url: "https://sabrina-do.vercel.app",
+    url: "https://sabrina-do.vercel.app/home",
     siteName: "Sabrina Do",
     type: "website",
     images: [{ url: "/opengraph-image?v=3", width: 1200, height: 630, alt: "Sabrina Do, software engineer at Instagram (Meta) in New York" }],
@@ -42,7 +42,10 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = { themeColor: "#1d3a26" };
+export const viewport: Viewport = {
+  themeColor: [{ media: "(prefers-color-scheme: dark)", color: "#14261a" }, { media: "(prefers-color-scheme: light)", color: "#1d3a26" }],
+  colorScheme: "light dark",
+};
 
 const personJsonLd = {
   "@context": "https://schema.org",

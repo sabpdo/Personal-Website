@@ -27,7 +27,7 @@ export default function Projects() {
         </header>
         <ProjectsExplorer highlighted={highlighted} best={best} rest={rest} all={allProjects} />
         <p className="panel-foot">
-          <a href={profile.devpost} target="_blank" rel="noreferrer">Devpost</a>
+          <a href={profile.devpost} target="_blank" rel="noreferrer">Devpost<span className="sr-only"> (opens in new tab)</span></a>
         </p>
       </div>
       <SiteFooter />

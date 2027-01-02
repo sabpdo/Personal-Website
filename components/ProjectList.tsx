@@ -98,6 +98,7 @@ export default function ProjectList({ projects, startIndex = 0, variant = "grid"
 
   // Position target from the cursor: 24px right, vertically centered,
   // flipped left near the right edge, clamped fully inside the window.
+  const wakePreview = useRef<(() => void) | null>(null);
   const retarget = () => {
     const w = Math.min(PREVIEW_MAX_WIDTH_PX, window.innerWidth * (PREVIEW_MAX_WIDTH_VW / 100));
     const h = w / PREVIEW_ASPECT;
@@ -110,6 +111,7 @@ export default function ProjectList({ projects, startIndex = 0, variant = "grid"
     const top = Math.max(PREVIEW_EDGE_MARGIN_PX, Math.min(window.innerHeight - h - PREVIEW_EDGE_MARGIN_PX, y - h / 2));
     pos.current.tx = left;
     pos.current.ty = top;
+    wakePreview.current?.();
   };
 
   // Catch-up follow loop, only while a preview is showing.
@@ -117,6 +119,7 @@ export default function ProjectList({ projects, startIndex = 0, variant = "grid"
     if (previewIndex === null) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let raf = 0;
+    let running = false;
     let last = performance.now();
     const tick = (now: number) => {
       const s = pos.current;
@@ -128,10 +131,22 @@ export default function ProjectList({ projects, startIndex = 0, variant = "grid"
       if (previewRef.current) {
         previewRef.current.style.transform = `translate3d(${s.x}px, ${s.y}px, 0)`;
       }
+      // Settled on the cursor: stop the loop until the next move.
+      if (Math.abs(s.tx - s.x) < 0.1 && Math.abs(s.ty - s.y) < 0.1) {
+        running = false;
+        return;
+      }
       raf = requestAnimationFrame(tick);
     };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    const wake = () => {
+      if (running) return;
+      running = true;
+      last = performance.now();
+      raf = requestAnimationFrame(tick);
+    };
+    wakePreview.current = wake;
+    wake();
+    return () => { wakePreview.current = null; cancelAnimationFrame(raf); };
   }, [previewIndex]);
 
   // On scroll the row under the (stationary) cursor can change:
@@ -205,6 +220,8 @@ export default function ProjectList({ projects, startIndex = 0, variant = "grid"
               href={`/projects/${p.slug}`}
               data-row={i}
               className={`project-card${isText && shotFor(p) ? " has-preview" : ""}${isText && hover === i ? " is-hover" : ""}${isText && hover === i && mouseHover ? " is-mouse-hover" : ""}${isText && tapped === i ? " is-tapped" : ""}${highlighted || markSlugs.includes(p.slug) ? " is-highlighted-card" : ""}`}
+              aria-expanded={isText && shotFor(p) ? tapped === i : undefined}
+              aria-controls={isText && shotFor(p) ? `more-preview-${p.slug}` : undefined}
               onClick={(e) => onRowClick(e, i, p)}
               onPointerEnter={(e) => { if (e.pointerType === "mouse") enter(i, e.clientX, e.clientY, true); }}
               onFocus={(e) => {
@@ -237,12 +254,12 @@ export default function ProjectList({ projects, startIndex = 0, variant = "grid"
                   id={`more-preview-${p.slug}`}
                   className="project-tap-preview"
                   href={`/projects/${p.slug}`}
-                  aria-label={`Open ${p.name}`}
+                  aria-label={`Open ${p.name} project`}
                 >
                   <span className="project-tap-preview-stage">
-                    <PreviewImage p={p} />
+                    <PreviewImage p={p} decorative />
                   </span>
-                  <span className="open-badge">Open</span>
+                  <span className="open-badge" aria-hidden="true">Open</span>
                 </a>
               )}
             </div>

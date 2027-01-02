@@ -55,7 +55,7 @@ export default function SiteNav() {
         </button>
         <nav id="site-nav-links" aria-label="Site" className={open ? "is-open" : undefined}>
           {LINKS.map((l) => l.external ? (
-            <a key={l.label} href={l.href} target="_blank" rel="noreferrer" onClick={() => setOpen(false)}>{l.label}</a>
+            <a key={l.label} href={l.href} target="_blank" rel="noreferrer" onClick={() => setOpen(false)}>{l.label}<span className="sr-only"> (opens in new tab)</span></a>
           ) : (
             <Link key={l.label} href={l.href} className={isActive(l.href) ? "is-active" : undefined}
               aria-current={isActive(l.href) ? "page" : undefined}
@@ -81,8 +81,8 @@ export function SiteFooter() {
       </span>
       <span className="site-footer-links">
         <a href="mailto:sabpdo@gmail.com">sabpdo@gmail.com</a>
-        <a href="https://github.com/sabpdo" target="_blank" rel="noreferrer">GitHub</a>
-        <a href="https://www.linkedin.com/in/sabrina-phuonglan-do" target="_blank" rel="noreferrer">LinkedIn</a>
+        <a href="https://github.com/sabpdo" target="_blank" rel="noreferrer">GitHub<span className="sr-only"> (opens in new tab)</span></a>
+        <a href="https://www.linkedin.com/in/sabrina-phuonglan-do" target="_blank" rel="noreferrer">LinkedIn<span className="sr-only"> (opens in new tab)</span></a>
         <a href="#top">Back to top</a>
       </span>
     </footer>

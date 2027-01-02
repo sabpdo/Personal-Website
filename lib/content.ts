@@ -167,7 +167,7 @@ export const earlier: Project[] = [
     presentation: {
       title: "PodiGuard Demo Presentation",
       embed: "https://docs.google.com/presentation/d/1pRRO5czqYNnn3SQlb4WPfBWsfF_fimONkC6FBTZNoKY/embed?start=false&loop=false&delayms=3000",
-      href: "https://docs.google.com/presentation/d/1pRRO5czqYNnn3SQlb4WPfBWsfF_fimONkC6FBTZNoKY/edit?usp=sharing",
+      href: "https://docs.google.com/presentation/d/1pRRO5czqYNnn3SQlb4WPfBWsfF_fimONkC6FBTZNoKY/view?usp=sharing",
     },
     videos: [
       { title: "Photo upload", embed: "https://drive.google.com/file/d/1796NnQ4aMrGSeFMF9JwdRm5eucNrQ7iI/preview" },
@@ -362,12 +362,12 @@ export const earlier: Project[] = [
     tags: ["Python", "LLMs", "Query optimization"],
     live: "https://palimpzest.org",
     links: [
-      { label: "Slides", href: "https://docs.google.com/presentation/d/1_BK_OU9Pt2JVL1wcQdGvTBfjyl8y-LtXxKr5_ylyndU/edit?usp=sharing" },
+      { label: "Slides", href: "https://docs.google.com/presentation/d/1_BK_OU9Pt2JVL1wcQdGvTBfjyl8y-LtXxKr5_ylyndU/view?usp=sharing" },
     ],
     presentation: {
       title: "Sampling for Robust Query Optimization in Heterogeneous Document Collections",
       embed: "https://docs.google.com/presentation/d/1_BK_OU9Pt2JVL1wcQdGvTBfjyl8y-LtXxKr5_ylyndU/embed?start=false&loop=false&delayms=3000",
-      href: "https://docs.google.com/presentation/d/1_BK_OU9Pt2JVL1wcQdGvTBfjyl8y-LtXxKr5_ylyndU/edit?usp=sharing",
+      href: "https://docs.google.com/presentation/d/1_BK_OU9Pt2JVL1wcQdGvTBfjyl8y-LtXxKr5_ylyndU/view?usp=sharing",
     },
     detail: [
       {

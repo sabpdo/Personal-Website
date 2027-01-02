@@ -1,6 +1,6 @@
 import { OG_IMAGE_PNG_BASE64 } from "@/lib/brand-og";
 
-export const alt = "Link preview";
+export const alt = "Sabrina Do, software engineer at Instagram (Meta) in New York";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

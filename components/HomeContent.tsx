@@ -48,7 +48,7 @@ export default function HomeContent({ roomFallback = false }: { roomFallback?: b
         <section className="home-section recruiter-path" aria-labelledby="recruiter-path">
           <div className="home-section-head"><h2 id="recruiter-path">For recruiters</h2></div>
           <p>Software Engineer at Instagram (Meta), MIT computer science. Strongest work: <Link href="/projects/darkroom">Darkroom</Link>, <Link href="/projects/podiguard">PodiGuard</Link>, <Link href="/projects/palimpzest">Palimpzest</Link>.</p>
-          <p className="recruiter-links"><a href={profile.resumePdf}>Resume PDF</a><a href={profile.github} target="_blank" rel="noreferrer">GitHub</a><a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a><a href={`mailto:${profile.email}`}>Email</a></p>
+          <p className="recruiter-links"><a href={profile.resumePdf}>Resume PDF</a><a href={profile.github} target="_blank" rel="noreferrer">GitHub<span className="sr-only"> (opens in new tab)</span></a><a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn<span className="sr-only"> (opens in new tab)</span></a><a href={`mailto:${profile.email}`}>Email</a></p>
           <p className="now-line"><strong>Now:</strong> building at Instagram, training for a sub-1:55 half marathon, and shooting landscape and wildlife photos.</p>
         </section>
 
@@ -86,7 +86,7 @@ export default function HomeContent({ roomFallback = false }: { roomFallback?: b
         <section className="home-section" aria-labelledby="home-photos">
           <div className="home-section-head">
             <h2 id="home-photos">Photos</h2>
-            <a href="https://sabrina-photography.vercel.app" target="_blank" rel="noreferrer" className="home-more">Photography site <Arrow /></a>
+            <a href="https://sabrina-photography.vercel.app" target="_blank" rel="noreferrer" className="home-more">Photography site<span className="sr-only"> (opens in new tab)</span> <Arrow /></a>
           </div>
           <div className="home-photo-row" role="region" aria-label="Photographs, scroll sideways for more" tabIndex={0}>
             {[stripPhotos[0], stripPhotos[3], stripPhotos[5]].map((photo) => (
@@ -139,7 +139,7 @@ export default function HomeContent({ roomFallback = false }: { roomFallback?: b
                     </svg>
                     GitHub
                   </span>
-                  <span className="contact-social-handle">sabpdo <Arrow /></span>
+                  <span className="contact-social-handle">sabpdo<span className="sr-only"> (opens in new tab)</span> <Arrow /></span>
                 </a>
                 <a href={profile.linkedin} target="_blank" rel="noreferrer">
                   <span className="contact-social-name">
@@ -149,7 +149,7 @@ export default function HomeContent({ roomFallback = false }: { roomFallback?: b
                     </svg>
                     LinkedIn
                   </span>
-                  <span className="contact-social-handle">Sabrina Do <Arrow /></span>
+                  <span className="contact-social-handle">Sabrina Do<span className="sr-only"> (opens in new tab)</span> <Arrow /></span>
                 </a>
               </div>
             </div>

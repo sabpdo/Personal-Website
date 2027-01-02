@@ -26,7 +26,7 @@ export default function CopyEmail({ email }: { email: string }) {
       type="button"
       className="copy-email"
       onClick={copyEmail}
-      aria-label={state === "copied" ? "Email address copied" : `Copy ${email}`}
+      aria-label={state === "copied" ? "Copied email address" : state === "failed" ? "Copy failed, try again" : `Copy email ${email}` }
     >
       <svg viewBox="0 0 48 48" aria-hidden="true">
         {state === "copied" ? (

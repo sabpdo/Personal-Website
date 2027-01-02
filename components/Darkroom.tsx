@@ -18,13 +18,20 @@ const VIEWS: Record<View, { pos: [number, number, number]; tgt: [number, number,
 
 type Detail = { title: string; desc: string; live?: string; github?: string; note?: string; img?: string; lists?: { heading: string; items: string[] }[] };
 
+const isPhoneLike = () =>
+  typeof window !== "undefined" &&
+  (window.innerWidth < 700 || window.matchMedia("(pointer: coarse)").matches);
+const texAnisotropy = () => (isPhoneLike() ? 4 : 8);
+
 function canvasTex(w: number, h: number, draw: (x: CanvasRenderingContext2D) => void) {
-  // Supersample 2x so paper/resume text stays sharp at phone pixel ratios.
-  const c = document.createElement("canvas"); c.width = w * 2; c.height = h * 2;
-  const ctx = c.getContext("2d")!; ctx.scale(2, 2);
+  // Supersample 2x on desktop so paper text stays sharp; phones get
+  // 1x canvases (a quarter of the GPU memory) at their capped ratio.
+  const scale = isPhoneLike() ? 1 : 2;
+  const c = document.createElement("canvas"); c.width = w * scale; c.height = h * scale;
+  const ctx = c.getContext("2d")!; ctx.scale(scale, scale);
   draw(ctx);
   const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = texAnisotropy();
   return t;
 }
 
@@ -80,16 +87,15 @@ function resumeWallTexture() {
   });
 }
 
-export default function Darkroom({ onContact, onFail, onGateChange }: { onContact: () => void; onFail?: () => void; onGateChange?: (entered: boolean) => void }) {
-  const cbRef = useRef({ onContact, onFail, onGateChange });
-  cbRef.current = { onContact, onFail, onGateChange };
+export default function Darkroom({ onContact, onFail }: { onContact: () => void; onFail?: () => void }) {
+  const cbRef = useRef({ onContact, onFail });
+  cbRef.current = { onContact, onFail };
   const mountRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<View>("room");
   const flyRef = useRef<((pos: [number, number, number], tgt: [number, number, number]) => void) | null>(null);
   const detailScreenRef = useRef<((p: Project | null, at?: THREE.Vector3) => void) | null>(null);
   const panRef = useRef<((dx: number, dz: number) => void) | null>(null);
   const [view, setView] = useState<View>("room");
-  const [entered, setEntered] = useState(false);
   const [detail, setDetail] = useState<Detail | null>(null);
   const [panel, setPanel] = useState<null | "about" | "resume">(null);
   const [tip, setTip] = useState<{ label: string; x: number; y: number } | null>(null);
@@ -102,7 +108,7 @@ export default function Darkroom({ onContact, onFail, onGateChange }: { onContac
   const dialogRef = useRef<HTMLDivElement>(null);
   const lastFocusRef = useRef<HTMLElement | null>(null);
   const panelRef = useRef<null | "about" | "resume">(null);
-  const enteredRef = useRef(false);
+  const enteredRef = useRef(true);
   const releaseTexturesRef = useRef<(() => void) | null>(null);
   const detailPanelRef = useRef<HTMLDivElement>(null);
   const detailReturnFocusRef = useRef<HTMLElement | null>(null);
@@ -201,13 +207,8 @@ export default function Darkroom({ onContact, onFail, onGateChange }: { onContac
   useEffect(() => { detailRef.current = detail; }, [detail]);
   useEffect(() => { panelRef.current = panel; }, [panel]);
   useEffect(() => cancelPendingAction, [cancelPendingAction]);
-  useEffect(() => {
-    try {
-      if (sessionStorage.getItem("darkroom-entered") === "1" || window.location.hash) {
-        enteredRef.current = true; setEntered(true); cbRef.current.onGateChange?.(true);
-      }
-    } catch { if (window.location.hash) { enteredRef.current = true; setEntered(true); cbRef.current.onGateChange?.(true); } }
-  }, []);
+  // Focus the room on mount: Enter just unmounted in the gate.
+  useEffect(() => { mountRef.current?.focus({ preventScroll: true }); }, []);
 
   const returnToRoom = useCallback(() => {
     cancelPendingAction();
@@ -259,21 +260,27 @@ export default function Darkroom({ onContact, onFail, onGateChange }: { onContac
     // WebGL missing/failing must never crash the page: hand back to the
     // normal site. THREE.WebGLRenderer throws "Error creating WebGL
     // context" when WebGL is disabled or unavailable.
+    const mobile = isPhoneLike();
     let renderer: THREE.WebGLRenderer;
     try {
       const probe = document.createElement("canvas");
       if (!probe.getContext("webgl2") && !probe.getContext("webgl")) throw new Error("WebGL unavailable");
-      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+      // Phones: no MSAA and no high-performance GPU request; the
+      // capped pixel ratio below does the smoothing work cheaper.
+      renderer = new THREE.WebGLRenderer({
+        antialias: !mobile,
+        powerPreference: mobile ? "default" : "high-performance",
+      });
     } catch {
       cbRef.current.onFail?.();
       return;
     }
-    const mobile = window.innerWidth < 700 || window.matchMedia("(pointer: coarse)").matches;
     // Reduced-motion on-demand rendering (14): interactions grant a
     // burst of frames; otherwise the loop stops drawing entirely.
     let dirtyFrames = 120;
-    const markDirty = () => { dirtyFrames = Math.max(dirtyFrames, 90); };
-    let pixelRatio = Math.min(window.devicePixelRatio || 1, mobile ? 1.75 : 2);
+    let wakeLoop: (() => void) | null = null;
+    const markDirty = () => { dirtyFrames = Math.max(dirtyFrames, 90); wakeLoop?.(); };
+    let pixelRatio = Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2);
     renderer.setPixelRatio(pixelRatio);
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
     // Scene geometry is nearly static: refresh shadows periodically
@@ -282,7 +289,7 @@ export default function Darkroom({ onContact, onFail, onGateChange }: { onContac
     mount.appendChild(renderer.domElement);
     const el = renderer.domElement;
     el.addEventListener("webglcontextlost", (e) => { e.preventDefault(); cbRef.current.onFail?.(); });
-    el.style.cssText = "display:block;width:100%;height:100%;touch-action:none;cursor:grab";
+    el.style.cssText = "display:block;width:100%;height:100%;touch-action:pan-y pinch-zoom;cursor:grab";
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x14100d);
@@ -337,7 +344,7 @@ export default function Darkroom({ onContact, onFail, onGateChange }: { onContac
     scene.add(new THREE.AmbientLight(0xffe2bd, 0.42));
     const key = new THREE.PointLight(0xffd9a3, 58, 15, 1.9);
     key.position.set(0.4, 3.95, 2.7); key.castShadow = true;
-    key.shadow.mapSize.set(1024, 1024); scene.add(key);
+    key.shadow.mapSize.set(mobile ? 512 : 1024, mobile ? 512 : 1024); scene.add(key);
     const safe = new THREE.PointLight(0xff2a18, 22, 8.5, 1.8);
     safe.position.set(-4.55, 3.62, 0.4); scene.add(safe);
     const fill = new THREE.PointLight(0xffe8c8, 14, 9, 1.9);
@@ -424,7 +431,7 @@ export default function Darkroom({ onContact, onFail, onGateChange }: { onContac
         if (disposed) return;
         loader.load(src, (t) => {
           if (disposed) { t.dispose(); return; }
-          t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; apply(t); markDirty();
+          t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = texAnisotropy(); apply(t); markDirty();
         }, undefined, () => { /* placeholder paper stays */ });
       };
       if (critical || enteredRef.current) start();
@@ -904,7 +911,7 @@ export default function Darkroom({ onContact, onFail, onGateChange }: { onContac
     const plateCanvas = document.createElement("canvas");
     plateCanvas.width = 1024; plateCanvas.height = 168;
     const plateTex = new THREE.CanvasTexture(plateCanvas);
-    plateTex.colorSpace = THREE.SRGBColorSpace; plateTex.anisotropy = 16;
+    plateTex.colorSpace = THREE.SRGBColorSpace; plateTex.anisotropy = texAnisotropy();
     const plateM = new THREE.MeshStandardMaterial({ map: plateTex, roughness: 0.9, transparent: true, opacity: 0, emissive: 0xffffff, emissiveMap: plateTex, emissiveIntensity: 0.3, depthTest: false });
     const plate = new THREE.Mesh(new THREE.PlaneGeometry(1.95, 0.32), plateM);
     plate.position.y = -0.66; plate.renderOrder = 999; screenGroup.add(plate);
@@ -938,7 +945,7 @@ export default function Darkroom({ onContact, onFail, onGateChange }: { onContac
       } else if (src) {
         new THREE.TextureLoader().load(src, (t) => {
           if (disposed) { t.dispose(); return; }
-          t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+          t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = texAnisotropy();
           screenM.map = t; screenM.emissiveMap = t; screenM.color.setHex(0xffffff); screenM.needsUpdate = true;
           markDirty();
         });
@@ -973,6 +980,10 @@ export default function Darkroom({ onContact, onFail, onGateChange }: { onContac
     };
     let lastView: View = "room";
     let hovered: THREE.Object3D | null = null;
+    let hoverPoint: { x: number; y: number } | null = null;
+    let hoverQueued = false;
+    let tipLabel: string | null = null;
+    let tipPos = { x: 0, y: 0 };
     let flashObj: THREE.Object3D | null = null, flashUntil = 0;
 
     let tween: { t0: number; dur: number; fromPos: THREE.Vector3; toPos: THREE.Vector3; fromTgt: THREE.Vector3; toTgt: THREE.Vector3 } | null = null;
@@ -1106,10 +1117,25 @@ export default function Darkroom({ onContact, onFail, onGateChange }: { onContac
         return;
       }
       if (e.pointerType === "mouse") {
-        hovered = pick(e.clientX, e.clientY);
-        el.style.cursor = hovered ? "pointer" : "grab";
-        if (hovered) setTip({ label: String(hovered.userData.label ?? ""), x: e.clientX, y: e.clientY });
-        else setTip(null);
+        // Coalesce hover raycasts to one per animation frame and
+        // only re-render the tip when its label or position moved.
+        hoverPoint = { x: e.clientX, y: e.clientY };
+        if (!hoverQueued) {
+          hoverQueued = true;
+          requestAnimationFrame(() => {
+            hoverQueued = false;
+            if (!hoverPoint || dragging) return;
+            const hit = pick(hoverPoint.x, hoverPoint.y);
+            hovered = hit;
+            el.style.cursor = hit ? "pointer" : "grab";
+            const label = hit ? String(hit.userData.label ?? "") : null;
+            if (label === null) { if (tipLabel !== null) { tipLabel = null; setTip(null); } }
+            else if (label !== tipLabel || Math.abs(hoverPoint.x - tipPos.x) > 6 || Math.abs(hoverPoint.y - tipPos.y) > 6) {
+              tipLabel = label; tipPos = { ...hoverPoint };
+              setTip({ label, x: hoverPoint.x, y: hoverPoint.y });
+            }
+          });
+        }
       }
     };
     const up = (e: PointerEvent, cancelled = false) => {
@@ -1206,9 +1232,11 @@ export default function Darkroom({ onContact, onFail, onGateChange }: { onContac
     let loopRunning = false;
     const startLoop = () => {
       if (loopRunning || disposed) return;
-      loopRunning = true; lastT = performance.now(); markDirty();
+      loopRunning = true; lastT = performance.now();
+      dirtyFrames = Math.max(dirtyFrames, 90);
       raf = requestAnimationFrame(tick);
     };
+    wakeLoop = () => { if (visible && !document.hidden) startLoop(); };
     const stopLoop = () => { loopRunning = false; cancelAnimationFrame(raf); };
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
@@ -1218,14 +1246,17 @@ export default function Darkroom({ onContact, onFail, onGateChange }: { onContac
     document.addEventListener("visibilitychange", onVisibility);
     const tick = () => {
       if (!loopRunning) return;
-      raf = requestAnimationFrame(tick);
       const nowMs = performance.now();
       const dtMs = Math.min(50, Math.max(1, nowMs - lastT)); lastT = nowMs;
       if (!visible || document.hidden) { stopLoop(); return; }
-      // Reduced motion: no ambient animation, so draw only while an
-      // interaction's dirty-frame burst lasts instead of rendering
-      // the identical frame forever.
-      if (reduced && dirtyFrames <= 0 && !tween && !dragging) return;
+      // Idle stops the loop outright (no rAF at all), and markDirty
+      // wakes it: reduced-motion has no ambient animation, and while
+      // a panel/detail is open the room behind it need not redraw.
+      const reading = !!(panelRef.current || detailRef.current);
+      if ((reduced || reading) && dirtyFrames <= 0 && !tween && !dragging) {
+        loopRunning = false;
+        return;
+      }
       if (dirtyFrames > 0) dirtyFrames--;
       const dt = dtMs / 1000;
       const t = (nowMs - start) / 1000;
@@ -1233,13 +1264,13 @@ export default function Darkroom({ onContact, onFail, onGateChange }: { onContac
       // pixel ratio down (and back up when there is headroom).
       frameEma = frameEma * 0.92 + dtMs * 0.08; frameCount++;
       if (mobile && !dragging && frameCount % 90 === 0) {
-        const cap = Math.min(window.devicePixelRatio || 1, 1.75);
+        const cap = Math.min(window.devicePixelRatio || 1, 1.5);
         let next = pixelRatio;
         if (frameEma > 24 && pixelRatio > 1.25) next = Math.max(1.25, pixelRatio - 0.15);
         else if (frameEma < 12.5 && pixelRatio < cap) next = Math.min(cap, pixelRatio + 0.1);
         if (next !== pixelRatio) { pixelRatio = next; applyResize(true); }
       }
-      if (!dragging && frameCount % 4 === 0) renderer.shadowMap.needsUpdate = true;
+      if (!dragging && dirtyFrames > 0 && frameCount % 4 === 0) renderer.shadowMap.needsUpdate = true;
       if (viewRef.current !== lastView) {
         lastView = viewRef.current;
         flyRef.current?.(VIEWS[lastView].pos, VIEWS[lastView].tgt);
@@ -1349,6 +1380,7 @@ export default function Darkroom({ onContact, onFail, onGateChange }: { onContac
         if (screenTarget === 0 && next < 0.02) screenGroup.visible = false;
       }
       renderer.render(scene, camera);
+      if (loopRunning) raf = requestAnimationFrame(tick);
     };
     startLoop();
     return () => {
@@ -1385,48 +1417,15 @@ export default function Darkroom({ onContact, onFail, onGateChange }: { onContac
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const enter = () => {
-    try { sessionStorage.setItem("darkroom-entered", "1"); } catch { /* private mode */ }
-    track("room_enter");
-    enteredRef.current = true;
-    releaseTexturesRef.current?.();
-    setEntered(true);
-    cbRef.current.onGateChange?.(true);
-    // Hand keyboard focus to the room itself, not <body>, when the
-    // Enter button unmounts.
-    window.setTimeout(() => mountRef.current?.focus(), 0);
-  };
-
   return (
     <div className="darkroom">
-      <div ref={mountRef} className="darkroom-canvas" role="group" tabIndex={entered ? 0 : -1}
-        aria-hidden={!entered}
+      <div ref={mountRef} className="darkroom-canvas" role="group" tabIndex={panel || detail ? -1 : 0} inert={!!(panel || detail)}
         aria-label="3D darkroom. The resume hangs center wall with project prints around it, photographs dry on a line to the left, and a door on the right opens contact. Drag to look around, use the arrow keys to move, X to reset, and click outlined objects to move closer. The menu below reaches the same views and pages." />
-      {tip && entered && (
+      {tip && (
         <div className="darkroom-tip" style={{ left: tip.x, top: tip.y }} aria-hidden="true">{tip.label}</div>
       )}
-      {!entered && (
-        <div className="darkroom-start">
-          <div className="darkroom-start-inner">
-            <p className="darkroom-start-kicker">Darkroom</p>
-            <p className="darkroom-start-title">Sabrina Do</p>
-            <p className="darkroom-start-sub">Software Engineer at Instagram (Meta) · MIT · New York</p>
-            <p className="darkroom-start-intro">
-              {profile.intro} Outlined objects in the room are clickable.
-            </p>
-            <div className="darkroom-start-actions">
-              <button type="button" className="darkroom-enter" onClick={enter}>
-                Enter
-              </button>
-              <a className="darkroom-start-regular" href="/home" onClick={() => track("room_regular_site")}>
-                Regular site
-              </a>
-            </div>
-          </div>
-        </div>
-      )}
-      {entered && detail && (
-        <div ref={detailPanelRef} tabIndex={-1} className="darkroom-detail-panel" role="dialog" aria-label={detail.title}>
+      {detail && (
+        <div ref={detailPanelRef} tabIndex={-1} className="darkroom-detail-panel" role="dialog" aria-modal="false" aria-label={detail.title}>
           {detail.img && (
             // eslint-disable-next-line @next/next/no-img-element
             <img className="darkroom-detail-img" src={detail.img.replace(/([?&]w=)\d+/, "$1600")} srcSet={`${detail.img.replace(/([?&]w=)\d+/, "$1400")} 400w, ${detail.img.replace(/([?&]w=)\d+/, "$1600")} 600w, ${detail.img.replace(/([?&]w=)\d+/, "$1900")} 900w`} sizes="(max-width: 700px) 80vw, 300px" alt={detail.title} width={1200} height={900} decoding="async" />
@@ -1446,15 +1445,15 @@ export default function Darkroom({ onContact, onFail, onGateChange }: { onContac
             )}
           </div>
           <div className="darkroom-detail-actions">
-            {detail.live && <a className="btn btn-solid btn-small" href={detail.live} target="_blank" rel="noreferrer">Visit site <Arrow /></a>}
-            {detail.github && <a className="btn btn-line btn-small" href={detail.github} target="_blank" rel="noreferrer">GitHub</a>}
+            {detail.live && <a className="btn btn-solid btn-small" href={detail.live} target="_blank" rel="noreferrer">Visit site<span className="sr-only"> (opens in new tab)</span> <Arrow /></a>}
+            {detail.github && <a className="btn btn-line btn-small" href={detail.github} target="_blank" rel="noreferrer">GitHub<span className="sr-only"> (opens in new tab)</span></a>}
             {detail.note && <span className="row-note">{detail.note}</span>}
             <button type="button" className="btn btn-line btn-small" onClick={returnToRoom}>Return</button>
           </div>
         </div>
       )}
 
-      {entered && panel === "about" && (
+      {panel === "about" && (
         <div className="room-sheet-backdrop"
           onPointerDown={(e) => { if (e.target === e.currentTarget) returnToRoom(); }}>
           <div ref={dialogRef} className="about-card" role="dialog" aria-modal="true" aria-label="About Sabrina Do">
@@ -1466,7 +1465,7 @@ export default function Darkroom({ onContact, onFail, onGateChange }: { onContac
               <p>{profile.intro}</p>
               <ul className="about-facts">
                 <li>SoCal → New York</li>
-                <li>Bakes a lot — <a href="https://www.instagram.com/3405eats/" target="_blank" rel="noreferrer">@3405eats</a></li>
+                <li>Bakes a lot — <a href="https://www.instagram.com/3405eats/" target="_blank" rel="noreferrer">@3405eats<span className="sr-only"> (opens in new tab)</span></a></li>
                 <li>Training for a half marathon</li>
               </ul>
               <div className="about-card-links">
@@ -1478,7 +1477,7 @@ export default function Darkroom({ onContact, onFail, onGateChange }: { onContac
           </div>
         </div>
       )}
-      {entered && panel === "resume" && (
+      {panel === "resume" && (
         <div className="room-sheet-backdrop"
           onPointerDown={(e) => { if (e.target === e.currentTarget) returnToRoom(); }}>
           <div ref={dialogRef} className="resume-sheet" role="dialog" aria-modal="true" aria-label="Resume">
@@ -1492,8 +1491,8 @@ export default function Darkroom({ onContact, onFail, onGateChange }: { onContac
           </div>
         </div>
       )}
-      {entered && (
-        <div ref={barRef} className={menuOpen ? "darkroom-bar is-menu-open" : "darkroom-bar"}>
+      {(
+        <div ref={barRef} className={menuOpen ? "darkroom-bar is-menu-open" : "darkroom-bar"} inert={!!(panel || detail)} aria-hidden={!!(panel || detail)}>
           <div className="darkroom-mobile-bar">
             <a className="darkroom-regular" href="/home" onClick={() => track("room_regular_site")}>Regular site</a>
             <button ref={menuButtonRef} type="button" className="darkroom-menu-button" aria-expanded={menuOpen} aria-controls="room-menu" onClick={() => {
@@ -1529,7 +1528,7 @@ export default function Darkroom({ onContact, onFail, onGateChange }: { onContac
             <button type="button" onClick={() => { track("room_destination", { destination: "about" }); setPanel("about"); }}>About</button>
             <button type="button" onClick={() => { track("room_destination", { destination: "resume" }); setPanel("resume"); }}>Resume</button>
             <a href="/projects" onClick={() => track("room_destination", { destination: "projects" })}>Projects</a>
-            <a href="https://sabrina-photography.vercel.app" target="_blank" rel="noreferrer" onClick={() => track("room_destination", { destination: "photos" })}>Photos</a>
+            <a href="https://sabrina-photography.vercel.app" target="_blank" rel="noreferrer" onClick={() => track("room_destination", { destination: "photos" })}>Photos<span className="sr-only"> (opens in new tab)</span></a>
             <button type="button" onClick={() => setDetail({ title: "my eats/baking", desc: "What I bake and eat, on Instagram.", live: "https://www.instagram.com/3405eats/", note: "@3405eats" })}>Food</button>
             <button type="button" onClick={() => setDetail({ title: "Running", desc: "Training for a sub-1:55 half marathon.", lists: [{ heading: "Previous races", items: ["Boston 10K for Women", "Cambridge Half Marathon", "Boston Run to Remember"] }, { heading: "Upcoming races", items: ["Fred Lebow Half", "United Half"] }] })}>Running</button>
             <button type="button" onClick={() => { track("room_destination", { destination: "contact" }); cbRef.current.onContact(); }}>Contact</button>

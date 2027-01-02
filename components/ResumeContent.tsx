@@ -41,13 +41,13 @@ export default function ResumeContent({ headingLevel = 1 }: { headingLevel?: 1 |
           <span aria-hidden="true" className="resume-dot" />
           <a href={`mailto:${profile.email}`} className="inline-link">{profile.email}</a>
           <span aria-hidden="true" className="resume-dot" />
-          <a href={profile.github} target="_blank" rel="noreferrer" className="inline-link">GitHub</a>
+          <a href={profile.github} target="_blank" rel="noreferrer" className="inline-link">GitHub<span className="sr-only"> (opens in new tab)</span></a>
           <span aria-hidden="true" className="resume-dot" />
-          <a href={profile.linkedin} target="_blank" rel="noreferrer" className="inline-link">LinkedIn</a>
+          <a href={profile.linkedin} target="_blank" rel="noreferrer" className="inline-link">LinkedIn<span className="sr-only"> (opens in new tab)</span></a>
         </p>
         <div className="resume-rule" aria-hidden="true"><i /></div>
         <a className="btn btn-solid no-print resume-download" href={profile.resumePdf} target="_blank" rel="noreferrer">
-          Download PDF <Arrow />
+          Download PDF<span className="sr-only"> (opens in new tab)</span> <Arrow />
         </a>
       </header>
 
@@ -94,7 +94,7 @@ export default function ResumeContent({ headingLevel = 1 }: { headingLevel?: 1 |
         </p>
       </section>
       <p className="resume-foot no-print">
-        <a className="btn btn-solid" href={profile.resumePdf} target="_blank" rel="noreferrer">Download PDF <Arrow /></a>
+        <a className="btn btn-solid" href={profile.resumePdf} target="_blank" rel="noreferrer">Download PDF<span className="sr-only"> (opens in new tab)</span> <Arrow /></a>
         <a className="btn btn-line" href={`mailto:${profile.email}`}>Email me</a>
       </p>
     </div>
