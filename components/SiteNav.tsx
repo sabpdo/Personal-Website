@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import BrandMark from "@/components/BrandMark";
 
 const LINKS = [
   { href: "/projects", label: "Projects" },
@@ -42,7 +43,11 @@ export default function SiteNav() {
     <header className="site-nav-shell">
       <div className="site-nav wrap">
         <Link href="/home" className="site-nav-name" aria-label="Sabrina Do, home"
-          aria-current={pathname === "/home" ? "page" : undefined}>Sabrina Do</Link>
+          style={{ gap: 10 }}
+          aria-current={pathname === "/home" ? "page" : undefined}>
+          <BrandMark size={34} />
+          <span>Sabrina Do</span>
+        </Link>
         <button ref={menuButtonRef} type="button" className="site-nav-menu-button"
           aria-expanded={open} aria-controls="site-nav-links"
           onClick={() => setOpen((o) => !o)}>
@@ -70,7 +75,10 @@ export default function SiteNav() {
 export function SiteFooter() {
   return (
     <footer className="site-footer wrap">
-      <span>Sabrina Do</span>
+      <span style={{ display: "inline-flex", alignItems: "center", gap: 9 }}>
+        <BrandMark size={26} />
+        <span>Sabrina Do</span>
+      </span>
       <span className="site-footer-links">
         <a href="mailto:sabpdo@gmail.com">sabpdo@gmail.com</a>
         <a href="https://github.com/sabpdo" target="_blank" rel="noreferrer">GitHub</a>

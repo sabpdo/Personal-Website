@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { track } from "@vercel/analytics";
 import HomeContent from "@/components/HomeContent";
+import BrandMark from "@/components/BrandMark";
 
 // The 3D room is the homepage; Three.js loads only here and on /room.
 const Darkroom = dynamic(() => import("@/components/Darkroom"), {
@@ -46,7 +47,10 @@ export default function PortfolioRoom() {
           controls below are inert until entry: they are invisible
           behind the gate and must not take keyboard focus. */}
       <div className="room-intro">
-        <h1>Sabrina Do</h1>
+        <h1 style={{ display: "flex", alignItems: "center", gap: 14 }}>
+          <BrandMark size={44} />
+          <span>Sabrina Do</span>
+        </h1>
         <p>I&apos;m a software engineer at Instagram (Meta) in New York. I grew up in SoCal and studied computer science at MIT.</p>
       </div>
 
